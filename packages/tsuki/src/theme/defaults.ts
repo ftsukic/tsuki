@@ -49,10 +49,19 @@ const dialog = {
   overlayColor: 'rgba(0, 0, 0, 0.45)',
   animationDuration: 200,
 }
+const actionSheet = { borderRadius: 16, itemMinHeight: 52, cancelGap: 8, animationDuration: 240 }
 const popup = {
   overlayColor: 'rgba(0, 0, 0, 0.45)',
   borderRadius: 16,
   animationDuration: 240,
+}
+const loading = { size: 24, textSize: 13, gap: 8, duration: 800 }
+const toast = {
+  backgroundColor: '#111827',
+  textColor: '#f9fafb',
+  borderRadius: 12,
+  animationDuration: 180,
+  duration: 2000,
 }
 
 const THEMES: Record<ThemeScheme, ResolvedTheme> = {
@@ -79,7 +88,10 @@ const THEMES: Record<ThemeScheme, ResolvedTheme> = {
       Cell: cell,
       Divider: { thickness: StyleSheet.hairlineWidth },
       Dialog: { ...dialog, backgroundColor: '#ffffff' },
+      ActionSheet: { ...actionSheet, backgroundColor: '#ffffff' },
+      Loading: loading,
       Popup: { ...popup, backgroundColor: '#ffffff' },
+      Toast: toast,
       Input: { borderRadius: 8, height: 44, disabledOpacity: 0.4 },
       Surface: surface,
     },
@@ -107,7 +119,10 @@ const THEMES: Record<ThemeScheme, ResolvedTheme> = {
       Cell: cell,
       Divider: { thickness: StyleSheet.hairlineWidth },
       Dialog: { ...dialog, backgroundColor: '#1f2937' },
+      ActionSheet: { ...actionSheet, backgroundColor: '#1f2937' },
+      Loading: loading,
       Popup: { ...popup, backgroundColor: '#1f2937' },
+      Toast: toast,
       Input: { borderRadius: 8, height: 44, disabledOpacity: 0.4 },
       Surface: surface,
     },
@@ -126,7 +141,10 @@ export function getDefaultTheme(scheme: ThemeScheme): ResolvedTheme {
       Cell: { ...theme.components.Cell },
       Divider: { ...theme.components.Divider },
       Dialog: { ...theme.components.Dialog },
+      ActionSheet: { ...theme.components.ActionSheet },
+      Loading: { ...theme.components.Loading },
       Popup: { ...theme.components.Popup },
+      Toast: { ...theme.components.Toast },
       Input: { ...theme.components.Input },
       Surface: { ...theme.components.Surface },
     },

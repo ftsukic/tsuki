@@ -92,11 +92,34 @@ export interface DialogThemeTokens {
   animationDuration: number
 }
 
+export interface ActionSheetThemeTokens {
+  backgroundColor: string
+  borderRadius: number
+  itemMinHeight: number
+  cancelGap: number
+  animationDuration: number
+}
+
 export interface PopupThemeTokens {
   backgroundColor: string
   overlayColor: string
   borderRadius: number
   animationDuration: number
+}
+
+export interface LoadingThemeTokens {
+  size: number
+  textSize: number
+  gap: number
+  duration: number
+}
+
+export interface ToastThemeTokens {
+  backgroundColor: string
+  textColor: string
+  borderRadius: number
+  animationDuration: number
+  duration: number
 }
 
 export interface ThemeConfig {
@@ -108,7 +131,10 @@ export interface ThemeConfig {
     Cell?: Partial<CellThemeTokens>
     Divider?: Partial<DividerThemeTokens>
     Dialog?: Partial<DialogThemeTokens>
+    ActionSheet?: Partial<ActionSheetThemeTokens>
+    Loading?: Partial<LoadingThemeTokens>
     Popup?: Partial<PopupThemeTokens>
+    Toast?: Partial<ToastThemeTokens>
     Input?: Partial<InputThemeTokens>
     Surface?: Partial<SurfaceThemeTokens>
   }
@@ -125,7 +151,10 @@ export interface ResolvedTheme {
     Cell: CellThemeTokens
     Divider: DividerThemeTokens
     Dialog: DialogThemeTokens
+    ActionSheet: ActionSheetThemeTokens
+    Loading: LoadingThemeTokens
     Popup: PopupThemeTokens
+    Toast: ToastThemeTokens
     Input: InputThemeTokens
     Surface: SurfaceThemeTokens
   }

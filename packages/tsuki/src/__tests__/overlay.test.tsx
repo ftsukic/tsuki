@@ -182,9 +182,12 @@ describe('OverlayRegistry', () => {
         Cell: { ...theme.components.Cell },
         Divider: { ...theme.components.Divider },
         Dialog: { ...theme.components.Dialog },
+        ActionSheet: { ...theme.components.ActionSheet },
+        Loading: { ...theme.components.Loading },
         Popup: { ...theme.components.Popup },
         Input: { ...theme.components.Input },
         Surface: { ...theme.components.Surface },
+        Toast: { ...theme.components.Toast },
       },
     })
 

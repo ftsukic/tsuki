@@ -16,8 +16,11 @@ export const TSUKI_TAILWIND_MERGE_EXTENSION = {
       'tsuki-overlay',
       'tsuki-dialog-overlay',
       'tsuki-dialog-background',
+      'tsuki-actionsheet-background',
       'tsuki-popup-overlay',
       'tsuki-popup-background',
+      'tsuki-toast-background',
+      'tsuki-toast-text',
     ],
     leading: ['tsuki-cell-line-height', 'tsuki-cell-description-line-height'],
     radius: [
@@ -25,7 +28,9 @@ export const TSUKI_TAILWIND_MERGE_EXTENSION = {
       'tsuki-card',
       'tsuki-cell-group-radius',
       'tsuki-dialog',
+      'tsuki-actionsheet',
       'tsuki-popup',
+      'tsuki-toast',
       'tsuki-input',
       'tsuki-surface',
     ],
@@ -54,6 +59,10 @@ export const TSUKI_TAILWIND_MERGE_EXTENSION = {
       'tsuki-dialog',
       'tsuki-dialog-content',
       'tsuki-dialog-button',
+      'tsuki-actionsheet-item',
+      'tsuki-actionsheet-cancel-gap',
+      'tsuki-loading',
+      'tsuki-loading-gap',
       'tsuki-input',
       'tsuki-surface',
     ],
@@ -63,11 +72,23 @@ export const TSUKI_TAILWIND_MERGE_EXTENSION = {
       'tsuki-cell-description-font-size',
       'tsuki-dialog-title',
       'tsuki-dialog-message',
+      'tsuki-loading-text',
     ],
   },
   classGroups: {
     'border-w': [{ border: ['tsuki-surface-width'] }],
-    duration: [{ duration: ['tsuki-dialog', 'tsuki-popup'] }],
+    duration: [
+      {
+        duration: [
+          'tsuki-dialog',
+          'tsuki-actionsheet',
+          'tsuki-loading',
+          'tsuki-popup',
+          'tsuki-toast',
+          'tsuki-toast-duration',
+        ],
+      },
+    ],
     opacity: [
       {
         opacity: [

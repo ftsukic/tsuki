@@ -70,6 +70,30 @@ export function createPopupTransition(
   }
 }
 
+export type OverlayToastTransitionPosition = 'top' | 'middle' | 'bottom'
+
+export function createToastTransition(
+  enterDuration = 180,
+  position: OverlayToastTransitionPosition = 'middle',
+): OverlayTransitionConfig {
+  const presetByPosition = {
+    top: 'fade-down',
+    middle: 'fade',
+    bottom: 'fade-up',
+  } as const
+
+  return {
+    content: {
+      preset: presetByPosition[position],
+      enter: { duration: enterDuration, easing: MOTION_EASING.standard },
+      exit: {
+        duration: Math.round(enterDuration * 0.72),
+        easing: MOTION_EASING.accelerate,
+      },
+    },
+  }
+}
+
 export const DEFAULT_OVERLAY_TRANSITION: OverlayTransitionConfig = {
   content: {
     preset: 'fade',
@@ -86,13 +110,7 @@ export const OVERLAY_TRANSITION_PRESETS = {
   leftPopup: createPopupTransition('left', 240),
   rightPopup: createPopupTransition('right', 240),
   actionSheet: createPopupTransition('bottom', 240),
-  toast: {
-    content: {
-      preset: 'fade-up',
-      enter: { duration: 180, easing: MOTION_EASING.standard },
-      exit: { duration: 130, easing: MOTION_EASING.accelerate },
-    },
-  },
+  toast: createToastTransition(180, 'bottom'),
   loading: createDialogTransition(180),
 } satisfies Record<string, OverlayTransitionConfig>
 

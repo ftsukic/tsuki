@@ -1,9 +1,11 @@
 import {
+  Easing,
   GentleSpringConfig,
   GentleSpringConfigWithDuration,
   ReduceMotion,
   withDecay,
   withDelay,
+  withRepeat,
   withSpring,
   withTiming,
 } from 'react-native-reanimated'
@@ -131,6 +133,22 @@ export function createMotionAnimation(
   const animation = withTiming(target, timingConfig, callback)
 
   return withScaledDelay(animation, delay, durationScale)
+}
+
+export function createMotionSpin(duration: number, durationScale: number): number | null {
+  if (duration <= 0 || durationScale <= 0) return null
+  const scaledDuration = scaleDuration(duration, durationScale)
+  if (scaledDuration <= 0) return null
+
+  return withRepeat(
+    withTiming(360, {
+      duration: scaledDuration,
+      easing: Easing.linear,
+      reduceMotion: ReduceMotion.Never,
+    }),
+    -1,
+    false,
+  )
 }
 
 export function createMotionDecay(

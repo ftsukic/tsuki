@@ -108,6 +108,26 @@ function describeComponentToken(component, token, cssVar) {
       if (token === 'buttonHeight') return { kind: 'height', key: 'tsuki-dialog-button', cssVar }
       if (token === 'animationDuration') return { kind: 'duration', key: 'tsuki-dialog', cssVar }
       break
+    case 'ActionSheet':
+      if (token === 'backgroundColor') {
+        return {
+          kind: 'color',
+          key: 'tsuki-actionsheet-background',
+          v4ColorKey: 'actionsheet-background',
+          cssVar,
+        }
+      }
+      if (token === 'borderRadius') return { kind: 'radius', key: 'tsuki-actionsheet', cssVar }
+      if (token === 'itemMinHeight') {
+        return { kind: 'spacing', key: 'tsuki-actionsheet-item', cssVar }
+      }
+      if (token === 'cancelGap') {
+        return { kind: 'spacing', key: 'tsuki-actionsheet-cancel-gap', cssVar }
+      }
+      if (token === 'animationDuration') {
+        return { kind: 'duration', key: 'tsuki-actionsheet', cssVar }
+      }
+      break
     case 'Popup':
       if (token === 'backgroundColor') {
         return {
@@ -122,6 +142,30 @@ function describeComponentToken(component, token, cssVar) {
       }
       if (token === 'borderRadius') return { kind: 'radius', key: 'tsuki-popup', cssVar }
       if (token === 'animationDuration') return { kind: 'duration', key: 'tsuki-popup', cssVar }
+      break
+    case 'Loading':
+      if (token === 'size') return { kind: 'spacing', key: 'tsuki-loading', cssVar }
+      if (token === 'textSize') return { kind: 'fontSize', key: 'tsuki-loading-text', cssVar }
+      if (token === 'gap') return { kind: 'spacing', key: 'tsuki-loading-gap', cssVar }
+      if (token === 'duration') return { kind: 'duration', key: 'tsuki-loading', cssVar }
+      break
+    case 'Toast':
+      if (token === 'backgroundColor') {
+        return {
+          kind: 'color',
+          key: 'tsuki-toast-background',
+          v4ColorKey: 'toast-background',
+          cssVar,
+        }
+      }
+      if (token === 'textColor') {
+        return { kind: 'color', key: 'tsuki-toast-text', v4ColorKey: 'toast-text', cssVar }
+      }
+      if (token === 'borderRadius') return { kind: 'radius', key: 'tsuki-toast', cssVar }
+      if (token === 'animationDuration') return { kind: 'duration', key: 'tsuki-toast', cssVar }
+      if (token === 'duration') {
+        return { kind: 'duration', key: 'tsuki-toast-duration', cssVar }
+      }
       break
     case 'Cell':
       if (token === 'groupRadius') return { kind: 'radius', key: 'tsuki-cell-group-radius', cssVar }

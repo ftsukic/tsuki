@@ -15,7 +15,7 @@ export function serializeTheme(theme: ResolvedTheme): ThemeVariables {
     for (const [token, value] of Object.entries(tokens)) {
       variables[`--tsuki-${component.toLowerCase()}-${toKebabCase(token)}`] =
         typeof value === 'number' && token !== 'disabledOpacity'
-          ? token === 'animationDuration'
+          ? token === 'animationDuration' || token === 'duration'
             ? `${value}ms`
             : `${value}px`
           : String(value)
