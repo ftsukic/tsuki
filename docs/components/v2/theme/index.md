@@ -163,7 +163,7 @@ setTheme((current) => ({
 
 ## Component Tokens
 
-Component Token 按组件归组。数值单位为 React Native layout points；`disabledOpacity` 为无单位小数，`animationDuration` 单位为毫秒（`ms`）。标为 `StyleSheet.hairlineWidth` 的默认值由运行平台提供。
+Component Token 按组件归组。数值单位为 React Native layout points；`disabledOpacity` 为无单位小数，`animationDuration` 和 `duration` 单位为毫秒（`ms`）。标为 `StyleSheet.hairlineWidth` 的默认值由运行平台提供。
 
 | Component | Token | Default |
 | --- | --- | --- |
@@ -177,9 +177,12 @@ Component Token 按组件归组。数值单位为 React Native layout points；`
 | Cell | `gap: 8`, `verticalGap: 6`, `titleExtraGap: 4`, `valueExtraGap: 4`, `dividerWidth` | `StyleSheet.hairlineWidth` |
 | Cell | `groupTitlePaddingHorizontal: 16`, `groupTitlePaddingVertical: 10`, `groupInsetMarginHorizontal: 16`, `groupRadius: 12`, `disabledOpacity: 0.4` | — |
 | Dialog | `width: 320`, `borderRadius: 12`, `titleFontSize: 16`, `messageFontSize: 14`, `contentPadding: 20`, `buttonHeight: 48`, `animationDuration: 200` | `backgroundColor`: `#ffffff` / `#1f2937`; `overlayColor`: `rgba(0, 0, 0, 0.45)` |
+| ActionSheet | `borderRadius: 16`, `itemMinHeight: 52`, `cancelGap: 8`, `animationDuration: 240` | `backgroundColor`: `#ffffff` / `#1f2937` |
+| Loading | `size: 24`, `textSize: 13`, `gap: 8`, `duration: 800` | — |
 | Popup | `borderRadius: 16`, `animationDuration: 240` | `backgroundColor`: `#ffffff` / `#1f2937`; `overlayColor`: `rgba(0, 0, 0, 0.45)` |
+| Toast | `borderRadius: 12`, `animationDuration: 180`, `duration: 2000` | `backgroundColor`: `#111827`; `textColor`: `#f9fafb` |
 
-The current model has 50 Component Token values across these eight groups. Semantic color, component dimensions, group layout, overlay timing/surfaces, and Motion policy are the supported Theme override surface; the API does not define global font-family, spacing-scale, or radius-scale token maps.
+The current model has 64 Component Token values across these eleven groups. Semantic color, component dimensions, group layout, overlay timing/surfaces, and Motion policy are the supported Theme override surface; the API does not define global font-family, spacing-scale, or radius-scale token maps.
 
 ## NativeWind integration
 

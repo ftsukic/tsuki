@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import {
+  ActionSheet,
   Button,
   Card,
   Cell,
@@ -10,16 +11,20 @@ import {
   FloatingScrollView,
   Icon,
   Input,
+  Loading,
   Popover,
   Popup,
   Portal,
   PortalHost,
   Space,
   Surface,
+  Toast,
   Text,
   TextClassContext,
   Tooltip,
+  useActionSheet,
   useDialog,
+  useToast,
   useTsukiTheme,
 } from '@ftsukic/tsuki'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -103,12 +108,16 @@ function NestedScope() {
 }
 
 function OverlayScenarios() {
+  const actionSheet = useActionSheet()
   const dialog = useDialog()
+  const toast = useToast()
   const [portalOpen, setPortalOpen] = useState(false)
   const [dialogVisible, setDialogVisible] = useState(false)
   const [popupVisible, setPopupVisible] = useState(false)
   const [popoverVisible, setPopoverVisible] = useState(false)
   const [tooltipVisible, setTooltipVisible] = useState(false)
+  const [actionSheetVisible, setActionSheetVisible] = useState(false)
+  const [toastVisible, setToastVisible] = useState(false)
 
   return (
     <Surface
@@ -146,6 +155,50 @@ function OverlayScenarios() {
           }}
         >
           Service Dialog
+        </Button>
+        <Button
+          size="small"
+          testID="consumer-actionsheet-trigger"
+          variant="outlined"
+          onPress={() => setActionSheetVisible(true)}
+        >
+          Open ActionSheet
+        </Button>
+        <Button
+          size="small"
+          testID="consumer-actionsheet-hook-trigger"
+          variant="ghost"
+          onPress={() => {
+            void actionSheet.show({
+              title: 'Hook ActionSheet',
+              actions: [{ name: 'Select hook action' }],
+            })
+          }}
+        >
+          Hook ActionSheet
+        </Button>
+        <Button
+          size="small"
+          testID="consumer-toast-trigger"
+          variant="outlined"
+          onPress={() => setToastVisible(true)}
+        >
+          Open Toast
+        </Button>
+        <Button
+          size="small"
+          testID="consumer-toast-hook-trigger"
+          variant="ghost"
+          onPress={() => {
+            toast.success({
+              message: 'Toast from useToast',
+              closeOnPress: true,
+              duration: 0,
+              testID: 'consumer-toast-hook',
+            })
+          }}
+        >
+          Hook Toast
         </Button>
         <Button
           shape="round"
@@ -233,6 +286,24 @@ function OverlayScenarios() {
         />
       </ConfigProvider>
 
+      <ActionSheet
+        visible={actionSheetVisible}
+        onVisibleChange={setActionSheetVisible}
+        title="Consumer ActionSheet"
+        actions={[{ name: 'Select consumer action' }]}
+        testID="consumer-actionsheet"
+      />
+
+      <Toast
+        visible={toastVisible}
+        onVisibleChange={setToastVisible}
+        message="Toast from declarative API"
+        type="success"
+        closeOnPress
+        duration={0}
+        testID="consumer-toast"
+      />
+
       <ConfigProvider
         theme={{
           components: { Popup: { borderRadius: 24 } },
@@ -280,6 +351,7 @@ export function ConsumerDemo({ title, appearance, scheme, onCycleAppearance }: C
     >
       <Text className="text-tsuki-foreground text-2xl font-bold">{title}</Text>
       <Text className="text-tsuki-muted">Scheme: {scheme}</Text>
+      <Loading type="spinner" size={20} testID="consumer-loading" />
       <Pressable
         accessibilityLabel="Cycle color scheme"
         accessibilityRole="button"

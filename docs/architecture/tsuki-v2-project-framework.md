@@ -17,24 +17,27 @@ The package `files` allowlist contains `assets`, `dist`, `README.md`, and `LICEN
 
 ## Public package surface
 
-Consumers import JavaScript APIs from `@ftsukic/tsuki`. The root export provides fourteen component families plus floating scroll helpers (`FloatingScrollScope`, `FloatingScrollView`):
+Consumers import JavaScript APIs from `@ftsukic/tsuki`. The root export provides seventeen component families plus floating scroll helpers (`FloatingScrollScope`, `FloatingScrollView`):
 
-| Family  | Public symbols                                                                 |
-| ------- | ------------------------------------------------------------------------------ |
-| Button  | `Button` and Button props/types                                                |
-| Card    | `Card` and section props/types                                                 |
-| Cell    | `Cell`, `CellGroup`, and row/group props/types                                 |
-| Dialog  | `Dialog`, `DialogServiceBridge`, `createDialogService`, `useDialog`, and types |
-| Divider | `Divider`, `DividerProps`                                                      |
-| Icon    | `Icon`, `IconName`, `IconDefinition`, `IconProps`                              |
-| Input   | `Input` and props/types                                                        |
-| Popover | `Popover` and props/types                                                      |
-| Popup   | `Popup` and props/types                                                        |
-| Portal  | `Portal`, `PortalHost`, and props/types                                        |
-| Space   | `Space`, `SpaceProps`                                                          |
-| Surface | `Surface`, `SurfaceProps`                                                      |
-| Text    | `Text`, `TextClassContext`, text props/types                                   |
-| Tooltip | `Tooltip` and props/types                                                      |
+| Family | Public symbols |
+| --- | --- |
+| ActionSheet | `ActionSheet`, `ActionSheetServiceBridge`, `createActionSheetService`, `useActionSheet`, and types |
+| Button | `Button` and Button props/types |
+| Card | `Card` and section props/types |
+| Cell | `Cell`, `CellGroup`, and row/group props/types |
+| Dialog | `Dialog`, `DialogServiceBridge`, `createDialogService`, `useDialog`, and types |
+| Divider | `Divider`, `DividerProps` |
+| Icon | `Icon`, `IconName`, `IconDefinition`, `IconProps` |
+| Input | `Input` and props/types |
+| Loading | `Loading` and props/types |
+| Popover | `Popover` and props/types |
+| Popup | `Popup` and props/types |
+| Portal | `Portal`, `PortalHost`, and props/types |
+| Space | `Space`, `SpaceProps` |
+| Surface | `Surface`, `SurfaceProps` |
+| Text | `Text`, `TextClassContext`, text props/types |
+| Toast | `Toast`, `ToastServiceBridge`, `createToastService`, `useToast`, and types |
+| Tooltip | `Tooltip` and props/types |
 
 The same root entry exports `FloatingScrollScope`, `FloatingScrollView`, `TsukiProvider`, `ConfigProvider`, `useTsukiTheme`, `serializeTheme`, `cn`, and their public types. There are no JavaScript subpath exports for individual components. The package export map is limited to the root JavaScript entry and these CSS/preset/variable resources:
 
@@ -49,9 +52,9 @@ The same root entry exports `FloatingScrollScope`, `FloatingScrollView`, `TsukiP
 
 `ThemeScheme` is `light | dark`. The app resolves system appearance, user preference, and persistence, then passes a scheme to `TsukiProvider`. The provider accepts optional `theme` (`ThemeConfig`) and `renderThemeScope` (`ThemeScopeRenderer`); it does not accept `system` as a scheme.
 
-`ThemeConfig` can partially override 12 semantic color tokens, `motion` runtime policy, and eight component token groups: Button, Card, Cell, Divider, Dialog, Popup, Input, and Surface. `ConfigProvider` merges local semantic, motion, and component values with its parent by default. With `inherit: false`, it starts from the default theme for the active scheme before applying the local override. It does not change the scheme.
+`ThemeConfig` can partially override 12 semantic color tokens, `motion` runtime policy, and eleven component token groups: Button, Card, Cell, Divider, Dialog, Popup, Input, Surface, ActionSheet, Loading, and Toast. `ConfigProvider` merges local semantic, motion, and component values with its parent by default. With `inherit: false`, it starts from the default theme for the active scheme before applying the local override. It does not change the scheme.
 
-`useTsukiTheme()` returns the resolved scope. `serializeTheme()` maps semantic and component values to `--tsuki-*` CSS variables (excluding runtime `motion` policy). Numeric values are serialized with `px`, except `disabledOpacity` (unitless) and `animationDuration` (`ms`). Passing `renderThemeScope` to `TsukiProvider` injects theme variables across root (`kind: 'root'`), nested `ConfigProvider` (`kind: 'scope'`), and `OverlayHost` (`kind: 'overlay'`) subtrees. See the [Theme v2 guide](../components/v2/theme/index.md) for token names, defaults, nested scopes, and both NativeWind bridges.
+`useTsukiTheme()` returns the resolved scope. `serializeTheme()` maps semantic and component values to `--tsuki-*` CSS variables (excluding runtime `motion` policy). Numeric values are serialized with `px`, except `disabledOpacity` (unitless) and `animationDuration` / `duration` (`ms`). Passing `renderThemeScope` to `TsukiProvider` injects theme variables across root (`kind: 'root'`), nested `ConfigProvider` (`kind: 'scope'`), and `OverlayHost` (`kind: 'overlay'`) subtrees. See the [Theme v2 guide](../components/v2/theme/index.md) for token names, defaults, nested scopes, and both NativeWind bridges.
 
 ## CSS resources and NativeWind consumers
 
@@ -68,13 +71,13 @@ Both apps currently use Expo SDK `57.0.32`, React Native `0.86.3`, and React `19
 
 `apps/playground/` is the component and theme development workbench. Its home screen links to Components, Theme Playground, and Design Tokens. Components includes both v2 and Legacy v1 entries; the separate theme and token pages do not enter the component catalog.
 
-`apps/playground/fixtures/manifest.json` is the catalog source. It currently defines 69 component entries: 14 v2 and 55 Legacy v1. The v2 entries reference 108 runnable examples under `packages/tsuki/src/<component>/__fixtures__/examples/`. `scripts/generate-fixture-catalog.cjs` validates those fixture sets and generates `apps/playground/fixtures/catalog.ts`; the catalog must not be maintained separately.
+`apps/playground/fixtures/manifest.json` is the catalog source. It currently defines 72 component entries: 17 v2 and 55 Legacy v1. The v2 entries reference 127 runnable examples under `packages/tsuki/src/<component>/__fixtures__/examples/`. `scripts/generate-fixture-catalog.cjs` validates those fixture sets and generates `apps/playground/fixtures/catalog.ts`; the catalog must not be maintained separately.
 
 The Playground's TypeScript and Jest aliases map `@ftsukic/tsuki` to `bak/src` for its legacy application shell. Metro resolves imports from v2 source files to the v2 root and other Playground imports to the v1 archive. `V2Preview` supplies a v2 `TsukiProvider` and NativeWind v5 variable context to v2 fixtures. This keeps historical v1 Theme behavior separate from v2 Theme demonstrations while preserving existing v1 fixture IDs and routes.
 
 ## Shared Consumer validation scenarios
 
-`packages/consumer-fixtures/` is a private workspace package used by both NativeWind apps. It imports components only from `@ftsukic/tsuki` and contains the shared component, Theme override, nested scope, style precedence, and interaction scenarios. The v4 and v5 `App.tsx` files own their respective providers, CSS initialization, and variable bridge.
+`packages/consumer-fixtures/` is a private workspace package used by both NativeWind apps. It imports components only from `@ftsukic/tsuki` and contains the shared component, Theme override, nested scope, style precedence, and interaction scenarios, including declarative and Root-bound ActionSheet/Toast APIs plus Loading. The v4 and v5 `App.tsx` files own their respective providers, CSS initialization, and variable bridge.
 
 The tarball script stages the private fixtures beside each temporary consumer and points `@ftsukic/tsuki` at the actual npm tarball. It removes workspace TypeScript aliases before running installation, typecheck, Expo config, and iOS/Android development bundle checks. The private fixture package is not added to the published package contents.
 

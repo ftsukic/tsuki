@@ -1,6 +1,6 @@
 # @ftsukic/tsuki
 
-Tsuki is a React Native UI component library. Tsuki v2 is the current package API and contains fourteen component families (including the overlay and floating layer), a light/dark theme system, and explicit NativeWind stylesheet resources. The v1 implementation remains in the repository at `packages/tsuki/bak/src`; it is not part of this npm package.
+Tsuki is a React Native UI component library. Tsuki v2 is the current package API and contains seventeen component families (including the overlay and floating layer), a light/dark theme system, and explicit NativeWind stylesheet resources. The v1 implementation remains in the repository at `packages/tsuki/bak/src`; it is not part of this npm package.
 
 ## Install
 
@@ -64,10 +64,11 @@ export function ThemeRoot({ children }: PropsWithChildren) {
 
 ## Components
 
-The package root is the supported JavaScript entry point. It exports these fourteen component families; `CellGroup` is exported with the `Cell` family, `useDialog` / `createDialogService` / `DialogServiceBridge` are exported with `Dialog`, `PortalHost` is exported with `Portal`, and `FloatingScrollScope` / `FloatingScrollView` support scroll-following for `Popover` and `Tooltip`.
+The package root is the supported JavaScript entry point. It exports these seventeen component families; `CellGroup` is exported with the `Cell` family, `useDialog` / `createDialogService` / `DialogServiceBridge` are exported with `Dialog`, `useToast` / `createToastService` / `ToastServiceBridge` are exported with `Toast`, `useActionSheet` / `createActionSheetService` / `ActionSheetServiceBridge` are exported with `ActionSheet`, `PortalHost` is exported with `Portal`, and `FloatingScrollScope` / `FloatingScrollView` support scroll-following for `Popover` and `Tooltip`.
 
 | Component | Main capabilities |
 | --- | --- |
+| [`ActionSheet`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/action-sheet/index.md) | Popup-backed action menus with disabled/loading items, custom content, and Root-bound imperative services. |
 | [`Button`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/button/index.md) | Pressable interaction, solid/outlined/ghost/link variants, three sizes, default/round/circle shapes, configurable press feedback, leading icon, loading and disabled states, semantic text slots. |
 | [`Card`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/card/index.md) | Surface-backed content container with optional `Header`, `Body`, and `Footer` sections. |
 | [`Cell` / `CellGroup`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/cell/index.md) | Settings and information rows, descriptions, values, leading/trailing content, actions, arrows, dividers, and grouped inset layouts. |
@@ -75,12 +76,14 @@ The package root is the supported JavaScript entry point. It exports these fourt
 | [`Divider`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/divider/index.md) | Horizontal and vertical separators with theme thickness, color, and inset. |
 | [`Icon`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/icon/index.md) | Curated Ant Design SVG icons, custom SVG definitions, two-tone colors, rotation, and optional accessible press targets. |
 | [`Input`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/input/index.md) | Native `TextInput` behavior, controlled or initial values, multiline support, prefix/suffix content, disabled state, and validation error feedback. |
+| [`Loading`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/loading/index.md) | Circular and spinner indicators with text, configurable size, layout, and motion policy. |
 | [`Popover`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/popover/index.md) | Trigger-anchored interactive panels with collision avoidance, `asChild` trigger composition, outside-press, and Android Back dismissal. |
 | [`Popup`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/popup/index.md) | Five-position sheets and drawers with directional rounding, opt-in scrolling, close button, safe-area insets, and keyboard avoidance. |
 | [`Portal`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/portal/index.md) | Named host and declarative portal primitive for lifting subtrees into the root or custom host layers. |
 | [`Space`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/space/index.md) | Horizontal or vertical layout, gaps, alignment, wrapping, and native View props. |
 | [`Surface`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/surface/index.md) | Themed background, radius, padding, optional border, inset, clipping, and child layout. |
 | [`Text`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/text/index.md) | Native Text props and refs, six typography variants, nesting, and `TextClassContext` class inheritance. |
+| [`Toast`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/toast/index.md) | Timed, accessible status messages with optional masking, loading state, and Root-bound imperative services. |
 | [`Tooltip`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/tooltip/index.md) | Non-modal floating hints over `OverlayPortal` with long-press/press triggers, `asChild`, auto-close duration, and frozen exit positioning. |
 
 ## Theme scopes

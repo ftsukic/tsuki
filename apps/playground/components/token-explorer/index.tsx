@@ -153,7 +153,7 @@ function componentTokenCategory(component: keyof ResolvedTheme['components'], to
   if (component === 'Dialog' && ['titleFontSize', 'messageFontSize'].includes(token)) {
     return 'Typography'
   }
-  if (token === 'animationDuration') return 'Motion'
+  if (token === 'animationDuration' || token === 'duration') return 'Motion'
   if (
     [
       'width',
@@ -183,7 +183,7 @@ function componentTokenCategory(component: keyof ResolvedTheme['components'], to
 
 function formatComponentValue(token: string, value: number | string) {
   if (typeof value === 'string') return value
-  if (token === 'animationDuration') return `${value} ms`
+  if (token === 'animationDuration' || token === 'duration') return `${value} ms`
   return token === 'disabledOpacity' ? String(value) : `${value} dp`
 }
 

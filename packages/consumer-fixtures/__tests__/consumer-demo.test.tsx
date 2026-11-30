@@ -45,7 +45,7 @@ afterEach(async () => {
   observedScopeKinds.clear()
 })
 
-it('renders the shared scenarios for all fourteen v2 component families', async () => {
+it('renders the shared scenarios for all seventeen v2 component families', async () => {
   await render(<App />)
 
   for (const testID of [
@@ -60,9 +60,14 @@ it('renders the shared scenarios for all fourteen v2 component families', async 
     'card-simple',
     'cell-group',
     'overlay-scenarios',
+    'consumer-loading',
     'consumer-portal-toggle',
     'consumer-dialog-trigger',
     'consumer-dialog-service-trigger',
+    'consumer-actionsheet-trigger',
+    'consumer-actionsheet-hook-trigger',
+    'consumer-toast-trigger',
+    'consumer-toast-hook-trigger',
     'consumer-popup-trigger',
     'consumer-circle-button',
     'consumer-popover-trigger',
@@ -120,7 +125,28 @@ it('mounts overlay and floating components through root and named theme scopes',
   await fireEvent.press(screen.getByTestId('consumer-tooltip-trigger'))
   expect(screen.getByText('Consumer tooltip hint', { includeHiddenElements: true })).toBeTruthy()
 
+  await fireEvent.press(screen.getByTestId('consumer-toast-trigger'))
+  expect(screen.getByText('Toast from declarative API')).toBeTruthy()
+  await fireEvent.press(screen.getByTestId('consumer-toast'))
+
+  await fireEvent.press(screen.getByTestId('consumer-toast-hook-trigger'))
+  expect(screen.getByText('Toast from useToast')).toBeTruthy()
+  await fireEvent.press(screen.getByTestId('consumer-toast-hook'))
+
+  await fireEvent.press(screen.getByTestId('consumer-actionsheet-trigger'))
+  expect(screen.getByText('Consumer ActionSheet')).toBeTruthy()
+  await fireEvent.press(screen.getByTestId('consumer-actionsheet-action-0'))
+  expect(screen.queryByText('Consumer ActionSheet')).toBeNull()
+
   await fireEvent.press(screen.getByTestId('consumer-dialog-service-trigger'))
   expect(screen.getByText('Service Dialog')).toBeTruthy()
   expect(screen.getByText('Opened via useDialog()')).toBeTruthy()
+})
+
+it('opens and selects an action through the Root-bound ActionSheet hook', async () => {
+  await render(<App disableMotion />)
+
+  await fireEvent.press(screen.getByTestId('consumer-actionsheet-hook-trigger'))
+  expect(screen.getByText('Hook ActionSheet')).toBeTruthy()
+  await fireEvent.press(screen.getByTestId('action-sheet-action-0'))
 })

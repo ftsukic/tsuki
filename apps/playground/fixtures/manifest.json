@@ -150,6 +150,36 @@
       "fixturePath": "packages/tsuki/src/popup/__fixtures__/overview.tsx"
     },
     {
+      "id": "loading-v2",
+      "component": "loading",
+      "title": "Loading",
+      "description": "Circular and spinner indicators, text, layout, motion policy, and theme.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 14,
+      "fixturePath": "packages/tsuki/src/loading/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "toast-v2",
+      "component": "toast",
+      "title": "Toast",
+      "description": "Non-modal messages, status and loading types, masks, and Root-bound APIs.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 15,
+      "fixturePath": "packages/tsuki/src/toast/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "action-sheet-v2",
+      "component": "action-sheet",
+      "title": "ActionSheet",
+      "description": "Popup-backed actions, loading and disabled states, custom content, and services.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 16,
+      "fixturePath": "packages/tsuki/src/action-sheet/__fixtures__/overview.tsx"
+    },
+    {
       "id": "button",
       "component": "button",
       "title": "Button",
