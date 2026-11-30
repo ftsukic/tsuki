@@ -5,16 +5,24 @@ import {
   Cell,
   CellGroup,
   ConfigProvider,
+  Dialog,
   Divider,
+  FloatingScrollView,
   Icon,
   Input,
+  Popover,
+  Popup,
+  Portal,
+  PortalHost,
   Space,
   Surface,
   Text,
   TextClassContext,
+  Tooltip,
+  useDialog,
   useTsukiTheme,
 } from '@ftsukic/tsuki'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import type { ThemeScheme } from '@ftsukic/tsuki'
 
 export type ConsumerAppearance = 'system' | ThemeScheme
@@ -94,6 +102,167 @@ function NestedScope() {
   )
 }
 
+function OverlayScenarios() {
+  const dialog = useDialog()
+  const [portalOpen, setPortalOpen] = useState(false)
+  const [dialogVisible, setDialogVisible] = useState(false)
+  const [popupVisible, setPopupVisible] = useState(false)
+  const [popoverVisible, setPopoverVisible] = useState(false)
+  const [tooltipVisible, setTooltipVisible] = useState(false)
+
+  return (
+    <Surface
+      bordered
+      className="gap-3 rounded-xl border border-tsuki-border bg-tsuki-surface p-4"
+      testID="overlay-scenarios"
+    >
+      <Text className="text-tsuki-foreground font-medium">Overlays & Floating</Text>
+      <Space gap={8} wrap>
+        <Button
+          size="small"
+          testID="consumer-portal-toggle"
+          variant="outlined"
+          onPress={() => setPortalOpen((value) => !value)}
+        >
+          {portalOpen ? 'Hide Portal' : 'Show Portal'}
+        </Button>
+        <Button
+          size="small"
+          testID="consumer-dialog-trigger"
+          onPress={() => setDialogVisible(true)}
+        >
+          Open Dialog
+        </Button>
+        <Button
+          size="small"
+          testID="consumer-dialog-service-trigger"
+          variant="ghost"
+          onPress={() => {
+            void dialog.alert({
+              title: 'Service Dialog',
+              message: 'Opened via useDialog()',
+              confirmButtonText: 'Done',
+            })
+          }}
+        >
+          Service Dialog
+        </Button>
+        <Button
+          shape="round"
+          size="small"
+          testID="consumer-popup-trigger"
+          variant="outlined"
+          onPress={() => setPopupVisible(true)}
+        >
+          Open Popup
+        </Button>
+        <Button
+          accessibilityLabel="Quick action"
+          icon={<Icon name="PlusOutlined" size={16} />}
+          shape="circle"
+          size="small"
+          testID="consumer-circle-button"
+          onPress={() => {}}
+        />
+      </Space>
+
+      <Space align="center" gap={12} wrap>
+        <Popover
+          arrow
+          asChild
+          classNames={{ content: 'bg-tsuki-surface-elevated border-tsuki-border' }}
+          content={<Text testID="consumer-popover-content">Consumer popover content</Text>}
+          placement="top"
+          visible={popoverVisible}
+          onVisibleChange={setPopoverVisible}
+        >
+          <Button size="small" testID="consumer-popover-trigger" variant="outlined">
+            Toggle Popover
+          </Button>
+        </Popover>
+
+        <Tooltip
+          asChild
+          content="Consumer tooltip hint"
+          placement="top"
+          trigger="press"
+          visible={tooltipVisible}
+          onVisibleChange={setTooltipVisible}
+        >
+          <Button
+            pressFeedback="opacity"
+            size="small"
+            testID="consumer-tooltip-trigger"
+            variant="link"
+          >
+            Toggle Tooltip
+          </Button>
+        </Tooltip>
+      </Space>
+
+      <Surface bordered className="rounded-lg border-tsuki-border bg-tsuki-background p-3">
+        <Text className="text-tsuki-muted text-xs">Named PortalHost target</Text>
+        <PortalHost name="consumer-portal-host" />
+      </Surface>
+
+      {portalOpen ? (
+        <Portal host="consumer-portal-host">
+          <Text className="text-tsuki-primary font-medium" testID="consumer-portal-content">
+            Portaled inside consumer host
+          </Text>
+        </Portal>
+      ) : null}
+
+      <ConfigProvider
+        theme={{
+          semantic: { colorPrimary: '#0f766e' },
+          components: { Dialog: { borderRadius: 20 } },
+        }}
+      >
+        <Dialog
+          cancelButtonText="Cancel"
+          confirmButtonText="Confirm"
+          message="Themed dialog inside consumer"
+          showCancelButton
+          testID="consumer-dialog"
+          title="Consumer Dialog"
+          visible={dialogVisible}
+          onCancel={() => setDialogVisible(false)}
+          onConfirm={() => setDialogVisible(false)}
+          onVisibleChange={setDialogVisible}
+        />
+      </ConfigProvider>
+
+      <ConfigProvider
+        theme={{
+          components: { Popup: { borderRadius: 24 } },
+        }}
+      >
+        <Popup
+          classNames={{ container: 'p-4' }}
+          closeable
+          position="bottom"
+          round
+          testID="consumer-popup"
+          visible={popupVisible}
+          onVisibleChange={setPopupVisible}
+        >
+          <Space direction="vertical" gap={12}>
+            <Text className="text-tsuki-foreground font-semibold">Consumer bottom popup</Text>
+            <Button
+              size="small"
+              testID="consumer-popup-dismiss"
+              onPress={() => setPopupVisible(false)}
+            >
+              Close Popup
+            </Button>
+          </Space>
+        </Popup>
+      </ConfigProvider>
+    </Surface>
+  )
+}
+
 export function ConsumerDemo({ title, appearance, scheme, onCycleAppearance }: ConsumerDemoProps) {
   const theme = useTsukiTheme()
   const [cardSaved, setCardSaved] = useState(false)
@@ -104,7 +273,7 @@ export function ConsumerDemo({ title, appearance, scheme, onCycleAppearance }: C
   const [iconPresses, setIconPresses] = useState(0)
 
   return (
-    <ScrollView
+    <FloatingScrollView
       style={[styles.scroll, { backgroundColor: theme.semantic.colorBackground }]}
       contentContainerStyle={styles.content}
       testID="consumer-demo-scroll"
@@ -349,7 +518,8 @@ export function ConsumerDemo({ title, appearance, scheme, onCycleAppearance }: C
         <Text style={{ width: 80 }}>Wrap A</Text>
         <Text style={{ width: 80 }}>Wrap B</Text>
       </Space>
+      <OverlayScenarios />
       <NestedScope />
-    </ScrollView>
+    </FloatingScrollView>
   )
 }
