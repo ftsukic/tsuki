@@ -15,15 +15,15 @@ After the package moves to a stable release, install `@ftsukic/tsuki` without th
 
 ### React Native and Expo requirements
 
-| Peer dependency                  | Supported range   |
-| -------------------------------- | ----------------- |
-| `react`                          | `>=19.2.3`        |
-| `react-native`                   | `>=0.86.0`        |
-| `react-native-gesture-handler`   | `>=2.32.0 <3.0.0` |
-| `react-native-reanimated`        | `>=4.7.1 <5.0.0`  |
-| `react-native-safe-area-context` | `>=5.7.0 <6.0.0`  |
-| `react-native-svg`               | `>=15.16.0`       |
-| `react-native-worklets`          | `>=0.13.0`        |
+| Peer dependency                  | Supported range     |
+| -------------------------------- | ------------------- |
+| `react`                          | `>=19.2.3 <20.0.0`  |
+| `react-native`                   | `>=0.86.0 <0.89.0`  |
+| `react-native-gesture-handler`   | `>=2.32.0 <4.0.0`   |
+| `react-native-reanimated`        | `>=4.2.1 <5.0.0`    |
+| `react-native-safe-area-context` | `>=5.6.0 <6.0.0`    |
+| `react-native-svg`               | `>=15.16.0 <16.0.0` |
+| `react-native-worklets`          | `>=0.11.4 <1.0.0`   |
 
 Tsuki does not select an Expo SDK. Choose an SDK whose bundled React and React Native versions satisfy these ranges. The repository's v4 and v5 consumer apps currently validate with Expo SDK `57.0.32`, React Native `0.86.3`, and React `19.2.3`.
 

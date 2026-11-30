@@ -1,6 +1,8 @@
-import type { GestureType, PanGesture } from 'react-native-gesture-handler'
+import type { Gesture, GestureType } from 'react-native-gesture-handler'
 import type { SharedValue } from 'react-native-reanimated'
 import type { MotionSpringOptions } from '../motion/types'
+
+export type PanGestureInstance = ReturnType<typeof Gesture.Pan>
 
 export type PanAxis = 'horizontal' | 'vertical' | 'both' | 'auto'
 export type GestureDirection = 'left' | 'right' | 'up' | 'down' | null
@@ -55,7 +57,7 @@ export interface PanGestureOptions {
 }
 
 export interface PanGestureResult {
-  gesture: PanGesture
+  gesture: PanGestureInstance
   translateX: SharedValue<number>
   translateY: SharedValue<number>
   targetX: SharedValue<number>

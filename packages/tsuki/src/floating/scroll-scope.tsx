@@ -1,13 +1,20 @@
 import { createContext, forwardRef, useCallback, useContext, useMemo, useRef } from 'react'
 import type { NativeScrollEvent, NativeSyntheticEvent, ScrollView } from 'react-native'
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated'
-import type { SharedValue } from 'react-native-reanimated'
+import type { AnimatedScrollViewProps, ScrollEvent, SharedValue } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import type {
   FloatingScrollProps,
   FloatingScrollScopeProps,
   FloatingScrollViewProps,
 } from './types'
+
+function toNativeScrollEvent(event: ScrollEvent): NativeScrollEvent {
+  return {
+    ...event,
+    zoomScale: event.zoomScale ?? 1,
+  } as NativeScrollEvent
+}
 
 export interface FloatingScrollOffsetPair {
   x: SharedValue<number>
@@ -198,21 +205,21 @@ export const FloatingScrollView = forwardRef<ScrollView, FloatingScrollViewProps
     userOnScrollEndDragRef.current = userOnScrollEndDrag
     userOnMomentumScrollEndRef.current = userOnMomentumScrollEnd
 
-    const forwardScroll = useCallback((nativeEvent: NativeScrollEvent) => {
+    const forwardScroll = useCallback((nativeEvent: ScrollEvent) => {
       userOnScrollRef.current?.({
-        nativeEvent,
+        nativeEvent: toNativeScrollEvent(nativeEvent),
       } as NativeSyntheticEvent<NativeScrollEvent>)
     }, [])
 
-    const forwardScrollEndDrag = useCallback((nativeEvent: NativeScrollEvent) => {
+    const forwardScrollEndDrag = useCallback((nativeEvent: ScrollEvent) => {
       userOnScrollEndDragRef.current?.({
-        nativeEvent,
+        nativeEvent: toNativeScrollEvent(nativeEvent),
       } as NativeSyntheticEvent<NativeScrollEvent>)
     }, [])
 
-    const forwardMomentumScrollEnd = useCallback((nativeEvent: NativeScrollEvent) => {
+    const forwardMomentumScrollEnd = useCallback((nativeEvent: ScrollEvent) => {
       userOnMomentumScrollEndRef.current?.({
-        nativeEvent,
+        nativeEvent: toNativeScrollEvent(nativeEvent),
       } as NativeSyntheticEvent<NativeScrollEvent>)
     }, [])
 
@@ -262,7 +269,7 @@ export const FloatingScrollView = forwardRef<ScrollView, FloatingScrollViewProps
     return (
       <FloatingScrollContext.Provider value={contextValue}>
         <Animated.ScrollView
-          {...rest}
+          {...(rest as AnimatedScrollViewProps)}
           onScroll={animatedScrollHandler}
           ref={ref as never}
           scrollEventThrottle={scrollEventThrottle}

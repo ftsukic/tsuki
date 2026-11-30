@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { cancelAnimation, useSharedValue } from 'react-native-reanimated'
 import { Gesture } from 'react-native-gesture-handler'
-import type { PanGesture } from 'react-native-gesture-handler'
 import { useMotionConfig } from '../motion/useMotionConfig'
 import {
   scaleSpringConfig,
@@ -52,8 +51,16 @@ export function usePanGesture(options: PanGestureOptions = {}): PanGestureResult
     onSnapComplete,
   } = options
   const { durationScale, shouldAnimate } = useMotionConfig()
-  const translateX = useMotionValue(initialSnapPoint)
-  const translateY = useMotionValue(0)
+  const {
+    value: translateXValue,
+    animateTo: animateTranslateXTo,
+    cancel: cancelTranslateX,
+  } = useMotionValue(initialSnapPoint)
+  const {
+    value: translateYValue,
+    animateTo: animateTranslateYTo,
+    cancel: cancelTranslateY,
+  } = useMotionValue(0)
   const startX = useSharedValue(initialSnapPoint)
   const startY = useSharedValue(0)
   const lastTargetX = useSharedValue(initialSnapPoint)
@@ -82,16 +89,18 @@ export function usePanGesture(options: PanGestureOptions = {}): PanGestureResult
 
     return pan
       .onStart(() => {
-        cancelAnimation(translateX.value)
-        cancelAnimation(translateY.value)
-        startX.set(translateX.value.get())
-        startY.set(translateY.value.get())
+        'worklet'
+        cancelAnimation(translateXValue)
+        cancelAnimation(translateYValue)
+        startX.set(translateXValue.get())
+        startY.set(translateYValue.get())
         active.set(true)
         lockedAxis.set(axis === 'horizontal' ? 1 : axis === 'vertical' ? -1 : 0)
         directionCode.set(0)
         if (onStateChange) scheduleOnRN(onStateChange, 'active')
       })
       .onUpdate((event) => {
+        'worklet'
         if (!active.get()) return
         const direction = resolveGestureDirection(event.translationX, event.translationY)
         const nextDirectionCode =
@@ -116,7 +125,7 @@ export function usePanGesture(options: PanGestureOptions = {}): PanGestureResult
           lockedAxis.get(),
         )
         lockedAxis.set(nextLock)
-        translateX.value.set(
+        translateXValue.set(
           resolvePanOffset({
             start: startX.get(),
             translation: event.translationX,
@@ -129,7 +138,7 @@ export function usePanGesture(options: PanGestureOptions = {}): PanGestureResult
             resistance,
           }),
         )
-        translateY.value.set(
+        translateYValue.set(
           resolvePanOffset({
             start: startY.get(),
             translation: event.translationY,
@@ -144,6 +153,7 @@ export function usePanGesture(options: PanGestureOptions = {}): PanGestureResult
         )
       })
       .onEnd((event, success) => {
+        'worklet'
         if (!success || !active.get()) return
 
         const lock = lockedAxis.get()
@@ -169,8 +179,8 @@ export function usePanGesture(options: PanGestureOptions = {}): PanGestureResult
           max: bounds?.maxY,
           resistance,
         })
-        translateX.value.set(currentX)
-        translateY.value.set(currentY)
+        translateXValue.set(currentX)
+        translateYValue.set(currentY)
         const xPoints =
           lock === -1 ? [lastTargetX.get()] : snapPoints.length ? snapPoints : [lastTargetX.get()]
         const yPoints =
@@ -231,11 +241,11 @@ export function usePanGesture(options: PanGestureOptions = {}): PanGestureResult
           const finishDecay = (finished?: boolean) => {
             'worklet'
             if (finished === false) return
-            translateX.value.set(
+            translateXValue.set(
               createMotionSpringOnUI(nextX, springConfig, shouldAnimate, completeSnap),
             )
           }
-          translateX.value.set(
+          translateXValue.set(
             createMotionDecayOnUI(
               {
                 velocity: event.velocityX,
@@ -247,13 +257,14 @@ export function usePanGesture(options: PanGestureOptions = {}): PanGestureResult
             ),
           )
         } else {
-          translateX.value.set(
+          translateXValue.set(
             createMotionSpringOnUI(nextX, springConfig, shouldAnimate, completeSnap),
           )
         }
-        translateY.value.set(createMotionSpringOnUI(nextY, springConfig, shouldAnimate))
+        translateYValue.set(createMotionSpringOnUI(nextY, springConfig, shouldAnimate))
       })
       .onFinalize((event, success) => {
+        'worklet'
         if (!active.get()) return
         active.set(false)
 
@@ -263,8 +274,8 @@ export function usePanGesture(options: PanGestureOptions = {}): PanGestureResult
           const restoreY = lastTargetY.get()
           targetX.set(restoreX)
           targetY.set(restoreY)
-          translateX.value.set(createMotionSpringOnUI(restoreX, springConfig, shouldAnimate))
-          translateY.value.set(createMotionSpringOnUI(restoreY, springConfig, shouldAnimate))
+          translateXValue.set(createMotionSpringOnUI(restoreX, springConfig, shouldAnimate))
+          translateYValue.set(createMotionSpringOnUI(restoreY, springConfig, shouldAnimate))
           if (onStateChange) scheduleOnRN(onStateChange, 'cancelled')
           if (onFinalize) {
             const result = {
@@ -317,8 +328,8 @@ export function usePanGesture(options: PanGestureOptions = {}): PanGestureResult
     targetY,
     testID,
     threshold,
-    translateX.value,
-    translateY.value,
+    translateXValue,
+    translateYValue,
     velocityProjection,
     lockedAxis,
   ])
@@ -329,16 +340,18 @@ export function usePanGesture(options: PanGestureOptions = {}): PanGestureResult
       targetY.set(y)
       if (onStateChange) onStateChange('settling')
       const springOptions: MotionAnimationOptions = { type: 'spring', ...spring }
-      translateX.animateTo(x, springOptions, (finished) => {
+      animateTranslateXTo(x, springOptions, (finished) => {
         if (!finished) return
         lastTargetX.set(x)
         lastTargetY.set(y)
         if (onSnapComplete) onSnapComplete(x, y)
         if (onStateChange) onStateChange('ended')
       })
-      translateY.animateTo(y, springOptions)
+      animateTranslateYTo(y, springOptions)
     },
     [
+      animateTranslateXTo,
+      animateTranslateYTo,
       lastTargetX,
       lastTargetY,
       onSnapComplete,
@@ -346,22 +359,20 @@ export function usePanGesture(options: PanGestureOptions = {}): PanGestureResult
       spring,
       targetX,
       targetY,
-      translateX,
-      translateY,
     ],
   )
   const reset = useCallback(() => snapTo(initialSnapPoint, 0), [initialSnapPoint, snapTo])
   const cancel = useCallback(() => {
-    translateX.cancel()
-    translateY.cancel()
+    cancelTranslateX()
+    cancelTranslateY()
     active.set(false)
     if (onStateChange) onStateChange('cancelled')
-  }, [active, onStateChange, translateX, translateY])
+  }, [active, cancelTranslateX, cancelTranslateY, onStateChange])
 
   return {
-    gesture: gesture as PanGesture,
-    translateX: translateX.value,
-    translateY: translateY.value,
+    gesture,
+    translateX: translateXValue,
+    translateY: translateYValue,
     targetX,
     targetY,
     snapTo,

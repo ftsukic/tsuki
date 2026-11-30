@@ -1,7 +1,6 @@
 import { act, render } from '@testing-library/react-native'
 import type { PropsWithChildren } from 'react'
 import { State } from 'react-native-gesture-handler'
-import type { PanGesture } from 'react-native-gesture-handler'
 import { View } from 'react-native'
 import * as Reanimated from 'react-native-reanimated'
 import { TsukiProvider } from '..'
@@ -14,8 +13,7 @@ import {
   resolvePanOffset,
   resolveSwipeTarget,
 } from '../gesture/resolve'
-import type { PanGestureOptions } from '../gesture/types'
-import type { SwipeGestureResult } from '../gesture/types'
+import type { PanGestureInstance, PanGestureOptions, SwipeGestureResult } from '../gesture/types'
 
 const spring = Reanimated.withSpring as jest.Mock
 const decay = Reanimated.withDecay as jest.Mock
@@ -33,7 +31,7 @@ function PanHarness({
   onGesture,
 }: {
   options: PanGestureOptions
-  onGesture: (gesture: PanGesture) => void
+  onGesture: (gesture: PanGestureInstance) => void
 }) {
   const gesture = usePanGesture(options)
   onGesture(gesture.gesture)
@@ -72,7 +70,7 @@ function gestureEvent(
     velocityX: 0,
     velocityY: 0,
     ...values,
-  } as Parameters<NonNullable<PanGesture['handlers']['onStart']>>[0]
+  } as Parameters<NonNullable<PanGestureInstance['handlers']['onStart']>>[0]
 }
 
 beforeEach(() => {
@@ -151,7 +149,7 @@ describe('pan gesture lifecycle', () => {
   it('keeps updates on the gesture and reports one release snapshot', async () => {
     const onStateChange = jest.fn()
     const onFinalize = jest.fn()
-    let gesture: PanGesture | undefined
+    let gesture: PanGestureInstance | undefined
     await render(
       <PanHarness
         onGesture={(value) => (gesture = value)}
@@ -212,7 +210,7 @@ describe('pan gesture lifecycle', () => {
 
   it('restores the stable target and reports cancellation after an active gesture cancels', async () => {
     const onFinalize = jest.fn()
-    let gesture: PanGesture | undefined
+    let gesture: PanGestureInstance | undefined
     await render(
       <PanHarness
         onGesture={(value) => (gesture = value)}
@@ -236,7 +234,7 @@ describe('pan gesture lifecycle', () => {
   })
 
   it('supports Motion decay settling and reports a clamped swipe destination', async () => {
-    let gesture: PanGesture | undefined
+    let gesture: PanGestureInstance | undefined
     const onFinalize = jest.fn()
     await render(
       <PanHarness
