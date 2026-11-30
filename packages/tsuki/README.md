@@ -64,11 +64,11 @@ export function ThemeRoot({ children }: PropsWithChildren) {
 
 ## Components
 
-The package root is the supported JavaScript entry point. It exports these fourteen component families; `CellGroup` is exported with the `Cell` family, and `useDialog` / `createDialogService` / `DialogServiceBridge` are exported with `Dialog`.
+The package root is the supported JavaScript entry point. It exports these fourteen component families; `CellGroup` is exported with the `Cell` family, `useDialog` / `createDialogService` / `DialogServiceBridge` are exported with `Dialog`, `PortalHost` is exported with `Portal`, and `FloatingScrollScope` / `FloatingScrollView` support scroll-following for `Popover` and `Tooltip`.
 
 | Component | Main capabilities |
 | --- | --- |
-| [`Button`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/button/index.md) | Pressable interaction, solid/outlined/ghost variants, three sizes, leading icon, loading and disabled states, semantic text slots. |
+| [`Button`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/button/index.md) | Pressable interaction, solid/outlined/ghost/link variants, three sizes, default/round/circle shapes, configurable press feedback, leading icon, loading and disabled states, semantic text slots. |
 | [`Card`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/card/index.md) | Surface-backed content container with optional `Header`, `Body`, and `Footer` sections. |
 | [`Cell` / `CellGroup`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/cell/index.md) | Settings and information rows, descriptions, values, leading/trailing content, actions, arrows, dividers, and grouped inset layouts. |
 | [`Dialog`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/dialog/index.md) | Modal prompts with async `beforeClose`, keyboard avoidance, in-tree `useDialog()`, and out-of-tree `createDialogService()`. |

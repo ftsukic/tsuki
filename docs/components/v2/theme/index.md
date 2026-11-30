@@ -14,7 +14,7 @@ export default function App() {
 }
 ```
 
-`ThemeScheme` 是 `'light' | 'dark'`。`TsukiProviderProps` 还接受可选的 `theme`；`TsukiProvider` 不负责读取系统外观，也不接受 `scheme="system"`。以下写法在 app 边界将系统外观解析为 Theme scheme：
+`ThemeScheme` 是 `'light' | 'dark'`。`TsukiProviderProps` 还接受可选的 `theme` 与 `renderThemeScope`；`TsukiProvider` 不负责读取系统外观，也不接受 `scheme="system"`。以下写法在 app 边界将系统外观解析为 Theme scheme：
 
 ```tsx
 import { TsukiProvider } from '@ftsukic/tsuki'
@@ -62,6 +62,8 @@ interface ThemeConfig {
     Card?: Partial<CardThemeTokens>
     Cell?: Partial<CellThemeTokens>
     Divider?: Partial<DividerThemeTokens>
+    Dialog?: Partial<DialogThemeTokens>
+    Popup?: Partial<PopupThemeTokens>
     Input?: Partial<InputThemeTokens>
     Surface?: Partial<SurfaceThemeTokens>
   }
@@ -91,7 +93,7 @@ Motion policy 是运行时配置，不会转换成 NativeWind CSS 变量。默�
 
 `enabled: false`、`reducedMotion: 'always'`、系统减少动态效果正在启用时的 `'system'` 模式，或 `durationScale: 0` 会直接完成目标并照常通知完成；正数倍率缩放通用 Timing / Spring，Decay 保留速度参数。无效或负数倍率会沿用父级值（根 Theme 使用默认倍率）。嵌套 `ConfigProvider` 会按字段继承；`inherit: false` 重置为当前 scheme 的默认 Motion policy，再应用本层的 `motion` 覆盖。
 
-Button 和交互 Cell 已接入私有 Pressable Runtime，并读取最近 Theme scope 的 Motion policy：Button 使用按下时 scale `0.98`，Cell 在 `semantic.colorSurface` 与 `semantic.colorBorder` 之间切换。Motion 关闭、Reduced Motion 生效或 `durationScale: 0` 时直接更新目标，不丢失 pressed 状态。Pressable Runtime 不增加 package root export；Gesture 和 Overlay 仍未实现。
+Button 和交互 Cell 的按压反馈，以及 Dialog、Popup、Popover、Tooltip 背后的私有 Overlay / Floating 过渡，都会读取最近 Theme scope 的 Motion policy。Motion 关闭、Reduced Motion 生效或 `durationScale: 0` 时直接完成状态切换，并照常触发完成回调。Motion、Pressable、Gesture、Overlay 运行时保持内部私有，不从 package root 导出。
 
 `serializeTheme()` 只输出 Semantic 和 Component Token，不包含 Motion policy。
 
@@ -142,29 +144,31 @@ setTheme((current) => ({
 
 ## Semantic Tokens
 
-当前有 10 个 Semantic Token。色值由 `packages/tsuki/src/theme/defaults.ts` 定义：
+当前有 12 个 Semantic Token。色值由 `packages/tsuki/src/theme/defaults.ts` 定义：
 
-| Token                    | Light     | Dark      |
-| ------------------------ | --------- | --------- |
-| `colorPrimary`           | `#055FFD` | `#4D8DFF` |
-| `colorPrimaryForeground` | `#ffffff` | `#111827` |
-| `colorSuccess`           | `#15803d` | `#4ade80` |
-| `colorWarning`           | `#b45309` | `#fbbf24` |
-| `colorDanger`            | `#dc2626` | `#f87171` |
-| `colorForeground`        | `#111827` | `#f9fafb` |
-| `colorMuted`             | `#6b7280` | `#9ca3af` |
-| `colorBackground`        | `#ffffff` | `#111827` |
-| `colorSurface`           | `#f9fafb` | `#1f2937` |
-| `colorBorder`            | `#e5e7eb` | `#374151` |
+| Token                    | Light                 | Dark                  |
+| ------------------------ | --------------------- | --------------------- |
+| `colorPrimary`           | `#055FFD`             | `#4D8DFF`             |
+| `colorPrimaryForeground` | `#ffffff`             | `#111827`             |
+| `colorSuccess`           | `#15803d`             | `#4ade80`             |
+| `colorWarning`           | `#b45309`             | `#fbbf24`             |
+| `colorDanger`            | `#dc2626`             | `#f87171`             |
+| `colorForeground`        | `#111827`             | `#f9fafb`             |
+| `colorMuted`             | `#6b7280`             | `#9ca3af`             |
+| `colorBackground`        | `#ffffff`             | `#111827`             |
+| `colorSurface`           | `#f9fafb`             | `#1f2937`             |
+| `colorSurfaceElevated`   | `#ffffff`             | `#1f2937`             |
+| `colorBorder`            | `#e5e7eb`             | `#374151`             |
+| `colorOverlay`           | `rgba(0, 0, 0, 0.45)` | `rgba(0, 0, 0, 0.45)` |
 
 ## Component Tokens
 
-Component Token 按组件归组。数值单位为 React Native layout points；`disabledOpacity` 除外。标为 `StyleSheet.hairlineWidth` 的默认值由运行平台提供。
+Component Token 按组件归组。数值单位为 React Native layout points；`disabledOpacity` 为无单位小数，`animationDuration` 单位为毫秒（`ms`）。标为 `StyleSheet.hairlineWidth` 的默认值由运行平台提供。
 
 | Component | Token | Default |
 | --- | --- | --- |
-| Button | `borderRadius: 8`, `height: 44` | — |
-| Input | `borderRadius: 8`, `height: 44` | — |
+| Button | `borderRadius: 8`, `height: 44`, `disabledOpacity: 0.4` | — |
+| Input | `borderRadius: 8`, `height: 44`, `disabledOpacity: 0.4` | — |
 | Divider | `thickness` | `StyleSheet.hairlineWidth` |
 | Surface | `borderRadius: 12`, `padding: 16`, `borderWidth` | `StyleSheet.hairlineWidth` |
 | Card | `borderRadius: 12`, `padding: 16`, `headerPadding: 16`, `bodyPadding: 16`, `footerPadding: 16`, `gap: 0` | — |
@@ -172,8 +176,10 @@ Component Token 按组件归组。数值单位为 React Native layout points；`
 | Cell | `fontSize: 14`, `largeFontSize: 16`, `descriptionFontSize: 12`, `lineHeight: 22`, `descriptionLineHeight: 18`, `iconSize: 16` | — |
 | Cell | `gap: 8`, `verticalGap: 6`, `titleExtraGap: 4`, `valueExtraGap: 4`, `dividerWidth` | `StyleSheet.hairlineWidth` |
 | Cell | `groupTitlePaddingHorizontal: 16`, `groupTitlePaddingVertical: 10`, `groupInsetMarginHorizontal: 16`, `groupRadius: 12`, `disabledOpacity: 0.4` | — |
+| Dialog | `width: 320`, `borderRadius: 12`, `titleFontSize: 16`, `messageFontSize: 14`, `contentPadding: 20`, `buttonHeight: 48`, `animationDuration: 200` | `backgroundColor`: `#ffffff` / `#1f2937`; `overlayColor`: `rgba(0, 0, 0, 0.45)` |
+| Popup | `borderRadius: 16`, `animationDuration: 240` | `backgroundColor`: `#ffffff` / `#1f2937`; `overlayColor`: `rgba(0, 0, 0, 0.45)` |
 
-The current model has 35 Component Token values across these six groups. Semantic color, component dimensions, group layout, and Motion policy are the supported Theme override surface; the API does not define global font-family, spacing-scale, or radius-scale token maps.
+The current model has 50 Component Token values across these eight groups. Semantic color, component dimensions, group layout, overlay timing/surfaces, and Motion policy are the supported Theme override surface; the API does not define global font-family, spacing-scale, or radius-scale token maps.
 
 ## NativeWind integration
 
@@ -218,45 +224,44 @@ The v5 stylesheet export is `@ftsukic/tsuki/nativewind-v5.css`; `@ftsukic/tsuki/
 @source './node_modules/@ftsukic/tsuki/dist';
 ```
 
-Configure PostCSS with `@tailwindcss/postcss` and Metro with `withNativewind`. The Metro config must exclude every dynamic `--tsuki-*` variable emitted by `serializeTheme()` from inlining. See the [complete v5 Metro config](../../../../apps/playground-nw5/metro.config.js) for the current list.
+Configure PostCSS with `@tailwindcss/postcss` and Metro with `withNativewind`. Import `TSUKI_CSS_VARIABLES` from `@ftsukic/tsuki/theme-variables` in `metro.config.js` to exclude every dynamic `--tsuki-*` variable emitted by `serializeTheme()` from static inlining. See the [complete v5 Metro config](../../../../apps/playground-nw5/metro.config.js) for the current setup.
 
-## `serializeTheme()` and variable scopes
+## `serializeTheme()` and `renderThemeScope`
 
-`serializeTheme(theme)` is a public helper that serializes all Semantic and Component Tokens to CSS variables. For example, `colorPrimary` becomes `--tsuki-color-primary`, `Button.borderRadius` becomes `--tsuki-button-border-radius`, and `Cell.disabledOpacity` becomes the unitless `--tsuki-cell-disabled-opacity`. Other numeric component values are serialized with `px`.
+`serializeTheme(theme)` is a public helper that serializes all Semantic and Component Tokens to CSS variables. For example, `colorPrimary` becomes `--tsuki-color-primary`, `Button.borderRadius` becomes `--tsuki-button-border-radius`, `disabledOpacity` (on Button, Input, and Cell) remains unitless, and `animationDuration` (on Dialog and Popup) is serialized with `ms`. Other numeric component values are serialized with `px`.
 
-For NativeWind v4, pass the object to `vars()` on a View. For v5, pass it to `VariableContextProvider`:
+Pass `renderThemeScope` to `TsukiProvider` to inject runtime variables consistently across the root tree (`kind: 'root'`), nested `ConfigProvider` scopes (`kind: 'scope'`), and `OverlayHost` portals (`kind: 'overlay'`):
 
 ```tsx
-import { serializeTheme, useTsukiTheme } from '@ftsukic/tsuki'
+import { TsukiProvider, type ThemeScopeRenderer } from '@ftsukic/tsuki'
 import { vars } from 'nativewind'
-import type { PropsWithChildren } from 'react'
-import { View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
 // NativeWind v4
-function ThemeVariables({ children }: PropsWithChildren) {
-  const theme = useTsukiTheme()
-  return <View style={[vars(serializeTheme(theme)), { flex: 1 }]}>{children}</View>
-}
+const renderThemeScope: ThemeScopeRenderer = ({ variables, kind, children }) => (
+  <View
+    pointerEvents={kind === 'overlay' ? 'box-none' : undefined}
+    style={[
+      kind === 'root' ? { flex: 1 } : kind === 'overlay' ? StyleSheet.absoluteFill : undefined,
+      vars(variables),
+    ]}
+  >
+    {children}
+  </View>
+)
 ```
 
 ```tsx
-import { serializeTheme, useTsukiTheme } from '@ftsukic/tsuki'
+import { TsukiProvider, type ThemeScopeRenderer } from '@ftsukic/tsuki'
 import { VariableContextProvider } from 'nativewind'
-import type { PropsWithChildren } from 'react'
-import { View } from 'react-native'
 
-// NativeWind v5
-function ThemeVariables({ children }: PropsWithChildren) {
-  const theme = useTsukiTheme()
-  return (
-    <VariableContextProvider value={serializeTheme(theme)}>
-      <View style={{ flex: 1 }}>{children}</View>
-    </VariableContextProvider>
-  )
-}
+// NativeWind v5 (coerce numeric variable strings such as disabledOpacity when required by the runtime; see apps/playground-nw5/App.tsx)
+const renderThemeScope: ThemeScopeRenderer = ({ variables, children }) => (
+  <VariableContextProvider value={variables}>{children}</VariableContextProvider>
+)
 ```
 
-Place the bridge inside the `TsukiProvider` or `ConfigProvider` whose variables it should expose. When a child scope has its own `ConfigProvider`, place another bridge under that provider so child CSS variables override only within the child subtree. The Playground and both [Consumer apps](../../../../apps/) contain full examples.
+Because `TsukiProvider` automatically propagates `renderThemeScope` to nested `ConfigProvider` subtrees and `OverlayHost` entries, consumers do not need to manually mount a separate variable bridge inside every nested scope. You can still call `serializeTheme(useTsukiTheme())` directly when integrating with custom styling runtimes. The Playground and both [Consumer apps](../../../../apps/) contain full examples.
 
 ## Related documentation
 
