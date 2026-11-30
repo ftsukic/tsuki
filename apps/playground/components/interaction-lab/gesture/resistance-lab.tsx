@@ -58,8 +58,9 @@ function ResistanceLane({
     onFinalize,
     testID: testID + '-gesture',
   })
+  const { translateX } = pan
   const tileStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: pan.translateX.value }],
+    transform: [{ translateX: translateX.get() }],
   }))
 
   return (

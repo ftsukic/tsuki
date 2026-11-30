@@ -55,8 +55,9 @@ export function SwipeLab() {
     onOpenChange: setOpen,
     testID: 'swipe-lab-gesture',
   })
+  const { translateX } = swipe
   const foregroundStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: swipe.translateX.value }],
+    transform: [{ translateX: translateX.get() }],
   }))
 
   return (

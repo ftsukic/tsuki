@@ -44,8 +44,9 @@ export function SnapLab() {
     onFinalize,
     testID: 'snap-lab-gesture',
   })
+  const { translateX } = pan
   const tileStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: pan.translateX.value }],
+    transform: [{ translateX: translateX.get() }],
   }))
 
   return (

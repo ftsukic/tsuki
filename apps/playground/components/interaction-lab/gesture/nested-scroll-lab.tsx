@@ -63,8 +63,9 @@ export function NestedScrollLab() {
     [onTap],
   )
   const rowGesture = useMemo(() => Gesture.Race(pan.gesture, tapGesture), [pan.gesture, tapGesture])
+  const { translateX } = pan
   const rowStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: pan.translateX.value }],
+    transform: [{ translateX: translateX.get() }],
   }))
 
   return (

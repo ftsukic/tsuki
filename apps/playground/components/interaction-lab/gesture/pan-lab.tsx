@@ -63,8 +63,9 @@ export function PanLab() {
     onFinalize,
     testID: 'pan-lab-gesture',
   })
+  const { translateX, translateY } = pan
   const tileStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: pan.translateX.value }, { translateY: pan.translateY.value }],
+    transform: [{ translateX: translateX.get() }, { translateY: translateY.get() }],
   }))
 
   return (
