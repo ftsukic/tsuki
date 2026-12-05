@@ -2,10 +2,11 @@
  * @title Shapes
  * @description Compares default, round pill, and circular icon buttons across sizes and variants.
  */
-import { Button, Icon } from '@ftsukic/tsuki'
+import { Button, Icon, useTsukiTheme } from '@ftsukic/tsuki'
 import { View } from 'react-native'
 
 export default function Shapes() {
+  const { semantic } = useTsukiTheme()
   return (
     <View style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
@@ -17,13 +18,13 @@ export default function Shapes() {
           shape="circle"
           size="small"
           accessibilityLabel="Small check"
-          icon={<Icon name="CheckOutlined" color="white" size={14} />}
+          icon={<Icon name="CheckOutlined" color={semantic.colorPrimaryForeground} size={14} />}
         />
         <Button
           shape="circle"
           size="medium"
           accessibilityLabel="Add"
-          icon={<Icon name="PlusOutlined" color="white" size={18} />}
+          icon={<Icon name="PlusOutlined" color={semantic.colorPrimaryForeground} size={18} />}
         />
         <Button
           shape="circle"

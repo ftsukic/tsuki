@@ -10,7 +10,11 @@ function ScopedInput() {
     <Input
       accessibilityLabel="Themed input"
       placeholder="Scoped input"
-      style={{ ...components.Input, borderColor: semantic.colorPrimary }}
+      style={{
+        height: components.Input.height,
+        borderRadius: components.Input.borderRadius,
+        borderColor: semantic.colorPrimary,
+      }}
     />
   )
 }

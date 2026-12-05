@@ -1,14 +1,21 @@
 /**
  * @title Vertical spacing
- * @description Demonstrates vertical spacing with Space.
+ * @description Stacks themed chips vertically so the row gap is easy to compare.
  */
-import { Space, Text } from '@ftsukic/tsuki'
+import { Space, Surface, Text } from '@ftsukic/tsuki'
 
 export default function Vertical() {
   return (
     <Space direction="vertical" gap={8}>
-      <Text>First</Text>
-      <Text>Second</Text>
+      <Surface bordered padding={8}>
+        <Text>标题</Text>
+      </Surface>
+      <Surface bordered padding={8}>
+        <Text>说明内容</Text>
+      </Surface>
+      <Surface bordered padding={8}>
+        <Text>辅助信息</Text>
+      </Surface>
     </Space>
   )
 }

@@ -2,8 +2,8 @@
  * @title Placements and rich content
  * @description Tap each trigger to inspect alignment and placement near the fixture edges.
  */
-import { Tooltip } from '@ftsukic/tsuki'
-import { Text, View } from 'react-native'
+import { Button, Tooltip } from '@ftsukic/tsuki'
+import { View } from 'react-native'
 
 const rows = [
   [
@@ -18,7 +18,7 @@ const rows = [
 
 export default function TooltipPlacements() {
   return (
-    <View style={{ height: 740, justifyContent: 'space-between', padding: 8 }}>
+    <View style={{ height: 300, justifyContent: 'space-between', padding: 8 }}>
       {rows.map((row) => (
         <View
           key={row[0].placement}
@@ -29,9 +29,10 @@ export default function TooltipPlacements() {
               content={`${label}: the floating bubble flips or shifts to stay within the screen.`}
               key={placement}
               placement={placement}
+              asChild
               trigger="press"
             >
-              <Text>{label}</Text>
+              <Button variant="outlined">{label}</Button>
             </Tooltip>
           ))}
         </View>

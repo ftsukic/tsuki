@@ -2,8 +2,8 @@
  * @title Edge placements
  * @description Exercises preferred directions and alignment; Floating flips or clamps when space is short.
  */
-import { Popover } from '@ftsukic/tsuki'
-import { Text, View } from 'react-native'
+import { Button, Popover } from '@ftsukic/tsuki'
+import { View } from 'react-native'
 
 const examples = [
   { label: 'Top', placement: 'top' },
@@ -16,8 +16,8 @@ export default function PopoverPlacements() {
   return (
     <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 24 }}>
       {examples.map(({ label, placement }) => (
-        <Popover content={`${label} placement`} key={placement} placement={placement}>
-          <Text>{label}</Text>
+        <Popover asChild content={label + ' placement'} key={placement} placement={placement}>
+          <Button variant="outlined">{label}</Button>
         </Popover>
       ))}
     </View>

@@ -10,6 +10,11 @@ export default function Theme() {
   return (
     <ConfigProvider
       theme={{
+        semantic: {
+          colorForeground: '#0f172a',
+          colorMuted: '#475569',
+          colorBorder: '#cbd5e1',
+        },
         components: {
           ActionSheet: {
             backgroundColor: '#f8fafc',

@@ -24,6 +24,9 @@ export default function Types() {
             {nextType}
           </Button>
         ))}
+        <Button variant="ghost" disabled={!visible} onPress={() => setVisible(false)}>
+          关闭当前 Toast
+        </Button>
       </Space>
       <Toast
         visible={visible}

@@ -1,6 +1,6 @@
 /**
  * @title Footer
- * @description An action placed in the footer.
+ * @description Toggle the footer action between saved and unsaved states.
  */
 import { Button, Card, Text } from '@ftsukic/tsuki'
 import { useState } from 'react'
@@ -14,7 +14,9 @@ export default function Footer() {
         <Text>{saved ? 'Changes saved' : 'Unsaved changes'}</Text>
       </Card.Body>
       <Card.Footer>
-        <Button onPress={() => setSaved(true)}>Save</Button>
+        <Button variant={saved ? 'outlined' : 'solid'} onPress={() => setSaved((value) => !value)}>
+          {saved ? '撤销保存' : '保存'}
+        </Button>
       </Card.Footer>
     </Card>
   )

@@ -8,10 +8,14 @@ function ScopedButton() {
   const { components, semantic } = useTsukiTheme()
   return (
     <Button
-      style={{ ...components.Button, backgroundColor: semantic.colorPrimary }}
+      style={{
+        height: components.Button.height,
+        borderRadius: components.Button.borderRadius,
+        backgroundColor: semantic.colorPrimary,
+      }}
       styles={{ content: { color: semantic.colorPrimaryForeground } }}
     >
-      Scoped action
+      主题内按钮
     </Button>
   )
 }

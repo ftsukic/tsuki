@@ -2,8 +2,8 @@
  * @title ScrollView and arrow options
  * @description Demonstrates FloatingScrollView (UI-thread follow) and dismiss scroll behaviors, auto placement, and configurable arrow visibility.
  */
-import { FloatingScrollView, Popover } from '@ftsukic/tsuki'
-import { Text, View } from 'react-native'
+import { Button, FloatingScrollView, Popover, Text } from '@ftsukic/tsuki'
+import { View } from 'react-native'
 
 export default function PopoverScrolling() {
   return (
@@ -13,23 +13,25 @@ export default function PopoverScrolling() {
           <Text key={index}>Scroll to move anchor ({index + 1})</Text>
         ))}
         <Popover
+          asChild
           closeOnPressOutside={false}
           content="Follows its trigger smoothly while scrolling."
           placement="auto"
           scrollBehavior="follow"
         >
-          <Text>Tap, then scroll (follow · auto)</Text>
+          <Button variant="outlined">Tap, then scroll (follow · auto)</Button>
         </Popover>
         <Popover
+          asChild
           closeOnPressOutside={false}
           content="Closes automatically when scrolling starts."
           placement="bottom"
           scrollBehavior="dismiss"
         >
-          <Text>Tap, then scroll (dismiss)</Text>
+          <Button variant="outlined">Tap, then scroll (dismiss)</Button>
         </Popover>
-        <Popover arrow={false} content="Popover with arrow disabled." placement="bottom">
-          <Text>Tap for Popover without arrow</Text>
+        <Popover asChild arrow={false} content="Popover with arrow disabled." placement="bottom">
+          <Button variant="outlined">Tap for Popover without arrow</Button>
         </Popover>
         {Array.from({ length: 5 }, (_, index) => (
           <Text key={index}>Scrollable content ({index + 6})</Text>

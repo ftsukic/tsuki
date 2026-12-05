@@ -1,6 +1,6 @@
 /**
  * @title Nested Text
- * @description Demonstrates Button nested text.
+ * @description Keeps nested Text styling inside the button content context.
  */
 
 import { Button, Text } from '@ftsukic/tsuki'
@@ -9,7 +9,7 @@ export default function NestedText() {
   return (
     <Button variant="solid">
       <Text>
-        Confirm <Text className="font-bold">deletion</Text>
+        确认<Text className="font-bold">删除</Text>
       </Text>
     </Button>
   )

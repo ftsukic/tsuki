@@ -1,16 +1,17 @@
 /**
  * @title Dark Mode
- * @description Shows the resolved primary color for this theme scope.
+ * @description Previews foreground and primary text on a padded, bordered dark surface.
  */
 
-import { Text, TsukiProvider, useTsukiTheme } from '@ftsukic/tsuki'
+import { Surface, Text, TsukiProvider, useTsukiTheme } from '@ftsukic/tsuki'
 
 function ThemeText() {
   const { semantic } = useTsukiTheme()
   return (
-    <Text style={{ color: semantic.colorPrimary, backgroundColor: semantic.colorBackground }}>
-      Theme primary
-    </Text>
+    <Surface bordered gap={8} padding={16}>
+      <Text style={{ color: semantic.colorPrimary }}>主题主色文字</Text>
+      <Text style={{ color: semantic.colorForeground }}>深色表面上的正文颜色</Text>
+    </Surface>
   )
 }
 

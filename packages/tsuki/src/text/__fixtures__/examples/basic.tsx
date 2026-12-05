@@ -1,10 +1,10 @@
 /**
  * @title Basic
- * @description Demonstrates Text basic.
+ * @description Renders a short body string with the current semantic foreground color.
  */
 
 import { Text } from '@ftsukic/tsuki'
 
 export default function Basic() {
-  return <Text>Hello</Text>
+  return <Text>这是一段普通正文。</Text>
 }

@@ -8,10 +8,10 @@ export default function Alignment() {
   return (
     <Space align="center" gap={12}>
       <Surface padding={8} bordered>
-        <Text>Short</Text>
+        <Text>短内容</Text>
       </Surface>
       <Surface padding={24} bordered>
-        <Text>Tall</Text>
+        <Text>高内容</Text>
       </Surface>
     </Space>
   )

@@ -1,22 +1,24 @@
 /**
  * @title Theme
- * @description Shows the resolved primary color for this theme scope.
+ * @description Shows primary foreground text on a surface using the scoped primary color.
  */
 
-import { ConfigProvider, Text, useTsukiTheme } from '@ftsukic/tsuki'
+import { ConfigProvider, Surface, Text, useTsukiTheme } from '@ftsukic/tsuki'
 
 function ThemeText() {
   const { semantic } = useTsukiTheme()
   return (
-    <Text style={{ color: semantic.colorPrimary, backgroundColor: semantic.colorBackground }}>
-      Theme primary
-    </Text>
+    <Surface background={semantic.colorPrimary} padding={16} radius={8}>
+      <Text style={{ color: semantic.colorPrimaryForeground }}>主色背景上的主题文字</Text>
+    </Surface>
   )
 }
 
 export default function Theme() {
   return (
-    <ConfigProvider theme={{ semantic: { colorPrimary: '#7c3aed' } }}>
+    <ConfigProvider
+      theme={{ semantic: { colorPrimary: '#6d28d9', colorPrimaryForeground: '#ffffff' } }}
+    >
       <ThemeText />
     </ConfigProvider>
   )

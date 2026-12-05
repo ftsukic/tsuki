@@ -2,13 +2,12 @@
  * @title Basic Popover
  * @description Tapping the trigger opens a positioned panel; outside press and Android Back close it.
  */
-import { Popover } from '@ftsukic/tsuki'
-import { Text } from 'react-native'
+import { Button, Popover } from '@ftsukic/tsuki'
 
 export default function BasicPopover() {
   return (
-    <Popover content="This panel is positioned relative to its trigger." placement="bottom">
-      <Text>More information</Text>
+    <Popover asChild content="This panel is positioned relative to its trigger." placement="bottom">
+      <Button variant="outlined">More information</Button>
     </Popover>
   )
 }

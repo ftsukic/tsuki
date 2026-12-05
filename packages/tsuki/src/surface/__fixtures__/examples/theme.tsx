@@ -1,19 +1,14 @@
 /**
  * @title Theme
- * @description Demonstrates Surface theme.
+ * @description Overrides Surface spacing and radius while retaining active-scheme colors.
  */
 import { ConfigProvider, Surface, Text } from '@ftsukic/tsuki'
 
 export default function Theme() {
   return (
-    <ConfigProvider
-      theme={{
-        semantic: { colorSurface: '#ede9fe' },
-        components: { Surface: { padding: 24, borderRadius: 20 } },
-      }}
-    >
+    <ConfigProvider theme={{ components: { Surface: { padding: 24, borderRadius: 20 } } }}>
       <Surface bordered>
-        <Text style={{ color: '#4c1d95' }}>Local theme</Text>
+        <Text>当前配色方案中的局部表面主题</Text>
       </Surface>
     </ConfigProvider>
   )

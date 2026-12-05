@@ -180,6 +180,116 @@
       "fixturePath": "packages/tsuki/src/action-sheet/__fixtures__/overview.tsx"
     },
     {
+      "id": "switch-v2",
+      "component": "switch",
+      "title": "Switch",
+      "description": "Controlled and async binary selection with motion and theme tokens.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 17,
+      "fixturePath": "packages/tsuki/src/switch/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "checkbox-v2",
+      "component": "checkbox",
+      "title": "Checkbox",
+      "description": "Independent and grouped multi-selection, indeterminate state, and button layouts.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 18,
+      "fixturePath": "packages/tsuki/src/checkbox/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "radio-v2",
+      "component": "radio",
+      "title": "Radio",
+      "description": "Single selection groups with options, shapes, disabled states, and button layouts.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 19,
+      "fixturePath": "packages/tsuki/src/radio/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "avatar-v2",
+      "component": "avatar",
+      "title": "Avatar",
+      "description": "Avatar sizes, image fallbacks, and overlapping groups.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 20,
+      "fixturePath": "packages/tsuki/src/avatar/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "badge-v2",
+      "component": "badge",
+      "title": "Badge",
+      "description": "Badge counts, dots, placement, standalone usage, and theme styles.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 21,
+      "fixturePath": "packages/tsuki/src/badge/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "tag-v2",
+      "component": "tag",
+      "title": "Tag",
+      "description": "Semantic tones, variants, sizes, shapes, and closable interactions.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 22,
+      "fixturePath": "packages/tsuki/src/tag/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "empty-v2",
+      "component": "empty",
+      "title": "Empty",
+      "description": "Themed empty states, illustration presets, custom content, and actions.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 23,
+      "fixturePath": "packages/tsuki/src/empty/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "search-bar-v2",
+      "component": "search-bar",
+      "title": "SearchBar",
+      "description": "Controlled search input, clear behavior, read-only mode, and semantic slots.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 24,
+      "fixturePath": "packages/tsuki/src/search-bar/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "navbar-v2",
+      "component": "navbar",
+      "title": "Navbar",
+      "description": "Navbar layouts, alignments, back actions, immersive mode, and theme tokens.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 25,
+      "fixturePath": "packages/tsuki/src/navbar/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "tabs-v2",
+      "component": "tabs",
+      "title": "Tabs",
+      "description": "Controlled tabs, item modes, disabled states, scrolling, and theme styles.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 26,
+      "fixturePath": "packages/tsuki/src/tabs/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "segmented-v2",
+      "component": "segmented",
+      "title": "Segmented",
+      "description": "Controlled options, sizes, block layout, and object values.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 27,
+      "fixturePath": "packages/tsuki/src/segmented/__fixtures__/overview.tsx"
+    },
+    {
       "id": "button",
       "component": "button",
       "title": "Button",
@@ -430,96 +540,6 @@
       "fixturePath": "packages/tsuki/bak/src/date-time-picker/__fixtures__/overview.tsx"
     },
     {
-      "id": "action-sheet",
-      "component": "action-sheet",
-      "title": "ActionSheet",
-      "description": "ActionSheet 的基础菜单、状态和自定义内容预览。",
-      "version": "v1",
-      "category": "反馈组件",
-      "order": 0,
-      "fixturePath": "packages/tsuki/bak/src/action-sheet/__fixtures__/overview.tsx"
-    },
-    {
-      "id": "dialog",
-      "component": "dialog",
-      "title": "Dialog",
-      "description": "Dialog 通过 selector 汇总各种交互和样式示例，每次只挂载一个浮层。",
-      "version": "v1",
-      "category": "反馈组件",
-      "order": 1,
-      "fixturePath": "packages/tsuki/bak/src/dialog/__fixtures__/overview.tsx"
-    },
-    {
-      "id": "dropdown",
-      "component": "dropdown",
-      "title": "Dropdown",
-      "description": "Dropdown 汇总 Vant 风格菜单、选项面板、自定义内容、禁用状态、受控值和向上展开。",
-      "version": "v1",
-      "category": "反馈组件",
-      "order": 2,
-      "fixturePath": "packages/tsuki/bak/src/dropdown/__fixtures__/overview.tsx"
-    },
-    {
-      "id": "floating-panel",
-      "component": "floating-panel",
-      "title": "FloatingPanel",
-      "description": "FloatingPanel 通过 selector 汇总拖动、锚点、安全区和主题示例，每次只挂载一个面板。",
-      "version": "v1",
-      "category": "反馈组件",
-      "order": 3,
-      "fixturePath": "packages/tsuki/bak/src/floating-panel/__fixtures__/overview.tsx"
-    },
-    {
-      "id": "floating-bubble",
-      "component": "floating-bubble",
-      "title": "FloatingBubble",
-      "description": "FloatingBubble 汇总视口定位、拖动方向、磁吸、受控位置、自定义内容、安全区和主题示例。",
-      "version": "v1",
-      "category": "反馈组件",
-      "order": 4,
-      "fixturePath": "packages/tsuki/bak/src/floating-bubble/__fixtures__/overview.tsx"
-    },
-    {
-      "id": "loading",
-      "component": "loading",
-      "title": "Loading",
-      "description": "Loading supports distinct circular and spinner indicators, text, layout, and theme slots.",
-      "version": "v1",
-      "category": "反馈组件",
-      "order": 5,
-      "fixturePath": "packages/tsuki/bak/src/loading/__fixtures__/overview.tsx"
-    },
-    {
-      "id": "notify",
-      "component": "notify",
-      "title": "Notify",
-      "description": "Notify 汇总类型、受控显示、命令式交互、主题和顶部安全区示例，每次只挂载一个通知。",
-      "version": "v1",
-      "category": "反馈组件",
-      "order": 6,
-      "fixturePath": "packages/tsuki/bak/src/notify/__fixtures__/overview.tsx"
-    },
-    {
-      "id": "overlay",
-      "component": "overlay",
-      "title": "Overlay",
-      "description": "Overlay 通过 selector 汇总遮罩、嵌入内容、交互和主题示例，每次只挂载一个遮罩。",
-      "version": "v1",
-      "category": "反馈组件",
-      "order": 7,
-      "fixturePath": "packages/tsuki/bak/src/overlay/__fixtures__/overview.tsx"
-    },
-    {
-      "id": "swipe-cell",
-      "component": "swipe-cell",
-      "title": "SwipeCell",
-      "description": "默认展示微信效果，依次演示基础操作、触摸反馈、页面协调、列表和局部分组。",
-      "version": "v1",
-      "category": "反馈组件",
-      "order": 8,
-      "fixturePath": "packages/tsuki/bak/src/swipe-cell/__fixtures__/overview.tsx"
-    },
-    {
       "id": "avatar",
       "component": "avatar",
       "title": "Avatar",
@@ -698,6 +718,96 @@
       "category": "导航组件",
       "order": 4,
       "fixturePath": "packages/tsuki/bak/src/segmented/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "action-sheet",
+      "component": "action-sheet",
+      "title": "ActionSheet",
+      "description": "ActionSheet 的基础菜单、状态和自定义内容预览。",
+      "version": "v1",
+      "category": "反馈组件",
+      "order": 0,
+      "fixturePath": "packages/tsuki/bak/src/action-sheet/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "dialog",
+      "component": "dialog",
+      "title": "Dialog",
+      "description": "Dialog 通过 selector 汇总各种交互和样式示例，每次只挂载一个浮层。",
+      "version": "v1",
+      "category": "反馈组件",
+      "order": 1,
+      "fixturePath": "packages/tsuki/bak/src/dialog/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "dropdown",
+      "component": "dropdown",
+      "title": "Dropdown",
+      "description": "Dropdown 汇总 Vant 风格菜单、选项面板、自定义内容、禁用状态、受控值和向上展开。",
+      "version": "v1",
+      "category": "反馈组件",
+      "order": 2,
+      "fixturePath": "packages/tsuki/bak/src/dropdown/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "floating-panel",
+      "component": "floating-panel",
+      "title": "FloatingPanel",
+      "description": "FloatingPanel 通过 selector 汇总拖动、锚点、安全区和主题示例，每次只挂载一个面板。",
+      "version": "v1",
+      "category": "反馈组件",
+      "order": 3,
+      "fixturePath": "packages/tsuki/bak/src/floating-panel/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "floating-bubble",
+      "component": "floating-bubble",
+      "title": "FloatingBubble",
+      "description": "FloatingBubble 汇总视口定位、拖动方向、磁吸、受控位置、自定义内容、安全区和主题示例。",
+      "version": "v1",
+      "category": "反馈组件",
+      "order": 4,
+      "fixturePath": "packages/tsuki/bak/src/floating-bubble/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "loading",
+      "component": "loading",
+      "title": "Loading",
+      "description": "Loading supports distinct circular and spinner indicators, text, layout, and theme slots.",
+      "version": "v1",
+      "category": "反馈组件",
+      "order": 5,
+      "fixturePath": "packages/tsuki/bak/src/loading/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "notify",
+      "component": "notify",
+      "title": "Notify",
+      "description": "Notify 汇总类型、受控显示、命令式交互、主题和顶部安全区示例，每次只挂载一个通知。",
+      "version": "v1",
+      "category": "反馈组件",
+      "order": 6,
+      "fixturePath": "packages/tsuki/bak/src/notify/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "overlay",
+      "component": "overlay",
+      "title": "Overlay",
+      "description": "Overlay 通过 selector 汇总遮罩、嵌入内容、交互和主题示例，每次只挂载一个遮罩。",
+      "version": "v1",
+      "category": "反馈组件",
+      "order": 7,
+      "fixturePath": "packages/tsuki/bak/src/overlay/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "swipe-cell",
+      "component": "swipe-cell",
+      "title": "SwipeCell",
+      "description": "默认展示微信效果，依次演示基础操作、触摸反馈、页面协调、列表和局部分组。",
+      "version": "v1",
+      "category": "反馈组件",
+      "order": 8,
+      "fixturePath": "packages/tsuki/bak/src/swipe-cell/__fixtures__/overview.tsx"
     },
     {
       "id": "motion",

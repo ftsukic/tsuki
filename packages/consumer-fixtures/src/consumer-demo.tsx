@@ -5,6 +5,8 @@ import {
   Card,
   Cell,
   CellGroup,
+  Checkbox,
+  CheckboxGroup,
   ConfigProvider,
   Dialog,
   Divider,
@@ -14,10 +16,14 @@ import {
   Loading,
   Popover,
   Popup,
+  PopupSwiper,
   Portal,
   PortalHost,
+  Radio,
+  RadioGroup,
   Space,
   Surface,
+  Switch,
   Toast,
   Text,
   TextClassContext,
@@ -28,7 +34,7 @@ import {
   useTsukiTheme,
 } from '@ftsukic/tsuki'
 import { Pressable, StyleSheet, View } from 'react-native'
-import type { ThemeScheme } from '@ftsukic/tsuki'
+import type { CheckboxValue, RadioValue, ThemeScheme } from '@ftsukic/tsuki'
 
 export type ConsumerAppearance = 'system' | ThemeScheme
 
@@ -114,6 +120,7 @@ function OverlayScenarios() {
   const [portalOpen, setPortalOpen] = useState(false)
   const [dialogVisible, setDialogVisible] = useState(false)
   const [popupVisible, setPopupVisible] = useState(false)
+  const [popupSwiperVisible, setPopupSwiperVisible] = useState(false)
   const [popoverVisible, setPopoverVisible] = useState(false)
   const [tooltipVisible, setTooltipVisible] = useState(false)
   const [actionSheetVisible, setActionSheetVisible] = useState(false)
@@ -210,6 +217,14 @@ function OverlayScenarios() {
           Open Popup
         </Button>
         <Button
+          size="small"
+          testID="consumer-popup-swiper-trigger"
+          variant="outlined"
+          onPress={() => setPopupSwiperVisible(true)}
+        >
+          Open PopupSwiper
+        </Button>
+        <Button
           accessibilityLabel="Quick action"
           icon={<Icon name="PlusOutlined" size={16} />}
           shape="circle"
@@ -286,6 +301,18 @@ function OverlayScenarios() {
         />
       </ConfigProvider>
 
+      <PopupSwiper
+        closeable
+        position="bottom"
+        round
+        testID="consumer-popup-swiper"
+        visible={popupSwiperVisible}
+        onVisibleChange={setPopupSwiperVisible}
+        showHandle
+      >
+        <Text>Consumer PopupSwiper</Text>
+      </PopupSwiper>
+
       <ActionSheet
         visible={actionSheetVisible}
         onVisibleChange={setActionSheetVisible}
@@ -342,6 +369,9 @@ export function ConsumerDemo({ title, appearance, scheme, onCycleAppearance }: C
   const [dividerThickness, setDividerThickness] = useState(3)
   const [gap, setGap] = useState(7)
   const [iconPresses, setIconPresses] = useState(0)
+  const [selectionEnabled, setSelectionEnabled] = useState(false)
+  const [selectionValues, setSelectionValues] = useState<CheckboxValue[]>(['email'])
+  const [selectionPeriod, setSelectionPeriod] = useState<RadioValue>('daily')
 
   return (
     <FloatingScrollView
@@ -352,6 +382,80 @@ export function ConsumerDemo({ title, appearance, scheme, onCycleAppearance }: C
       <Text className="text-tsuki-foreground text-2xl font-bold">{title}</Text>
       <Text className="text-tsuki-muted">Scheme: {scheme}</Text>
       <Loading type="spinner" size={20} testID="consumer-loading" />
+      <ConfigProvider
+        theme={{
+          components: {
+            Switch: { width: 52, height: 26 },
+            Checkbox: { size: 22 },
+            Radio: { size: 22, dotSize: 11 },
+          },
+        }}
+      >
+        <Surface
+          bordered
+          className="gap-3 rounded-xl border border-tsuki-border bg-tsuki-surface p-4"
+          testID="consumer-selection-controls"
+        >
+          <Text className="text-tsuki-foreground font-medium">Form selection</Text>
+          <Switch
+            accessibilityLabel="Consumer setting switch"
+            className="self-start"
+            classNames={{
+              track: 'border border-tsuki-border',
+              thumb: 'border border-tsuki-primary',
+            }}
+            testID="consumer-switch"
+            value={selectionEnabled}
+            onChange={setSelectionEnabled}
+          />
+          <CheckboxGroup
+            className="gap-2"
+            classNames={{ root: 'rounded-md' }}
+            testID="consumer-checkbox-group"
+            value={selectionValues}
+            onChange={setSelectionValues}
+          >
+            <Checkbox
+              className="self-start"
+              classNames={{ indicator: 'border-2', label: 'font-medium' }}
+              testID="consumer-checkbox-email"
+              value="email"
+            >
+              Email updates
+            </Checkbox>
+            <Checkbox
+              classNames={{ indicator: 'border-2' }}
+              testID="consumer-checkbox-push"
+              value="push"
+            >
+              Push updates
+            </Checkbox>
+          </CheckboxGroup>
+          <RadioGroup
+            className="gap-2"
+            classNames={{ root: 'rounded-md' }}
+            testID="consumer-radio-group"
+            value={selectionPeriod}
+            onChange={setSelectionPeriod}
+          >
+            <Radio
+              className="self-start"
+              classNames={{ indicator: 'border-2', label: 'font-medium' }}
+              testID="consumer-radio-daily"
+              value="daily"
+            >
+              Daily summary
+            </Radio>
+            <Radio
+              classNames={{ indicator: 'border-2' }}
+              testID="consumer-radio-weekly"
+              value="weekly"
+            >
+              Weekly summary
+            </Radio>
+          </RadioGroup>
+        </Surface>
+      </ConfigProvider>
       <Pressable
         accessibilityLabel="Cycle color scheme"
         accessibilityRole="button"

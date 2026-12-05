@@ -1,10 +1,17 @@
 /**
  * @title Custom Class
- * @description Demonstrates Divider custom class.
+ * @description Replaces the default line height and border color with semantic utility classes.
  */
 
-import { Divider } from '@ftsukic/tsuki'
+import { Divider, Text } from '@ftsukic/tsuki'
+import { View } from 'react-native'
 
 export default function CustomClass() {
-  return <Divider thickness={2} className="h-2 bg-red-500" />
+  return (
+    <View style={{ gap: 10 }}>
+      <Text>粗体危险色分隔线</Text>
+      <Divider className="h-2 bg-tsuki-danger" />
+      <Text>样式由 NativeWind 类名控制</Text>
+    </View>
+  )
 }

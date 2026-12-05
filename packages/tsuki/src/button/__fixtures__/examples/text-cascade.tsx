@@ -1,22 +1,23 @@
 /**
  * @title Text Cascade
- * @description Demonstrates Button text cascade.
+ * @description Compares inherited button text styling with an explicit Text variant and class.
  */
 
 import { Button, Text } from '@ftsukic/tsuki'
+import { View } from 'react-native'
 
 export default function TextCascade() {
   return (
-    <>
+    <View style={{ gap: 8 }}>
       <Button>
-        <Text>Default</Text>
-      </Button>
-      <Button variant="solid">
-        <Text>Primary</Text>
+        <Text>默认实心样式</Text>
       </Button>
       <Button variant="outlined">
-        <Text>Outlined</Text>
+        <Text variant="caption">显式 caption 变体</Text>
       </Button>
-    </>
+      <Button variant="ghost">
+        <Text className="text-tsuki-danger">语义危险色覆盖</Text>
+      </Button>
+    </View>
   )
 }

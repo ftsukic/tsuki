@@ -5,6 +5,7 @@
 
 import { Icon } from '@ftsukic/tsuki'
 import type { IconDefinition } from '@ftsukic/tsuki'
+import { View } from 'react-native'
 
 const definition: IconDefinition = {
   name: 'diamond',
@@ -29,5 +30,9 @@ const definition: IconDefinition = {
 }
 
 export default function Custom() {
-  return <Icon name={definition} rotation={45} />
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' }}>
+      <Icon name={definition} rotation={45} />
+    </View>
+  )
 }

@@ -110,7 +110,12 @@ function validateFixture(entry) {
     }
   }
   assert(
-    imports.every((name) => isPublicImport(name) || examples.includes(name)),
+    imports.every(
+      (name) =>
+        isPublicImport(name) ||
+        examples.includes(name) ||
+        name === '../../__fixtures__/fixture-overview',
+    ),
     entry.id + ': use public imports in the Overview.',
   )
   for (const name of files) {

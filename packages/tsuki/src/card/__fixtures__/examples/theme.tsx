@@ -8,8 +8,8 @@ import { Card, ConfigProvider, Text } from '@ftsukic/tsuki'
 export default function Theme() {
   return (
     <ConfigProvider theme={{ components: { Card: { padding: 8, headerPadding: 4, gap: 12 } } }}>
-      <Card>
-        <Card.Header>
+      <Card bordered>
+        <Card.Header className="border-b border-tsuki-border">
           <Text>Local heading</Text>
         </Card.Header>
         <Card.Body>

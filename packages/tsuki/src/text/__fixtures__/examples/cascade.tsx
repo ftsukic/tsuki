@@ -1,6 +1,6 @@
 /**
  * @title Cascade
- * @description Demonstrates Text cascade.
+ * @description Provides a semantic primary class to descendant Text through context.
  */
 
 import { Text, TextClassContext } from '@ftsukic/tsuki'
@@ -8,7 +8,7 @@ import { Text, TextClassContext } from '@ftsukic/tsuki'
 export default function Cascade() {
   return (
     <TextClassContext.Provider value="text-tsuki-primary">
-      <Text>Inherited</Text>
+      <Text>继承主题主色</Text>
     </TextClassContext.Provider>
   )
 }

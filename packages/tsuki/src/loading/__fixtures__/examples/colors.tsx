@@ -2,17 +2,19 @@
  * @title Colors
  * @description Customizes the indicator and label colors.
  */
-import { Loading } from '@ftsukic/tsuki'
+import { Loading, useTsukiTheme } from '@ftsukic/tsuki'
 import { View } from 'react-native'
 
 export default function Colors() {
+  const { semantic } = useTsukiTheme()
+
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 24 }}>
-      <Loading color="#7c3aed" textColor="#4c1d95">
-        Preparing
+      <Loading color={semantic.colorPrimary} textColor={semantic.colorPrimary}>
+        正在准备
       </Loading>
-      <Loading type="spinner" color="#0f766e" textColor="#115e59">
-        Uploading
+      <Loading type="spinner" color={semantic.colorSuccess} textColor={semantic.colorSuccess}>
+        正在上传
       </Loading>
     </View>
   )

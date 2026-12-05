@@ -1,14 +1,17 @@
 /**
  * @title Wrapping
- * @description Demonstrates wrapping with Space.
+ * @description Wraps visible themed chips inside a narrow row to show both gaps and wrapping.
  */
-import { Space, Text } from '@ftsukic/tsuki'
+import { Space, Surface, Text } from '@ftsukic/tsuki'
 
 export default function Wrap() {
   return (
-    <Space gap={8} wrap style={{ width: 120 }}>
-      <Text style={{ width: 80 }}>First</Text>
-      <Text style={{ width: 80 }}>Second</Text>
+    <Space gap={8} wrap style={{ width: 190 }}>
+      {['草稿', '审核中', '已发布', '已归档'].map((label) => (
+        <Surface key={label} bordered padding={8}>
+          <Text>{label}</Text>
+        </Surface>
+      ))}
     </Space>
   )
 }

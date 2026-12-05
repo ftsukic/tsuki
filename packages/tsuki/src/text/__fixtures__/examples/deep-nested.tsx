@@ -1,6 +1,6 @@
 /**
  * @title Deep Nested
- * @description Demonstrates Text deep nested.
+ * @description Shows inherited text classes through three levels of nested Text.
  */
 
 import { Text } from '@ftsukic/tsuki'
@@ -8,9 +8,9 @@ import { Text } from '@ftsukic/tsuki'
 export default function DeepNested() {
   return (
     <Text>
-      Level 1{' '}
+      第一层{' '}
       <Text>
-        level 2 <Text className="text-tsuki-primary">level 3</Text>
+        第二层 <Text className="text-tsuki-primary">第三层主色</Text>
       </Text>
     </Text>
   )
