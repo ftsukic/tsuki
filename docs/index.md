@@ -5,8 +5,8 @@ Tsuki v2 是当前开发和发布主线。完整 v1 源码保存在 `packages/ts
 - [v2 项目框架、Consumer 与发布边界](architecture/tsuki-v2-project-framework.md)
 - [v2 Interaction & Motion 架构草案](architecture/tsuki-v2-interaction-motion.md)
 - [v2 Interaction Lab 使用说明](guide/interaction-lab.md)
-- [v2 组件文档索引](components/index.md)：9 个组件入口，覆盖 Button、Card、Cell、Divider、Icon、Input、Space、Surface、Text
-- [v2 Theme 指南](components/v2/theme/index.md)：10 个 Semantic Token 与六组 Component Token
+- [v2 组件文档索引](components/index.md)：17 个 v2 组件入口
+- [v2 Theme 指南](components/v2/theme/index.md)：12 个 Semantic Token 与 11 组 Component Token
 - [Playground](../apps/playground/)：Components、Theme Playground、Design Tokens
 - [NativeWind v4 Playground](../apps/playground-nw4/) 与 [NativeWind v5 Playground](../apps/playground-nw5/)：独立集成验证环境
 - [1.x 快速开始（历史）](guide/index.md)

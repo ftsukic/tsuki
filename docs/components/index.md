@@ -2,22 +2,33 @@
 
 ## Tsuki v2
 
-Tsuki v2 当前有 17 个正式组件入口。`Cell` 与 `CellGroup` 作为一个组件族从公共入口导出；`Dialog`、`Toast` 和 `ActionSheet` 分别导出对应的 Root-bound Hook、Service 工厂和 Bridge；`Portal` 同时导出 `PortalHost`；浮层定位辅助同时导出 `FloatingScrollScope` 和 `FloatingScrollView`。
+Tsuki v2 当前有 28 个正式组件入口。`Checkbox` / `CheckboxGroup`、`Radio` / `RadioGroup` 和 `Switch` 提供表单选择控件；`Cell` 与 `CellGroup` 作为一个组件族从公共入口导出；`Dialog`、`Toast` 和 `ActionSheet` 分别导出对应的 Root-bound Hook、Service 工厂和 Bridge；`Portal` 同时导出 `PortalHost`；浮层定位辅助同时导出 `FloatingScrollScope` 和 `FloatingScrollView`。
 
 - [ActionSheet](./v2/action-sheet/index.md)
+- [Avatar / AvatarGroup](./v2/avatar/index.md)
+- [Badge](./v2/badge/index.md)
 - [Button](./v2/button/index.md)
 - [Card](./v2/card/index.md)
 - [Cell / CellGroup](./v2/cell/index.md)
+- [Checkbox / CheckboxGroup](./v2/checkbox/index.md)
 - [Dialog](./v2/dialog/index.md)
 - [Divider](./v2/divider/index.md)
+- [Empty](./v2/empty/index.md)
 - [Icon](./v2/icon/index.md)
 - [Input](./v2/input/index.md)
 - [Loading](./v2/loading/index.md)
+- [Navbar](./v2/navbar/index.md)
 - [Popover](./v2/popover/index.md)
 - [Popup](./v2/popup/index.md)
 - [Portal](./v2/portal/index.md)
+- [Radio / RadioGroup](./v2/radio/index.md)
 - [Space](./v2/space/index.md)
 - [Surface](./v2/surface/index.md)
+- [Switch](./v2/switch/index.md)
+- [SearchBar](./v2/search-bar/index.md)
+- [Segmented](./v2/segmented/index.md)
+- [TabPane / Tabs](./v2/tabs/index.md)
+- [Tag](./v2/tag/index.md)
 - [Text](./v2/text/index.md)
 - [Toast](./v2/toast/index.md)
 - [Tooltip](./v2/tooltip/index.md)

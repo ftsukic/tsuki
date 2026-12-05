@@ -1,43 +1,54 @@
-# Divider
+# Divider 分隔线
 
-Divider 用于分隔横向或纵向排列的内容。从 `@ftsukic/tsuki` 导入 `Divider`、`DividerProps` 和 `DividerThemeTokens`。
+Divider 在水平或垂直排列的内容之间绘制主题分隔线。默认沿父容器的交叉轴拉伸，内缩值作用于与方向垂直的轴。
+
+## 引入
 
 ```tsx
 import { Divider, Space, Text } from '@ftsukic/tsuki'
 
-export function Example() {
-  return (
-    <Space gap={8} style={{ height: 32 }}>
-      <Text>编辑</Text>
-      <Divider orientation="vertical" inset={4} />
-      <Text>分享</Text>
-    </Space>
-  )
-}
+;<Space gap={8} style={{ height: 32 }}>
+  <Text>编辑</Text>
+  <Divider orientation="vertical" inset={4} />
+  <Text>分享</Text>
+</Space>
 ```
 
-横向 Divider 用在纵向容器中，纵向 Divider 用在横向容器中。分隔线沿父容器交叉轴拉伸并扣除对应轴的外边距。在同轴布局中可用 `style` 指定长度。
+## 代码演示
 
-| Prop          | 类型                         | 默认值                                      |
-| ------------- | ---------------------------- | ------------------------------------------- |
-| `orientation` | `'horizontal' \| 'vertical'` | `horizontal`                                |
-| `color`       | `ColorValue`                 | 当前主题的 `semantic.colorBorder`           |
-| `thickness`   | `number`                     | 当前主题的 `components.Divider.thickness`   |
-| `inset`       | `number`                     | `0`，横向应用左右外边距，纵向应用上下外边距 |
-| `className`   | `string`                     | —，作用于根 View                            |
-| `style`       | `ViewProps['style']`         | —，作用于根 View                            |
+- [全部示例](../../../../packages/tsuki/src/divider/__fixtures__/overview.tsx)
+- [基础分隔线](../../../../packages/tsuki/src/divider/__fixtures__/examples/basic.tsx)
+- [NativeWind 类名](../../../../packages/tsuki/src/divider/__fixtures__/examples/custom-class.tsx)
+- [颜色、厚度和缩进](../../../../packages/tsuki/src/divider/__fixtures__/examples/options.tsx)
+- [方向](../../../../packages/tsuki/src/divider/__fixtures__/examples/orientation.tsx)
+- [主题覆盖](../../../../packages/tsuki/src/divider/__fixtures__/examples/theme.tsx)
 
-默认厚度来自 React Native 的 `StyleSheet.hairlineWidth`，按设备像素密度计算。可用 `TsukiProvider` 设置应用主题，或用 `ConfigProvider` 局部覆盖 `theme.components.Divider.thickness`。设定 `inherit: false` 可恢复当前 scheme 默认值。
+## API
 
-常规样式按 **主题默认值 → Divider props → NativeWind 类名 → 原生 `style`** 合并。NativeWind 的 `!important` 仍遵循 CSS 优先级。旧 Playground 使用原生布局回退，两套 NativeWind Consumer 展示类名覆盖。
+`DividerProps` 继承 React Native `ViewProps` 并增加分隔线属性。ref 指向根 View。
 
-默认无障碍角色为 `separator`，支持调用方提供 `role`、`accessibilityRole` 或 `accessible={false}`。默认 `pointerEvents="none"`，调用方可覆盖。其他 React Native View props 传给根节点。
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 水平线设置高度，垂直线设置宽度。 |
+| `color` | `ColorValue` | `semantic.colorBorder` | 线条背景色。 |
+| `thickness` | `number` | `components.Divider.thickness` | 线条厚度；默认主题值为 `StyleSheet.hairlineWidth`。 |
+| `inset` | `number` | `0` | 水平线设置左右外边距，垂直线设置上下外边距。 |
+| `className` | `string` | — | 根 View 的 NativeWind 类名。 |
+| `style` | `ViewProps['style']` | — | 根 View 的原生样式。 |
+| 其他 View 属性 | `ViewProps` 中的 React Native 属性 | 依原生属性 | 会传递到根 View；`pointerEvents` 默认是 `'none'`。 |
 
-## 示例
+## 主题定制
 
-- [Playground Overview](../../../../packages/tsuki/src/divider/__fixtures__/overview.tsx)
-- [Basic](../../../../packages/tsuki/src/divider/__fixtures__/examples/basic.tsx)
-- [Custom Class](../../../../packages/tsuki/src/divider/__fixtures__/examples/custom-class.tsx)
-- [Options](../../../../packages/tsuki/src/divider/__fixtures__/examples/options.tsx)
-- [Orientation](../../../../packages/tsuki/src/divider/__fixtures__/examples/orientation.tsx)
-- [Theme](../../../../packages/tsuki/src/divider/__fixtures__/examples/theme.tsx)
+通过 `TsukiProvider` 或 `ConfigProvider` 覆盖 `theme.components.Divider.thickness`，或调整语义 `colorBorder`。`DividerThemeTokens` 包含一个厚度 token：
+
+| Token | 默认值 | 说明 |
+| --- | --- | --- |
+| `thickness` | `StyleSheet.hairlineWidth` | `--tsuki-divider-thickness`，按设备像素密度确定的默认线宽。 |
+
+## 无障碍
+
+Divider 默认是可访问的分隔符，语义角色为 `separator`，并默认设置 `pointerEvents="none"`。可通过 `role`、`accessibilityRole`、`accessible` 或 `pointerEvents` 显式覆盖相应原生行为。
+
+## 边界与未支持 API
+
+`color`、`thickness` 和 `inset` 会转成根 View 的内联样式，因此会覆盖冲突的 `className` 类。显式 `style` 位于这些 prop 样式之后，也会覆盖相同属性。水平分隔线通常放在纵向内容中，垂直分隔线放在横向内容中；如需固定主轴长度，请通过 `style` 设置。

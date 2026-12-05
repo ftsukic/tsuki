@@ -15,7 +15,7 @@ Tsuki 是一个 React Native UI 组件库。Tsuki v2 是当前主线；完整 v1
 | `packages/consumer-fixtures/` | 两套 Consumer 共享的内部验证场景，不发布到 npm |
 | `docs/` | v2 组件、Theme、架构和历史 v1 指南 |
 
-Playground 的 Fixture Manifest 当前包含 **72 个目录入口**：17 个 v2 组件入口和 55 个 Legacy v1 入口。17 个 v2 入口对应 127 个 runnable 示例。主题系统有 12 个 Semantic Token 和 Button、Input、Divider、Surface、Card、Cell、Dialog、ActionSheet、Loading、Popup、Toast 十一组 Component Token。Manifest 是组件目录的唯一示例来源。
+Playground 的 Fixture Manifest 当前包含 **75 个目录入口**：20 个 v2 组件入口和 55 个 Legacy v1 入口。20 个 v2 入口对应 156 个 runnable 示例。主题系统有 12 个 Semantic Token 和 Button、Checkbox、Input、Radio、Switch、Divider、Surface、Card、Cell、Dialog、ActionSheet、Loading、Popup、Toast 十四组 Component Token。Manifest 是组件目录的唯一示例来源。
 
 ## 开始使用
 

@@ -1,74 +1,73 @@
-# Loading
+# Loading 加载
 
-`Loading` displays an indeterminate progress indicator. It renders a rotating circular arc by default, or an eight-segment spinner with `type="spinner"`.
+## 介绍
+
+`Loading` 用于表示尚未完成的异步工作，提供圆弧和八段旋转两种不确定进度指示器，可搭配说明文字横向或纵向排列。
+
+## 引入
+
+从 `@ftsukic/tsuki` 导入组件：
 
 ```tsx
 import { Loading } from '@ftsukic/tsuki'
 
-;<Loading>Loading</Loading>
+export function SavingState() {
+  return <Loading accessibilityLabel="正在保存">正在保存</Loading>
+}
 ```
 
-See the canonical [basic example](../../../../packages/tsuki/src/loading/__fixtures__/examples/basic.tsx). The [Loading overview](../../../../packages/tsuki/src/loading/__fixtures__/overview.tsx) combines all examples.
+## 代码演示
 
-## Types and layout
+下方示例均来自组件的规范 Fixture；Playground 总览每次展示一个独立场景。
 
-- `type` is `'circular'` by default and also accepts `'spinner'`.
-- `size` is the indicator diameter in React Native layout points. It defaults to the `Loading.size` theme token.
-- `vertical` stacks the indicator above its label. The default layout places them in a row.
-- `color` sets the indicator color and defaults to the current theme's `colorPrimary`.
-- `children` may be any React node. String and number children render through Tsuki `Text`; they inherit the text class context. Other nodes render as provided and can use the same context.
-- `textColor` and `textSize` customize string or number labels. `textSize` defaults to the `Loading.textSize` theme token.
+## API
 
-## Props
+`LoadingProps` 继承 React Native `ViewProps`，并重新定义 `children`、`style` 和 `className`。
 
-| Prop | Type | Default | Description |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `type` | `'circular' \| 'spinner'` | `'circular'` | Indicator shape. |
-| `size` | `number` | Theme token `24` | Indicator diameter in layout points. |
-| `color` | `ColorValue` | Theme `colorPrimary` | Indicator color. |
-| `vertical` | `boolean` | `false` | Stacks the indicator and label vertically. |
-| `textColor` | `ColorValue` | Theme `colorMuted` | Color for internally rendered text. |
-| `textSize` | `number` | Theme token `13` | Font size for internally rendered text. |
-| `children` | `ReactNode` | — | Optional label or custom content. |
-| `className`, `style` | `string`, `StyleProp<ViewStyle>` | — | Apply to the root View. |
-| `classNames`, `styles` | `LoadingClassNames`, `LoadingStyles` | — | Semantic overrides for `root`, `indicator`, and `text`. |
+| `children` | `ReactNode` | — | 可选说明内容。字符串和数字会使用 Tsuki `Text` 渲染；其他节点按原样显示。 |
+| `type` | `LoadingType` | `'circular'` | 指示器样式：`'circular'` 圆弧，或 `'spinner'` 八段旋转图标。 |
+| `size` | `number` | 主题值 `24` | 指示器直径，单位为 React Native 布局点。 |
+| `color` | `ColorValue` | `semantic.colorPrimary` | 指示器颜色。 |
+| `vertical` | `boolean` | `false` | 为 `true` 时将说明文字放在指示器下方；默认横向排列。 |
+| `textColor` | `ColorValue` | `semantic.colorMuted` | 内部渲染的字符串或数字说明文字颜色。 |
+| `textSize` | `number` | 主题值 `13` | 内部渲染的字符串或数字说明文字字号。 |
+| `className`、`style` | `string`、`StyleProp<ViewStyle>` | — | 分别设置根 View 的 NativeWind 类名和原生样式。 |
+| `classNames`、`styles` | `LoadingClassNames`、`LoadingStyles` | — | 分别设置语义插槽类名和原生样式；支持 `root`、`indicator`、`text`。 |
 
-`Loading` inherits the remaining React Native `ViewProps`, including `testID` and accessibility labels. Its ref points to the root View. `styles.root` is applied before `style`; `styles.indicator` targets the indicator wrapper, and `styles.text` targets internally rendered text.
+其他 React Native `ViewProps`（包括 `testID` 与无障碍属性）会传给根 View。组件 ref 指向该根 View。
 
-## Motion and accessibility
+## 样式与主题
 
-Both indicator types rotate on the UI runtime. The duration comes from `components.Loading.duration` (default `800` ms) and is scaled by the nearest Theme Motion policy. A disabled Motion policy, active Reduced Motion preference, or non-positive duration leaves the indicator still and does not start an infinite loop.
+可在最近的 `TsukiProvider` 或 `ConfigProvider` 中覆盖 `components.Loading`：
 
-The root defaults to `accessibilityRole="progressbar"` and `accessibilityState={{ busy: true }}`. Callers can override either property. The visual indicator is hidden from accessibility navigation; provide a useful `accessibilityLabel` when the progress context is not clear from nearby content.
+| Token      |   默认值 | 说明                                                  |
+| ---------- | -------: | ----------------------------------------------------- |
+| `size`     |     `24` | 指示器直径。                                          |
+| `textSize` |     `13` | 内部说明文字字号。                                    |
+| `gap`      |      `8` | 指示器和说明文字之间的间距。                          |
+| `duration` | `800` ms | 指示器旋转一周的时长，并受 Theme Motion policy 缩放。 |
 
-## Theme
+颜色由 `semantic.colorPrimary`、`semantic.colorMuted` 等语义 token 提供，也可通过 `color` 和 `textColor` 单独设置。NativeWind v4 与 v5 提供 `w-tsuki-loading`、`h-tsuki-loading`、`gap-tsuki-loading-gap`、`text-tsuki-loading-text` 和 `duration-tsuki-loading`。
 
-`LoadingThemeTokens` can be overridden through `TsukiProvider` or `ConfigProvider`:
+`styles.root` 先于 `style` 应用；`styles.indicator` 设置指示器容器，`styles.text` 设置内部生成的文字。`className` 用于根节点，`classNames` 可分别覆盖 `root`、`indicator`、`text` 插槽。
 
-| Token      | Default | Description                            |
-| ---------- | ------: | -------------------------------------- |
-| `size`     |    `24` | Indicator diameter.                    |
-| `textSize` |    `13` | Label font size.                       |
-| `gap`      |     `8` | Space between the indicator and label. |
-| `duration` |   `800` | One full rotation in milliseconds.     |
+## 无障碍
 
-NativeWind v4 and v5 expose `w-tsuki-loading`, `h-tsuki-loading`, `text-tsuki-loading-text`, `gap-tsuki-loading-gap`, and `duration-tsuki-loading`. The component uses the current Theme tokens and semantic color classes by default.
+根节点默认使用 `accessibilityRole="progressbar"` 和 `accessibilityState={{ busy: true }}`。调用方可覆盖这两个属性。视觉指示器不会单独进入无障碍导航；当周边内容不能说明加载对象时，应提供清晰的 `accessibilityLabel`。
 
-```tsx
-<ConfigProvider
-  theme={{ components: { Loading: { size: 32, textSize: 15, gap: 12, duration: 600 } } }}
->
-  <Loading type="spinner">Uploading</Loading>
-</ConfigProvider>
-```
+## 边界与未支持 API
 
-`Button` retains its existing native `ActivityIndicator` loading state; it does not render `Loading` internally.
+`Loading` 只表达不确定进度，没有百分比或数值进度 API，也不提供成功、失败等结果状态。`textColor` 和 `textSize` 只作用于字符串或数字子项；自定义 React 节点需自行设置文字样式。循环动画遵循当前 Theme 的 Motion 设置和系统减少动态效果偏好。
 
-## Examples
+## 示例
 
-- [Indicator types](../../../../packages/tsuki/src/loading/__fixtures__/examples/types.tsx)
-- [Sizes](../../../../packages/tsuki/src/loading/__fixtures__/examples/sizes.tsx)
-- [Vertical layout](../../../../packages/tsuki/src/loading/__fixtures__/examples/vertical.tsx)
-- [Colors](../../../../packages/tsuki/src/loading/__fixtures__/examples/colors.tsx)
-- [Theme override](../../../../packages/tsuki/src/loading/__fixtures__/examples/theme.tsx)
-- [Motion policy](../../../../packages/tsuki/src/loading/__fixtures__/examples/motion.tsx)
+- [Playground 总览](../../../../packages/tsuki/src/loading/__fixtures__/overview.tsx)
+- [基础用法](../../../../packages/tsuki/src/loading/__fixtures__/examples/basic.tsx)
+- [指示器类型](../../../../packages/tsuki/src/loading/__fixtures__/examples/types.tsx)
+- [尺寸](../../../../packages/tsuki/src/loading/__fixtures__/examples/sizes.tsx)
+- [颜色](../../../../packages/tsuki/src/loading/__fixtures__/examples/colors.tsx)
+- [垂直布局](../../../../packages/tsuki/src/loading/__fixtures__/examples/vertical.tsx)
+- [动态效果](../../../../packages/tsuki/src/loading/__fixtures__/examples/motion.tsx)
+- [主题覆盖](../../../../packages/tsuki/src/loading/__fixtures__/examples/theme.tsx)

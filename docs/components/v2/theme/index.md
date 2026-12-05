@@ -61,9 +61,15 @@ interface ThemeConfig {
     Button?: Partial<ButtonThemeTokens>
     Card?: Partial<CardThemeTokens>
     Cell?: Partial<CellThemeTokens>
+    Checkbox?: Partial<CheckboxThemeTokens>
     Divider?: Partial<DividerThemeTokens>
     Dialog?: Partial<DialogThemeTokens>
+    ActionSheet?: Partial<ActionSheetThemeTokens>
+    Loading?: Partial<LoadingThemeTokens>
     Popup?: Partial<PopupThemeTokens>
+    Radio?: Partial<RadioThemeTokens>
+    Switch?: Partial<SwitchThemeTokens>
+    Toast?: Partial<ToastThemeTokens>
     Input?: Partial<InputThemeTokens>
     Surface?: Partial<SurfaceThemeTokens>
   }
@@ -93,7 +99,7 @@ Motion policy 是运行时配置，不会转换成 NativeWind CSS 变量。默�
 
 `enabled: false`、`reducedMotion: 'always'`、系统减少动态效果正在启用时的 `'system'` 模式，或 `durationScale: 0` 会直接完成目标并照常通知完成；正数倍率缩放通用 Timing / Spring，Decay 保留速度参数。无效或负数倍率会沿用父级值（根 Theme 使用默认倍率）。嵌套 `ConfigProvider` 会按字段继承；`inherit: false` 重置为当前 scheme 的默认 Motion policy，再应用本层的 `motion` 覆盖。
 
-Button 和交互 Cell 的按压反馈，以及 Dialog、Popup、Popover、Tooltip 背后的私有 Overlay / Floating 过渡，都会读取最近 Theme scope 的 Motion policy。Motion 关闭、Reduced Motion 生效或 `durationScale: 0` 时直接完成状态切换，并照常触发完成回调。Motion、Pressable、Gesture、Overlay 运行时保持内部私有，不从 package root 导出。
+Button、交互 Cell、Switch 轨道和 Checkbox / Radio 选中标记都会读取最近 Theme scope 的 Motion policy；Dialog、ActionSheet、Popup、Toast、Popover、Tooltip 背后的私有 Overlay / Floating 过渡和 Loading 指示器也使用同一策略。Motion 关闭、Reduced Motion 生效或 `durationScale: 0` 时直接完成状态切换，并照常触发完成回调。Motion、Pressable、Gesture、Overlay 运行时保持内部私有，不从 package root 导出。
 
 `serializeTheme()` 只输出 Semantic 和 Component Token，不包含 Motion policy。
 
@@ -168,6 +174,7 @@ Component Token 按组件归组。数值单位为 React Native layout points；`
 | Component | Token | Default |
 | --- | --- | --- |
 | Button | `borderRadius: 8`, `height: 44`, `disabledOpacity: 0.4` | — |
+| Checkbox | `size: 20`, `borderRadius: 6`, `gap: 8`, `groupGap: 12`, `disabledOpacity: 0.4`, `animationDuration: 160` | — |
 | Input | `borderRadius: 8`, `height: 44`, `disabledOpacity: 0.4` | — |
 | Divider | `thickness` | `StyleSheet.hairlineWidth` |
 | Surface | `borderRadius: 12`, `padding: 16`, `borderWidth` | `StyleSheet.hairlineWidth` |
@@ -180,17 +187,19 @@ Component Token 按组件归组。数值单位为 React Native layout points；`
 | ActionSheet | `borderRadius: 16`, `itemMinHeight: 52`, `cancelGap: 8`, `animationDuration: 240` | `backgroundColor`: `#ffffff` / `#1f2937` |
 | Loading | `size: 24`, `textSize: 13`, `gap: 8`, `duration: 800` | — |
 | Popup | `borderRadius: 16`, `animationDuration: 240` | `backgroundColor`: `#ffffff` / `#1f2937`; `overlayColor`: `rgba(0, 0, 0, 0.45)` |
+| Radio | `size: 20`, `dotSize: 10`, `borderRadius: 6`, `gap: 8`, `groupGap: 12`, `disabledOpacity: 0.4`, `animationDuration: 160` | — |
+| Switch | `width: 44`, `height: 24`, `thumbInset: 2`, `disabledOpacity: 0.4`, `animationDuration: 180` | `inactiveColor`: `#d1d5db` / `#4b5563`; `thumbColor`: `#ffffff` |
 | Toast | `borderRadius: 12`, `animationDuration: 180`, `duration: 2000` | `backgroundColor`: `#111827`; `textColor`: `#f9fafb` |
 
-The current model has 64 Component Token values across these eleven groups. Semantic color, component dimensions, group layout, overlay timing/surfaces, and Motion policy are the supported Theme override surface; the API does not define global font-family, spacing-scale, or radius-scale token maps.
+当前模型在十四组 Component Token 中共定义 84 个值，支持覆盖语义颜色、组件尺寸、分组布局、浮层时序与表面样式及 Motion policy；API 未定义全局字体族、间距比例或圆角比例 token map。
 
-## NativeWind integration
+## NativeWind 集成
 
-The package exports separate stylesheet resources for NativeWind v4 and v5. Tsuki Core does not install or configure either NativeWind runtime. The app imports its CSS entry, chooses its Metro/Tailwind configuration, and injects the resolved Theme variables.
+包为 NativeWind v4 和 v5 分别导出样式资源。Tsuki Core 不会安装或配置 NativeWind 运行时。应用负责导入 CSS 入口、选择 Metro/Tailwind 配置，并注入解析后的 Theme 变量。
 
 ### NativeWind v4
 
-The v4 preset exports `@ftsukic/tsuki/nativewind-v4-preset`. With the repository's Tailwind 3/PostCSS configuration, import the installed static Theme CSS file directly:
+v4 preset 从 `@ftsukic/tsuki/nativewind-v4-preset` 导入。在仓库当前的 Tailwind 3/PostCSS 配置中，直接导入已安装包中的静态 Theme CSS：
 
 ```js
 // tailwind.config.js
@@ -209,11 +218,11 @@ module.exports = {
 @tailwind utilities;
 ```
 
-Tailwind 3's `postcss-import` does not resolve this package's CSS export map in the current consumer configuration. The direct installed path above is the path used by the v4 Consumer. Metro must load the stylesheet with `withNativeWind`.
+当前 Consumer 配置中的 Tailwind 3 postcss-import 不会解析此包的 CSS export map，因此使用上面的安装路径。Metro 需通过 withNativeWind 加载样式表。
 
 ### NativeWind v5
 
-The v5 stylesheet export is `@ftsukic/tsuki/nativewind-v5.css`; `@ftsukic/tsuki/theme.css` supplies static light/dark fallback declarations. Import them after Tailwind's base and utility resources:
+v5 样式表入口为 `@ftsukic/tsuki/nativewind-v5.css`；`@ftsukic/tsuki/theme.css` 提供静态 light/dark 回退声明。请在 Tailwind 的 base 和 utility 资源之后导入：
 
 ```css
 /* global.css */
@@ -227,13 +236,13 @@ The v5 stylesheet export is `@ftsukic/tsuki/nativewind-v5.css`; `@ftsukic/tsuki/
 @source './node_modules/@ftsukic/tsuki/dist';
 ```
 
-Configure PostCSS with `@tailwindcss/postcss` and Metro with `withNativewind`. Import `TSUKI_CSS_VARIABLES` from `@ftsukic/tsuki/theme-variables` in `metro.config.js` to exclude every dynamic `--tsuki-*` variable emitted by `serializeTheme()` from static inlining. See the [complete v5 Metro config](../../../../apps/playground-nw5/metro.config.js) for the current setup.
+PostCSS 使用 `@tailwindcss/postcss`，Metro 使用 `withNativewind`。在 `metro.config.js` 中从 `@ftsukic/tsuki/theme-variables` 导入 `TSUKI_CSS_VARIABLES`，可将 `serializeTheme()` 输出的动态 `--tsuki-*` 变量排除在静态内联之外。当前配置见[完整 v5 Metro 示例](../../../../apps/playground-nw5/metro.config.js)。
 
-## `serializeTheme()` and `renderThemeScope`
+## `serializeTheme()` 与 `renderThemeScope`
 
-`serializeTheme(theme)` is a public helper that serializes all Semantic and Component Tokens to CSS variables. For example, `colorPrimary` becomes `--tsuki-color-primary`, `Button.borderRadius` becomes `--tsuki-button-border-radius`, `disabledOpacity` (on Button, Input, and Cell) remains unitless, and `animationDuration` (on Dialog and Popup) is serialized with `ms`. Other numeric component values are serialized with `px`.
+公开 helper `serializeTheme(theme)` 会将全部 Semantic Token 和 Component Token 序列化为 CSS 变量，例如 `colorPrimary` 会生成 `--tsuki-color-primary`，`Button.borderRadius` 会生成 `--tsuki-button-border-radius`。`disabledOpacity`（Button、Input、Cell、Checkbox、Radio、Switch）保持无单位数值；`animationDuration`（Dialog、ActionSheet、Popup、Toast、Checkbox、Radio、Switch）以及 `duration`（Loading、Toast）使用 `ms`；其他数值 token 使用 `px`。Motion policy 不会被序列化。
 
-Pass `renderThemeScope` to `TsukiProvider` to inject runtime variables consistently across the root tree (`kind: 'root'`), nested `ConfigProvider` scopes (`kind: 'scope'`), and `OverlayHost` portals (`kind: 'overlay'`):
+将 `renderThemeScope` 传给 `TsukiProvider`，可在根树（`kind: 'root'`）、嵌套 `ConfigProvider` scope（`kind: 'scope'`）和 `OverlayHost` Portal（`kind: 'overlay'`）注入变量：
 
 ```tsx
 import { TsukiProvider, type ThemeScopeRenderer } from '@ftsukic/tsuki'
@@ -258,16 +267,16 @@ const renderThemeScope: ThemeScopeRenderer = ({ variables, kind, children }) => 
 import { TsukiProvider, type ThemeScopeRenderer } from '@ftsukic/tsuki'
 import { VariableContextProvider } from 'nativewind'
 
-// NativeWind v5 (coerce numeric variable strings such as disabledOpacity when required by the runtime; see apps/playground-nw5/App.tsx)
+// NativeWind v5：按运行时要求处理 disabledOpacity 等数字变量字符串，参考 apps/playground-nw5/App.tsx。
 const renderThemeScope: ThemeScopeRenderer = ({ variables, children }) => (
   <VariableContextProvider value={variables}>{children}</VariableContextProvider>
 )
 ```
 
-Because `TsukiProvider` automatically propagates `renderThemeScope` to nested `ConfigProvider` subtrees and `OverlayHost` entries, consumers do not need to manually mount a separate variable bridge inside every nested scope. You can still call `serializeTheme(useTsukiTheme())` directly when integrating with custom styling runtimes. The Playground and both [Consumer apps](../../../../apps/) contain full examples.
+`TsukiProvider` 会自动将 `renderThemeScope` 传递到嵌套 `ConfigProvider` 子树和 `OverlayHost` 条目，因此通常不需要为每个嵌套 scope 手动挂载变量桥接。自定义样式运行时仍可直接调用 `serializeTheme(useTsukiTheme())`。Playground 和两个 [Consumer 应用](../../../../apps/) 提供完整示例。
 
-## Related documentation
+## 相关文档
 
-- [Tsuki v2 components](../../index.md)
-- [Package installation and runnable NativeWind setup](../../../../packages/tsuki/README.md)
-- [Package, consumers, Playground, and release architecture](../../../architecture/tsuki-v2-project-framework.md)
+- [Tsuki v2 组件](../../index.md)
+- [安装与 NativeWind 接入](../../../../packages/tsuki/README.md)
+- [Package、Consumer、Playground 与发布架构](../../../architecture/tsuki-v2-project-framework.md)

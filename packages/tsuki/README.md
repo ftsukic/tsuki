@@ -1,6 +1,6 @@
 # @ftsukic/tsuki
 
-Tsuki is a React Native UI component library. Tsuki v2 is the current package API and contains seventeen component families (including the overlay and floating layer), a light/dark theme system, and explicit NativeWind stylesheet resources. The v1 implementation remains in the repository at `packages/tsuki/bak/src`; it is not part of this npm package.
+Tsuki is a React Native UI component library. Tsuki v2 is the current package API and contains twenty component families, including form selection controls (`Switch`, `Checkbox` / `CheckboxGroup`, and `Radio` / `RadioGroup`), an overlay and floating layer, a light/dark theme system, and explicit NativeWind stylesheet resources. The v1 implementation remains in the repository at `packages/tsuki/bak/src`; it is not part of this npm package.
 
 ## Install
 
@@ -64,7 +64,7 @@ export function ThemeRoot({ children }: PropsWithChildren) {
 
 ## Components
 
-The package root is the supported JavaScript entry point. It exports these seventeen component families; `CellGroup` is exported with the `Cell` family, `useDialog` / `createDialogService` / `DialogServiceBridge` are exported with `Dialog`, `useToast` / `createToastService` / `ToastServiceBridge` are exported with `Toast`, `useActionSheet` / `createActionSheetService` / `ActionSheetServiceBridge` are exported with `ActionSheet`, `PortalHost` is exported with `Portal`, and `FloatingScrollScope` / `FloatingScrollView` support scroll-following for `Popover` and `Tooltip`.
+The package root is the supported JavaScript entry point. It exports these twenty component families; `CheckboxGroup` and `RadioGroup` are also available as `Checkbox.Group` and `Radio.Group`, `CellGroup` is exported with the `Cell` family, `useDialog` / `createDialogService` / `DialogServiceBridge` are exported with `Dialog`, `useToast` / `createToastService` / `ToastServiceBridge` are exported with `Toast`, `useActionSheet` / `createActionSheetService` / `ActionSheetServiceBridge` are exported with `ActionSheet`, `PortalHost` is exported with `Portal`, and `FloatingScrollScope` / `FloatingScrollView` support scroll-following for `Popover` and `Tooltip`.
 
 | Component | Main capabilities |
 | --- | --- |
@@ -72,6 +72,7 @@ The package root is the supported JavaScript entry point. It exports these seven
 | [`Button`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/button/index.md) | Pressable interaction, solid/outlined/ghost/link variants, three sizes, default/round/circle shapes, configurable press feedback, leading icon, loading and disabled states, semantic text slots. |
 | [`Card`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/card/index.md) | Surface-backed content container with optional `Header`, `Body`, and `Footer` sections. |
 | [`Cell` / `CellGroup`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/cell/index.md) | Settings and information rows, descriptions, values, leading/trailing content, actions, arrows, dividers, and grouped inset layouts. |
+| [`Checkbox` / `CheckboxGroup`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/checkbox/index.md) | Controlled or independent multi-selection, indeterminate state, options, toggle-all ref, and equal-width button layouts. |
 | [`Dialog`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/dialog/index.md) | Modal prompts with async `beforeClose`, keyboard avoidance, in-tree `useDialog()`, and out-of-tree `createDialogService()`. |
 | [`Divider`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/divider/index.md) | Horizontal and vertical separators with theme thickness, color, and inset. |
 | [`Icon`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/icon/index.md) | Curated Ant Design SVG icons, custom SVG definitions, two-tone colors, rotation, and optional accessible press targets. |
@@ -80,8 +81,10 @@ The package root is the supported JavaScript entry point. It exports these seven
 | [`Popover`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/popover/index.md) | Trigger-anchored interactive panels with collision avoidance, `asChild` trigger composition, outside-press, and Android Back dismissal. |
 | [`Popup`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/popup/index.md) | Five-position sheets and drawers with directional rounding, opt-in scrolling, close button, safe-area insets, and keyboard avoidance. |
 | [`Portal`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/portal/index.md) | Named host and declarative portal primitive for lifting subtrees into the root or custom host layers. |
+| [`Radio` / `RadioGroup`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/radio/index.md) | Controlled single selection, options, dot/round/square indicators, disabled states, and equal-width button layouts. |
 | [`Space`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/space/index.md) | Horizontal or vertical layout, gaps, alignment, wrapping, and native View props. |
 | [`Surface`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/surface/index.md) | Themed background, radius, padding, optional border, inset, clipping, and child layout. |
+| [`Switch`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/switch/index.md) | Accessible binary control with custom values, sizes, loading, asynchronous `beforeChange`, and Motion-aware track animation. |
 | [`Text`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/text/index.md) | Native Text props and refs, six typography variants, nesting, and `TextClassContext` class inheritance. |
 | [`Toast`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/toast/index.md) | Timed, accessible status messages with optional masking, loading state, and Root-bound imperative services. |
 | [`Tooltip`](https://github.com/ftsukic/tsuki/blob/main/docs/components/v2/tooltip/index.md) | Non-modal floating hints over `OverlayPortal` with long-press/press triggers, `asChild`, auto-close duration, and frozen exit positioning. |
@@ -108,9 +111,9 @@ Scopes inherit from their parent by default. Set `inherit: false` to start from 
 ## Styling: `className`, `classNames`, `style`, and `styles`
 
 - `className` applies NativeWind utility classes to a component's root. A NativeWind runtime and the matching Tsuki CSS resources must be configured for these classes to work.
-- `classNames` applies utility classes to named semantic slots on components that expose slots, such as Button, Input, and Cell.
+- `classNames` applies utility classes to named semantic slots on components that expose slots, such as Button, Input, Cell, Switch, Checkbox, and Radio.
 - `style` is the root React Native style.
-- `styles` applies React Native style values to named slots, such as Button `content` or Input `input`.
+- `styles` applies React Native style values to named slots, such as Button `content`, Input `input`, or Switch `track` and `thumb`.
 
 Not every component exposes all four props. `Text` exposes `className` and inherited native `style`; Divider, Space, and Surface expose root `className` and `style`; Card sections also accept root `className` and `style`. Slot names and precedence are component-specific; see the component pages linked above. Native React Native styles work without NativeWind.
 

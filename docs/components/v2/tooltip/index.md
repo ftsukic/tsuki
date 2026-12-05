@@ -1,18 +1,22 @@
-# Tooltip
+# Tooltip 提示
 
-`Tooltip` shows a short hint next to its trigger via `OverlayPortal`. On mobile, its default trigger is a long press; it can also open on press, compose custom interactive triggers via `asChild`, auto-close after a duration, or follow controlled visibility.
+## 介绍
 
-## Example
+`Tooltip` 在触发项附近显示简短提示。移动端默认通过长按触发，也可改为点击；提示内容是非交互气泡，支持受控显示、自动关闭、位置避让和滚动中的锚点跟随。
 
-- [Long press, placement, ScrollView updates and theme](../../../../packages/tsuki/src/tooltip/__fixtures__/overview.tsx)
+## 引入
 
 ```tsx
 import { Button, Tooltip } from '@ftsukic/tsuki'
+```
 
+## 代码演示
+
+```tsx
 function HelpHint() {
   return (
-    <Tooltip content="Explains what this setting changes." placement="top" asChild>
-      <Button variant="ghost">Help</Button>
+    <Tooltip content="说明此设置会产生什么影响。" placement="top" asChild>
+      <Button variant="ghost">帮助</Button>
     </Tooltip>
   )
 }
@@ -20,38 +24,56 @@ function HelpHint() {
 
 ## API
 
-| Prop | Type | Default | Description |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | — | Trigger content. Wrapped in an accessible `Pressable` by default, or cloned directly when `asChild` is `true`. |
-| `content` | `ReactNode` | — | Hint content. Strings and numbers use the themed text slot. |
-| `trigger` | `'long-press' \| 'press'` | `'long-press'` | Mobile gesture used to open the hint. A visible hint can also be dismissed by pressing its trigger. |
-| `visible` | `boolean` | uncontrolled | Controlled visibility. |
-| `defaultVisible` | `boolean` | `false` | Initial visibility when `visible` is not supplied. |
-| `onVisibleChange` | `(visible: boolean) => void` | — | Called when the trigger, outside press, Back, or `autoCloseDuration` requests a visibility change. |
-| `afterOpen`, `afterClose` | `() => void` | — | Lifecycle callbacks fired after enter/exit transitions finish. |
-| `placement` | `TooltipPlacement` | `'top'` | Preferred side and alignment (`top`, `bottom`, `left`, `right`, each with optional `-start` or `-end`), or `'auto'` to pick the side with the most available space. |
-| `offset` | `number` | `8` | Gap between the trigger and the hint, in React Native layout units. |
-| `collisionPadding` | `number \| Partial<Record<'top' \| 'right' \| 'bottom' \| 'left', number>>` | `8` | Minimum spacing from the destination Host edges. |
-| `avoidCollisions` | `boolean` | `true` | Flip to the opposite side and keep the hint within the Host bounds when possible. |
-| `repositionKey` | `string \| number` | — | Change this value to request a fresh anchor measurement, for example from a ScrollView `onScroll`. |
-| `scrollBehavior` | `'follow' \| 'dismiss'` | `'follow'` | Behavior when an ancestor `FloatingScrollView` / `FloatingScrollScope` scrolls: `'follow'` tracks the trigger on the UI thread (0-jitter with `FloatingScrollView`) and remeasures on scroll end; `'dismiss'` closes the Tooltip when scrolling starts. |
-| `asChild` | `boolean` | `false` | Clones the single React element child and merges press/long-press handlers and accessibility state without adding an extra `Pressable` wrapper. |
-| `closeOnPressOutside` | `boolean` | `false` | When `true`, renders a transparent hit-test layer that closes the Tooltip on outside press. |
-| `closeOnBack` | `boolean` | `true` | Whether Android Back requests dismissal. |
-| `autoCloseDuration` | `number` | — | Optional duration in milliseconds after which an open Tooltip automatically requests dismissal. |
-| `disabled` | `boolean` | `false` | Disables trigger interaction. |
-| `initialFocusRef`, `returnFocusRef` | `RefObject<ComponentRef<typeof View> \| null>` | — | Optional explicit accessibility focus targets on open and close. |
-| `accessibilityLabel` | `string` | — | Label for the trigger button. |
-| `accessibilityHint` | `string` | generated | Hint announced for the trigger. Defaults to the action for the selected trigger gesture. |
-| `className`, `style` | `string`, `StyleProp<ViewStyle>` | — | Styles the trigger container. |
-| `classNames` | `TooltipClassNames` | — | NativeWind classes for `root`, `content` and `text`. |
-| `styles` | `TooltipStyles` | — | React Native styles for `root`, `content` and `text`. |
-| `testID` | `string` | — | Test identifier for the trigger container. |
+| `children` | `ReactNode` | — | 触发内容。默认包裹可访问的 Pressable；`asChild` 为 `true` 时直接克隆子元素。 |
+| `content` | `ReactNode` | 必填 | 提示内容。字符串和数字使用主题文字样式。 |
+| `trigger` | `'long-press' \| 'press'` | `'long-press'` | 打开提示的移动端手势。提示显示后，再次点击触发项可关闭。 |
+| `visible` | `boolean` | 非受控 | 受控可见状态。 |
+| `defaultVisible` | `boolean` | `false` | 未传入 `visible` 时的初始状态。 |
+| `onVisibleChange` | `(visible: boolean) => void` | — | 触发项、遮罩、Android Back 或自动关闭请求状态变化时调用。 |
+| `afterOpen`, `afterClose` | `() => void` | — | 进入或退出过渡完成时调用。 |
+| `placement` | `TooltipPlacement` | `'top'` | 首选方向和对齐方式：`top`、`bottom`、`left`、`right`，可加 `-start` / `-end`；`'auto'` 选择可用空间较大的一侧。 |
+| `offset` | `number` | `8` | 触发项与气泡之间的 React Native 布局单位间距。 |
+| `collisionPadding` | `number \| Partial<Record<'top' \| 'right' \| 'bottom' \| 'left', number>>` | `8` | 气泡到目标 Host 边缘的最小距离。 |
+| `avoidCollisions` | `boolean` | `true` | 尽量翻转方向并将气泡限制在 Host 范围内。 |
+| `repositionKey` | `string \| number` | — | 改变该值可要求重新测量锚点，例如将滚动偏移传入此属性。 |
+| `scrollBehavior` | `'follow' \| 'dismiss'` | `'follow'` | 祖先滚动时跟随锚点，或在滚动开始时关闭。 |
+| `asChild` | `boolean` | `false` | 克隆单个子元素并合并按压、长按和无障碍状态，不额外添加 Pressable。 |
+| `closeOnPressOutside` | `boolean` | `false` | 为 `true` 时渲染透明的全屏点击区域，点击外部可关闭提示。 |
+| `closeOnBack` | `boolean` | `true` | 是否响应 Android Back 关闭请求。 |
+| `autoCloseDuration` | `number` | — | 打开后自动请求关闭的毫秒数。 |
+| `disabled` | `boolean` | `false` | 禁用触发项交互。 |
+| `initialFocusRef`, `returnFocusRef` | `RefObject<ComponentRef<typeof View> \| null>` | — | 打开和关闭时可选的无障碍焦点目标。 |
+| `accessibilityLabel` | `string` | — | 触发按钮的无障碍标签。 |
+| `accessibilityHint` | `string` | 自动生成 | 触发项操作提示；默认说明当前手势对应的操作。 |
+| `className`, `style` | `string`, `StyleProp<ViewStyle>` | — | 设置触发容器样式。 |
+| `classNames` | `TooltipClassNames` | — | `root`、`content` 和 `text` 槽位的 NativeWind 类。 |
+| `styles` | `TooltipStyles` | — | `root`、`content` 和 `text` 槽位的 React Native 样式。 |
+| `testID` | `string` | — | 触发容器的测试标识。 |
 
-`visible` and `defaultVisible` follow the standard controlled/uncontrolled pattern. When `visible` is supplied, update it in response to `onVisibleChange` to change the rendered state.
+传入 `visible` 后，Tooltip 进入受控模式；需要在 `onVisibleChange` 中更新该值才能切换显示状态。`defaultVisible` 仅用于初始化非受控状态。
 
-Tooltip renders through the root `OverlayPortal` as a non-modal overlay with enter/exit fade transitions and frozen exit coordinates. Its content bubble is non-interactive (`pointerEvents="none"`). By default, `closeOnPressOutside` is `false` so surrounding UI stays interactive; set `closeOnPressOutside={true}` to dismiss on outside tap.
+Tooltip 使用非模态浮层过渡，气泡本身不可交互。默认不渲染外部点击层，因此周围界面保持可操作；设置 `closeOnPressOutside` 后才会加入关闭用点击层。Android Back 默认请求关闭。
 
-Floating measures the trigger and root Host when the hint opens and when either View lays out, and responds to window-size changes and `repositionKey` updates.
+定位会测量触发项和根 Host，在视图布局、窗口尺寸变化或 `repositionKey` 更新时重新计算。祖先使用 `FloatingScrollView` 或 `FloatingScrollScope` 时，`scrollBehavior="follow"` 会在 UI 线程跟随锚点，并在滚动结束时重新测量；`'dismiss'` 会在滚动开始时关闭提示。
 
-The bubble uses NativeWind-first semantic classes (`bg-tsuki-foreground`, `text-tsuki-background`) bridged through `TsukiProvider`'s `renderThemeScope`.
+## 样式与主题
+
+Tooltip 气泡通过语义类使用前景色背景和背景色文字，可通过 `classNames` 或 `styles` 覆盖 `root`、`content`、`text` 三个槽位。`className` 与 `style` 作用于触发容器。组件没有独立的 Component Token。
+
+## 无障碍
+
+触发项提供按钮语义、可见状态、自动生成的提示和激活操作；可用 `accessibilityLabel`、`accessibilityHint` 和焦点 ref 补充信息。气泡提供 tooltip 角色。由于气泡设置为不可交互，请勿将操作控件放入 `content`。
+
+## 边界与未支持 API
+
+`Tooltip` 面向简短、只读提示。需要交互内容时使用 `Popover`。受控模式下，回调只报告状态请求，不会替调用方更新 `visible`。
+
+## 示例
+
+- [Fixture 总览](../../../../packages/tsuki/src/tooltip/__fixtures__/overview.tsx)
+- [基础提示与自动关闭](../../../../packages/tsuki/src/tooltip/__fixtures__/examples/basic.tsx)
+- [位置与富文本](../../../../packages/tsuki/src/tooltip/__fixtures__/examples/placements.tsx)
+- [滚动中的锚点](../../../../packages/tsuki/src/tooltip/__fixtures__/examples/scrolling.tsx)
+- [主题与 NativeWind](../../../../packages/tsuki/src/tooltip/__fixtures__/examples/theme.tsx)

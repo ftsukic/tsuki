@@ -28,6 +28,7 @@
 | --- | --- |
 | public/internal 边界、export、import、dependency direction | `.agents/rules/architecture.md` |
 | Component 目录、文件名、support module、Hook | `.agents/rules/component-structure.md` |
+| 视觉样式、色板/Fill 灰阶、尺寸密度、语义槽位与 React Native 渲染约束 | `.agents/rules/visual-design.md` |
 | Props、types、callback、ref、compatibility、accessibility | `.agents/rules/api-design.md` |
 | Theme token、provider、style、semantic slot | `.agents/rules/theme-style.md` |
 | Motion、动画策略、过渡生命周期、手势吸附 | `.agents/rules/motion-animation.md` |
