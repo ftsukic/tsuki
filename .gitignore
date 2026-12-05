@@ -3,6 +3,7 @@ node_modules/
 
 lib/
 dist/
+.dist-staging-*/
 docs-dist/
 coverage/
 .umi/

@@ -5,7 +5,7 @@ const vm = require('node:vm')
 const packageRoot = path.resolve(__dirname, '..', 'packages', 'tsuki')
 const sourceRoot = path.join(packageRoot, 'src', 'theme')
 const styleRoot = path.join(packageRoot, 'src', 'style')
-const outputRoot = path.join(packageRoot, 'dist', 'theme')
+const defaultOutputRoot = path.join(packageRoot, 'dist', 'theme')
 
 const typescript = require(require.resolve('typescript', { paths: [packageRoot] }))
 
@@ -534,7 +534,7 @@ function createTailwindMergeConfig({ descriptors }) {
   ].join('\n')
 }
 
-function buildGeneratedFiles() {
+function buildGeneratedFiles(outputRoot = defaultOutputRoot) {
   const model = loadTokenModel()
   const sourceFiles = [
     { filePath: path.join(sourceRoot, 'theme.css'), content: createThemeCss(model) },
@@ -598,13 +598,26 @@ function checkSourceFiles(sourceFiles) {
   }
 }
 
-const args = new Set(process.argv.slice(2))
-const { sourceFiles, distFiles } = buildGeneratedFiles()
+const args = process.argv.slice(2)
+let outputRoot = defaultOutputRoot
+for (let index = 0; index < args.length; index += 1) {
+  if (args[index] === '--out-dir') {
+    const output = args[index + 1]
+    if (!output || output.startsWith('--')) {
+      throw new Error('Expected a path after --out-dir.')
+    }
+    outputRoot = path.resolve(packageRoot, output)
+    args.splice(index, 2)
+    index -= 1
+  }
+}
+const flags = new Set(args)
+const { sourceFiles, distFiles } = buildGeneratedFiles(outputRoot)
 
-if (args.has('--check')) {
+if (flags.has('--check')) {
   checkSourceFiles(sourceFiles)
   console.log(`Verified ${sourceFiles.length} generated theme files are up to date.`)
-} else if (args.has('--generate')) {
+} else if (flags.has('--generate')) {
   for (const { filePath, content } of sourceFiles) {
     fs.mkdirSync(path.dirname(filePath), { recursive: true })
     fs.writeFileSync(filePath, content, 'utf8')

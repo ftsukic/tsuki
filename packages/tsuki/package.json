@@ -78,7 +78,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "bob build && node ../../scripts/copy-theme-assets.cjs",
+    "build": "node ../../scripts/build-tsuki.cjs",
     "build:watch": "node ../../scripts/watch-build.cjs",
     "typecheck": "tsc -p tsconfig.build.json --noEmit",
     "test": "jest --config jest.config.cjs --runInBand",
