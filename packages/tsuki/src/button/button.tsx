@@ -1,13 +1,13 @@
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Children, createElement, forwardRef } from 'react'
+import { Children, createElement, forwardRef, Fragment, isValidElement } from 'react'
 import type { ComponentRef, ReactNode, RefAttributes } from 'react'
 import { ActivityIndicator, View } from 'react-native'
-import type { Pressable, ViewProps } from 'react-native'
+import type { Pressable, StyleProp, TextStyle, ViewProps } from 'react-native'
 import { PressableRuntime } from '../pressable/pressable'
 import type { PressFeedback, PressableRuntimeProps } from '../pressable/types'
 import { semanticClassName } from '../style/semantic'
-import { Text } from '../text'
 import { TextClassContext } from '../text/context'
+import { renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme/theme'
 import type { ButtonPressFeedback, ButtonProps } from './types'
 
@@ -47,10 +47,20 @@ type ButtonVariants = VariantProps<typeof buttonVariants>
 
 const LINK_HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 } as const
 
-function hasRenderableChildren(children: ReactNode): boolean {
-  return Children.toArray(children).some(
-    (child) => child !== '' && child !== null && child !== undefined && typeof child !== 'boolean',
+function flattenChildNodes(children: ReactNode): ReactNode[] {
+  return Children.toArray(children).flatMap((child) =>
+    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
+      ? flattenChildNodes(child.props.children)
+      : [child],
   )
+}
+
+function hasRenderableChildren(children: ReactNode): boolean {
+  return flattenChildNodes(children).some((child) => child !== '')
+}
+
+function renderButtonContent(children: ReactNode, textStyle: StyleProp<TextStyle>): ReactNode {
+  return renderTextContent(children, { style: textStyle })
 }
 
 function resolvePressFeedback(pressFeedback: ButtonPressFeedback): PressFeedback {
@@ -119,10 +129,7 @@ export const Button = forwardRef<ComponentRef<typeof Pressable>, ButtonProps>(fu
     style: styles?.icon,
     pointerEvents: 'none',
   } as ViewProps
-  const content =
-    typeof children === 'string' || typeof children === 'number'
-      ? createElement(Text, { style: styles?.content }, children)
-      : children
+  const content = renderButtonContent(children, styles?.content)
   const indicatorColor =
     variant === 'solid'
       ? theme.semantic.colorPrimaryForeground

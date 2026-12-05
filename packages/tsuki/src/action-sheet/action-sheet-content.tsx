@@ -1,14 +1,14 @@
 import { createElement } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import { View } from 'react-native'
-import type { StyleProp, TextStyle, ViewProps } from 'react-native'
+import type { ViewProps } from 'react-native'
 import { Divider } from '../divider'
 import { Loading } from '../loading'
 import { PressableRuntime } from '../pressable/pressable'
 import type { PressableRuntimeProps } from '../pressable/types'
 import { semanticClassName } from '../style/semantic'
-import { Text } from '../text'
 import { TextClassContext } from '../text/context'
+import { renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme/theme'
 import type { ActionSheetAction, ActionSheetClassNames, ActionSheetStyles } from './types'
 
@@ -29,23 +29,6 @@ interface ActionSheetContentProps extends Omit<ViewProps, 'children' | 'style' |
 
 function hasContent(content: ReactNode) {
   return content !== null && content !== undefined && content !== false && content !== ''
-}
-
-function isTextContent(content: ReactNode): content is string | number {
-  return typeof content === 'string' || typeof content === 'number'
-}
-
-function renderTextContent(
-  content: ReactNode,
-  className: string,
-  style: StyleProp<TextStyle> | undefined,
-) {
-  if (!isTextContent(content)) return content
-  return (
-    <Text className={className} style={style}>
-      {content}
-    </Text>
-  )
 }
 
 export function ActionSheetContent({
@@ -73,18 +56,24 @@ export function ActionSheetContent({
       testID={testID ? `${testID}-header` : 'action-sheet-header'}
     >
       {hasContent(title)
-        ? renderTextContent(
-            title,
-            semanticClassName(classNames, 'title', 'text-base font-semibold text-tsuki-foreground'),
-            styles?.title,
-          )
+        ? renderTextContent(title, {
+            className: semanticClassName(
+              classNames,
+              'title',
+              'text-base font-semibold text-tsuki-foreground',
+            ),
+            style: styles?.title,
+          })
         : null}
       {hasContent(description)
-        ? renderTextContent(
-            description,
-            semanticClassName(classNames, 'description', 'mt-1 text-sm text-tsuki-muted'),
-            styles?.description,
-          )
+        ? renderTextContent(description, {
+            className: semanticClassName(
+              classNames,
+              'description',
+              'mt-1 text-sm text-tsuki-muted',
+            ),
+            style: styles?.description,
+          })
         : null}
     </StyledView>
   ) : null
@@ -100,17 +89,19 @@ export function ActionSheetContent({
         const actionColor =
           action.color ??
           (action.destructive ? theme.semantic.colorDanger : theme.semantic.colorForeground)
-        const name = renderTextContent(
-          action.name,
-          semanticClassName(classNames, 'actionName', 'text-base'),
-          [{ color: actionColor }, styles?.actionName],
-        )
+        const name = renderTextContent(action.name, {
+          className: semanticClassName(classNames, 'actionName', 'text-base'),
+          style: [{ color: actionColor }, styles?.actionName],
+        })
         const descriptionContent = hasContent(action.description)
-          ? renderTextContent(
-              action.description,
-              semanticClassName(classNames, 'actionDescription', 'mt-1 text-sm text-tsuki-muted'),
-              styles?.actionDescription,
-            )
+          ? renderTextContent(action.description, {
+              className: semanticClassName(
+                classNames,
+                'actionDescription',
+                'mt-1 text-sm text-tsuki-muted',
+              ),
+              style: styles?.actionDescription,
+            })
           : null
         const row = createElement(
           PressableRuntime,
@@ -176,9 +167,7 @@ export function ActionSheetContent({
       style={styles?.customContent}
       testID={testID ? `${testID}-custom-content` : 'action-sheet-custom-content'}
     >
-      {isTextContent(children)
-        ? renderTextContent(children, 'text-base text-tsuki-foreground', undefined)
-        : children}
+      {renderTextContent(children, { className: 'text-base text-tsuki-foreground' })}
     </StyledView>
   ) : null
 
@@ -207,15 +196,14 @@ export function ActionSheetContent({
         style={[{ minHeight: theme.components.ActionSheet.itemMinHeight }, styles?.cancel]}
         testID={testID ? `${testID}-cancel` : 'action-sheet-cancel'}
       >
-        {renderTextContent(
-          cancelText,
-          semanticClassName(
+        {renderTextContent(cancelText, {
+          className: semanticClassName(
             classNames,
             'cancelText',
             'text-base font-semibold text-tsuki-foreground',
           ),
-          styles?.cancelText,
-        )}
+          style: styles?.cancelText,
+        })}
       </PressableRuntime>
     </StyledView>
   ) : null

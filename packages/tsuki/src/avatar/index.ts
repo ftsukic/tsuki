@@ -1,0 +1,15 @@
+export { Avatar, AvatarGroup } from './avatar'
+export type {
+  AvatarClassNames,
+  AvatarGroupClassNames,
+  AvatarGroupProps,
+  AvatarGroupStyles,
+  AvatarGroupStyleSlot,
+  AvatarImageErrorEvent,
+  AvatarProps,
+  AvatarShape,
+  AvatarSize,
+  AvatarSource,
+  AvatarStyles,
+  AvatarStyleSlot,
+} from './types'

@@ -1,6 +1,6 @@
 import { Children, Fragment, isValidElement } from 'react'
 import type { ReactNode } from 'react'
-import { Text } from '../text'
+import { renderTextContent } from '../text/render-text'
 import type { TextProps } from '../text'
 
 interface FragmentProps {
@@ -17,18 +17,7 @@ export function hasContent(node: ReactNode): boolean {
 }
 
 export function renderCellText(node: ReactNode, props: TextProps): ReactNode {
-  if (typeof node === 'string' || typeof node === 'number') return <Text {...props}>{node}</Text>
-  if (Array.isArray(node)) {
-    return node.map((child, index) => (
-      <Fragment key={isValidElement(child) ? (child.key ?? index) : index}>
-        {renderCellText(child, props)}
-      </Fragment>
-    ))
-  }
-  if (isValidElement<FragmentProps>(node) && node.type === Fragment) {
-    return <Fragment key={node.key}>{renderCellText(node.props.children, props)}</Fragment>
-  }
-  return node
+  return renderTextContent(node, props as TextProps & { className?: string })
 }
 
 export function flattenGroup(

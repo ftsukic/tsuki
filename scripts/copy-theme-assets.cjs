@@ -54,6 +54,15 @@ function formatCssVarDecl(indent, property, cssVar) {
 function describeComponentToken(component, token, cssVar) {
   const kebabToken = toKebabCase(token)
   switch (component) {
+    case 'Avatar':
+      if (token.startsWith('size')) {
+        return { kind: 'spacing', key: `tsuki-avatar-${kebabToken.slice(5)}`, cssVar }
+      }
+      if (token === 'borderRadius') return { kind: 'radius', key: 'tsuki-avatar', cssVar }
+      if (token === 'groupOverlap') return { kind: 'spacing', key: 'tsuki-avatar-overlap', cssVar }
+      if (token === 'groupBorderWidth')
+        return { kind: 'borderWidth', key: 'tsuki-avatar-ring', cssVar }
+      break
     case 'Button':
       if (token === 'borderRadius') return { kind: 'radius', key: 'tsuki-button', cssVar }
       if (token === 'height') return { kind: 'spacing', key: 'tsuki-button', cssVar }
@@ -70,6 +79,22 @@ function describeComponentToken(component, token, cssVar) {
       break
     case 'Divider':
       if (token === 'thickness') return { kind: 'spacing', key: 'tsuki-divider', cssVar }
+      break
+    case 'Navbar':
+      if (token === 'height') return { kind: 'height', key: 'tsuki-navbar', cssVar }
+      if (token === 'horizontalPadding') {
+        return { kind: 'spacing', key: 'tsuki-navbar-horizontal-padding', cssVar }
+      }
+      if (token === 'titleFontSize') {
+        return { kind: 'fontSize', key: 'tsuki-navbar-title', cssVar }
+      }
+      if (token === 'subtitleFontSize') {
+        return { kind: 'fontSize', key: 'tsuki-navbar-subtitle', cssVar }
+      }
+      if (token === 'actionFontSize') {
+        return { kind: 'fontSize', key: 'tsuki-navbar-action', cssVar }
+      }
+      if (token === 'iconSize') return { kind: 'spacing', key: 'tsuki-navbar-icon', cssVar }
       break
     case 'Surface':
       if (token === 'borderRadius') return { kind: 'radius', key: 'tsuki-surface', cssVar }
@@ -165,6 +190,60 @@ function describeComponentToken(component, token, cssVar) {
       if (token === 'animationDuration') return { kind: 'duration', key: 'tsuki-toast', cssVar }
       if (token === 'duration') {
         return { kind: 'duration', key: 'tsuki-toast-duration', cssVar }
+      }
+      break
+    case 'Switch':
+      if (token === 'width') return { kind: 'spacing', key: 'tsuki-switch-width', cssVar }
+      if (token === 'height') return { kind: 'spacing', key: 'tsuki-switch-height', cssVar }
+      if (token === 'thumbInset') {
+        return { kind: 'spacing', key: 'tsuki-switch-thumb-inset', cssVar }
+      }
+      if (token === 'inactiveColor') {
+        return {
+          kind: 'color',
+          key: 'tsuki-switch-inactive',
+          v4ColorKey: 'switch-inactive',
+          cssVar,
+        }
+      }
+      if (token === 'thumbColor') {
+        return {
+          kind: 'color',
+          key: 'tsuki-switch-thumb',
+          v4ColorKey: 'switch-thumb',
+          cssVar,
+        }
+      }
+      if (token === 'disabledOpacity') {
+        return { kind: 'opacity', key: 'tsuki-switch-disabled-opacity', cssVar }
+      }
+      if (token === 'animationDuration') {
+        return { kind: 'duration', key: 'tsuki-switch', cssVar }
+      }
+      break
+    case 'Checkbox':
+      if (token === 'size') return { kind: 'spacing', key: 'tsuki-checkbox', cssVar }
+      if (token === 'borderRadius') return { kind: 'radius', key: 'tsuki-checkbox', cssVar }
+      if (token === 'gap') return { kind: 'spacing', key: 'tsuki-checkbox-gap', cssVar }
+      if (token === 'groupGap') return { kind: 'spacing', key: 'tsuki-checkbox-group-gap', cssVar }
+      if (token === 'disabledOpacity') {
+        return { kind: 'opacity', key: 'tsuki-checkbox-disabled-opacity', cssVar }
+      }
+      if (token === 'animationDuration') {
+        return { kind: 'duration', key: 'tsuki-checkbox', cssVar }
+      }
+      break
+    case 'Radio':
+      if (token === 'size') return { kind: 'spacing', key: 'tsuki-radio', cssVar }
+      if (token === 'dotSize') return { kind: 'spacing', key: 'tsuki-radio-dot', cssVar }
+      if (token === 'borderRadius') return { kind: 'radius', key: 'tsuki-radio', cssVar }
+      if (token === 'gap') return { kind: 'spacing', key: 'tsuki-radio-gap', cssVar }
+      if (token === 'groupGap') return { kind: 'spacing', key: 'tsuki-radio-group-gap', cssVar }
+      if (token === 'disabledOpacity') {
+        return { kind: 'opacity', key: 'tsuki-radio-disabled-opacity', cssVar }
+      }
+      if (token === 'animationDuration') {
+        return { kind: 'duration', key: 'tsuki-radio', cssVar }
       }
       break
     case 'Cell':

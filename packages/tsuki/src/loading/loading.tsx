@@ -1,16 +1,16 @@
 import { createElement, forwardRef } from 'react'
 import type { ReactNode, RefAttributes } from 'react'
 import { View } from 'react-native'
-import type { ViewProps } from 'react-native'
+import type { StyleProp, TextStyle, ViewProps } from 'react-native'
 import { semanticClassName } from '../style/semantic'
-import { Text as TsukiText } from '../text'
+import { renderTextContent } from '../text/render-text'
 import { TextClassContext } from '../text/context'
 import { useTsukiTheme } from '../theme/theme'
 import { CircularIndicator, SpinnerIndicator } from './loading-indicator'
 import type { LoadingProps } from './types'
 
-function isTextContent(children: ReactNode): children is string | number {
-  return typeof children === 'string' || typeof children === 'number'
+function renderLoadingContent(children: ReactNode, textStyle: StyleProp<TextStyle>): ReactNode {
+  return renderTextContent(children, { style: textStyle })
 }
 
 export const Loading = forwardRef<View, LoadingProps>(function Loading(
@@ -61,11 +61,7 @@ export const Loading = forwardRef<View, LoadingProps>(function Loading(
     textColor === undefined ? undefined : { color: textColor },
     styles?.text,
   ]
-  const content = isTextContent(children) ? (
-    <TsukiText style={textStyle}>{children}</TsukiText>
-  ) : (
-    children
-  )
+  const content = renderLoadingContent(children, textStyle)
   const indicatorProps = {
     size: resolvedSize,
     color: resolvedColor,
@@ -87,7 +83,7 @@ export const Loading = forwardRef<View, LoadingProps>(function Loading(
     type === 'spinner'
       ? createElement(SpinnerIndicator, indicatorProps)
       : createElement(CircularIndicator, indicatorProps),
-    children == null
+    content == null
       ? null
       : createElement(TextClassContext.Provider, { value: textClassName }, content),
   )

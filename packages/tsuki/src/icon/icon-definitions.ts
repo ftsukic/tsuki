@@ -4,6 +4,7 @@ import CloseOutlined from '@ant-design/icons-svg/lib/asn/CloseOutlined'
 import DeleteOutlined from '@ant-design/icons-svg/lib/asn/DeleteOutlined'
 import InfoCircleOutlined from '@ant-design/icons-svg/lib/asn/InfoCircleOutlined'
 import LeftOutlined from '@ant-design/icons-svg/lib/asn/LeftOutlined'
+import MinusOutlined from '@ant-design/icons-svg/lib/asn/MinusOutlined'
 import PlusOutlined from '@ant-design/icons-svg/lib/asn/PlusOutlined'
 import RightOutlined from '@ant-design/icons-svg/lib/asn/RightOutlined'
 import SearchOutlined from '@ant-design/icons-svg/lib/asn/SearchOutlined'
@@ -16,6 +17,7 @@ const definitions = {
   DeleteOutlined,
   InfoCircleOutlined,
   LeftOutlined,
+  MinusOutlined,
   PlusOutlined,
   RightOutlined,
   SearchOutlined,

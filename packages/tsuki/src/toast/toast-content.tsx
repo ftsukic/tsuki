@@ -6,7 +6,7 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import { Icon } from '../icon'
 import { Loading } from '../loading'
 import { semanticClassName } from '../style/semantic'
-import { Text } from '../text'
+import { renderTextContent } from '../text/render-text'
 import { TextClassContext } from '../text/context'
 import { useTsukiTheme } from '../theme/theme'
 import type { LoadingType } from '../loading/types'
@@ -35,10 +35,6 @@ interface ToastMaskProps {
   styles?: ToastStyles
   testID?: string
   onPress?: () => void
-}
-
-function isTextMessage(message: ReactNode): message is string | number {
-  return typeof message === 'string' || typeof message === 'number'
 }
 
 export function ToastMask({
@@ -145,13 +141,9 @@ export function ToastContent({
             pointerEvents: 'none',
             style: styles?.icon,
           } as ViewProps & { className?: string },
-          resolvedIcon,
+          renderTextContent(resolvedIcon),
         )
-  const renderedMessage = isTextMessage(message) ? (
-    <Text style={styles?.message}>{message}</Text>
-  ) : (
-    message
-  )
+  const renderedMessage = renderTextContent(message, { style: styles?.message })
   const content = createElement(
     TextClassContext.Provider,
     { value: messageClassName },

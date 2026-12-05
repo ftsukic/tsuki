@@ -3,6 +3,8 @@ import type { StyleProp, View, ViewStyle } from 'react-native'
 import type { ClassNames } from '../types'
 
 export type PopupPosition = 'center' | 'top' | 'bottom' | 'left' | 'right'
+export type PopupSwipeDirection = 'top' | 'bottom' | 'left' | 'right'
+export type PopupSwipeDragArea = 'panel' | 'handle'
 
 export type PopupClassNames = ClassNames<'root' | 'mask' | 'wrapper' | 'container'>
 
@@ -11,6 +13,12 @@ export interface PopupStyles {
   mask?: StyleProp<ViewStyle>
   wrapper?: StyleProp<ViewStyle>
   container?: StyleProp<ViewStyle>
+}
+
+export type PopupSwiperClassNames = PopupClassNames & ClassNames<'handle'>
+
+export interface PopupSwiperStyles extends PopupStyles {
+  handle?: StyleProp<ViewStyle>
 }
 
 export interface PopupProps {
@@ -41,4 +49,18 @@ export interface PopupProps {
   styles?: PopupStyles
   testID?: string
   children?: ReactNode
+}
+
+export interface PopupSwiperProps extends Omit<PopupProps, 'classNames' | 'styles'> {
+  allowSwipeDirections?: PopupSwipeDirection | PopupSwipeDirection[]
+  exitDirection?: PopupSwipeDirection
+  distanceToClose?: number
+  speedToClose?: number
+  resistance?: number
+  swipeEnabled?: boolean
+  dragArea?: PopupSwipeDragArea
+  showHandle?: boolean
+  onSwipeClose?: (direction: PopupSwipeDirection) => void
+  classNames?: PopupSwiperClassNames
+  styles?: PopupSwiperStyles
 }

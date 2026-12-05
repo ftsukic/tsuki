@@ -1,7 +1,16 @@
 import type { ViewProps } from 'react-native'
+import type { StyleProp, ViewStyle } from 'react-native'
 import type { SurfaceProps } from '../surface'
+import type { ClassNames } from '../types'
 
-export type CardProps = SurfaceProps
+export type CardStyleSlot = 'root' | 'header' | 'body' | 'footer'
+export type CardClassNames = ClassNames<CardStyleSlot>
+export type CardStyles = Partial<Record<CardStyleSlot, StyleProp<ViewStyle>>>
+
+export interface CardProps extends SurfaceProps {
+  classNames?: CardClassNames
+  styles?: CardStyles
+}
 
 export interface CardSectionProps extends ViewProps {
   padding?: number

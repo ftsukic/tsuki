@@ -12,7 +12,7 @@ import { OverlayPortal } from '../overlay/overlay-portal'
 import type { OverlayTransitionConfig } from '../overlay/transition/types'
 import { cn } from '../style/cn'
 import { semanticClassName } from '../style/semantic'
-import { Text } from '../text'
+import { renderTextContent } from '../text/render-text'
 import type { PopoverProps } from './types'
 
 const POPOVER_TRANSITION: OverlayTransitionConfig = {
@@ -291,16 +291,10 @@ function PopoverBubble({
       {createElement(
         View,
         bubbleProps,
-        typeof content === 'string' || typeof content === 'number'
-          ? createElement(
-              Text,
-              {
-                className: cn('text-tsuki-foreground', classNames?.text),
-                style: styles?.text,
-              },
-              content,
-            )
-          : content,
+        renderTextContent(content, {
+          className: cn('text-tsuki-foreground', classNames?.text),
+          style: styles?.text,
+        }),
       )}
       {arrowProps ? createElement(View, arrowProps) : null}
     </FloatingBubbleTransition>

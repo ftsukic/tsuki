@@ -19,6 +19,7 @@ export function OverlayEntryTransition({
 }) {
   const { width, height } = useWindowDimensions()
   const { maskProgress, contentProgress } = useOverlayTransition(entry, registry)
+  const maskDragProgress = useSharedValue(0)
   const measuredWidth = useSharedValue(0)
   const measuredHeight = useSharedValue(0)
   const localContentClaimed = useSharedValue(false)
@@ -43,16 +44,23 @@ export function OverlayEntryTransition({
   const transitionContext = useMemo(
     () => ({
       contentProgress,
+      maskDragProgress,
       stage,
       reportContentSize,
       setLocalContentTarget,
     }),
-    [contentProgress, reportContentSize, setLocalContentTarget, stage],
+    [contentProgress, maskDragProgress, reportContentSize, setLocalContentTarget, stage],
   )
 
-  const maskStyle = useAnimatedStyle(() =>
-    maskPreset ? createTransitionStyle(maskProgress.get(), maskPreset, width, height, stage) : {},
-  )
+  const maskStyle = useAnimatedStyle(() => {
+    if (!maskPreset) return {}
+    const base = createTransitionStyle(maskProgress.get(), maskPreset, width, height, stage)
+    const dragProgress = maskDragProgress.get()
+    if (base.opacity !== undefined || dragProgress > 0) {
+      base.opacity = (base.opacity ?? 1) * Math.max(0, Math.min(1, 1 - dragProgress))
+    }
+    return base
+  })
   const contentStyle = useAnimatedStyle(() => {
     if (localContentClaimed.get()) return { opacity: 1, transform: [] }
     const mw = measuredWidth.get()

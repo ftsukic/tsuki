@@ -19,7 +19,7 @@ export function Popup({
   position = 'center',
   round = false,
   overlay = true,
-  closeOnPressOverlay = false,
+  closeOnPressOverlay = true,
   onPressOverlay,
   modal = true,
   scrollable = false,

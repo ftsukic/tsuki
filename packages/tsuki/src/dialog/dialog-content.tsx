@@ -17,7 +17,7 @@ import type {
   ViewStyle,
 } from 'react-native'
 import { semanticClassName } from '../style/semantic'
-import { Text } from '../text'
+import { renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme/theme'
 import { DialogActions } from './dialog-actions'
 import type { DialogAction, DialogProps } from './types'
@@ -34,10 +34,6 @@ function hasContent(content: ReactNode): boolean {
   if (content === null || content === undefined || typeof content === 'boolean') return false
   if (typeof content === 'string') return content.length > 0
   return true
-}
-
-function isTextContent(content: ReactNode): content is string | number {
-  return typeof content === 'string' || typeof content === 'number'
 }
 
 export const DialogContent = forwardRef<NativeView, DialogContentProps>(
@@ -89,33 +85,21 @@ export const DialogContent = forwardRef<NativeView, DialogContentProps>(
     const maxContainerHeight = Math.max(1, height) * 0.9
     const maxBodyHeight = Math.max(1, height) * 0.6
 
-    const titleNode = isTextContent(title) ? (
-      <Text
-        className={semanticClassName(
-          classNames,
-          'title',
-          'text-center text-tsuki-dialog-title font-semibold text-tsuki-foreground',
-        )}
-        style={styles?.title}
-      >
-        {title}
-      </Text>
-    ) : (
-      title
-    )
-    const bodyNode = isTextContent(body) ? (
-      <Text
-        className={semanticClassName(classNames, 'message', [
-          'text-center text-tsuki-dialog-message leading-6',
-          titleVisible ? 'text-tsuki-muted' : 'text-tsuki-foreground',
-        ])}
-        style={styles?.message}
-      >
-        {body}
-      </Text>
-    ) : (
-      body
-    )
+    const titleNode = renderTextContent(title, {
+      className: semanticClassName(
+        classNames,
+        'title',
+        'text-center text-tsuki-dialog-title font-semibold text-tsuki-foreground',
+      ),
+      style: styles?.title,
+    })
+    const bodyNode = renderTextContent(body, {
+      className: semanticClassName(classNames, 'message', [
+        'text-center text-tsuki-dialog-message leading-6',
+        titleVisible ? 'text-tsuki-muted' : 'text-tsuki-foreground',
+      ]),
+      style: styles?.message,
+    })
 
     const header = titleVisible
       ? createElement(
@@ -161,7 +145,7 @@ export const DialogContent = forwardRef<NativeView, DialogContentProps>(
               style: styles?.footer,
               testID: 'dialog-footer',
             } as ViewProps,
-            footer,
+            renderTextContent(footer),
           )
         ) : null
       ) : (

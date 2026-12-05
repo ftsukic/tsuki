@@ -12,7 +12,7 @@ import { OverlayPortal } from '../overlay/overlay-portal'
 import type { OverlayTransitionConfig } from '../overlay/transition/types'
 import { cn } from '../style/cn'
 import { semanticClassName } from '../style/semantic'
-import { Text } from '../text'
+import { renderTextContent } from '../text/render-text'
 import type { TooltipProps } from './types'
 
 const TOOLTIP_TRANSITION: OverlayTransitionConfig = {
@@ -207,7 +207,8 @@ function TooltipBubble({
   scrollOffsets?: ReadonlyArray<FloatingScrollOffsetPair>
   styles: TooltipProps['styles']
 }) {
-  const simpleContent = typeof content === 'string' || typeof content === 'number'
+  const simpleContent =
+    typeof content === 'string' || typeof content === 'number' || typeof content === 'bigint'
 
   const bubbleProps = {
     accessibilityElementsHidden: !position,
@@ -243,16 +244,10 @@ function TooltipBubble({
       {createElement(
         View,
         bubbleProps,
-        simpleContent
-          ? createElement(
-              Text,
-              {
-                className: cn('text-xs text-tsuki-background', classNames?.text),
-                style: styles?.text,
-              },
-              content,
-            )
-          : content,
+        renderTextContent(content, {
+          className: cn('text-xs text-tsuki-background', classNames?.text),
+          style: styles?.text,
+        }),
       )}
     </FloatingBubbleTransition>
   )

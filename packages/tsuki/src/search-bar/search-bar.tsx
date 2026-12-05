@@ -1,0 +1,270 @@
+import {
+  createElement,
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react'
+import type { ComponentRef, RefAttributes } from 'react'
+import { Pressable, TextInput, View } from 'react-native'
+import type { PressableProps, TextInputProps, ViewProps } from 'react-native'
+import { Icon } from '../icon'
+import { semanticClassName } from '../style/semantic'
+import { renderTextContent } from '../text/render-text'
+import { useTsukiTheme } from '../theme/theme'
+import { getSearchBarStyles } from './style'
+import type { SearchBarProps, SearchBarRef } from './types'
+
+export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function SearchBar(
+  {
+    value,
+    defaultValue = '',
+    onChange,
+    onChangeText: nativeOnChangeText,
+    onClear,
+    onSubmit,
+    onSubmitEditing: nativeOnSubmitEditing,
+    onCancel,
+    onPress,
+    shape = 'square',
+    clearable = true,
+    showCancel = false,
+    cancelText = '取消',
+    readOnly = false,
+    disabled = false,
+    prefix,
+    suffix,
+    className,
+    classNames,
+    style,
+    styles,
+    testID,
+    ...textInputProps
+  },
+  ref,
+) {
+  const theme = useTsukiTheme()
+  const resolvedStyles = getSearchBarStyles(theme, shape, disabled)
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null)
+  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
+  const currentValue = value === undefined ? uncontrolledValue : value
+  const currentValueRef = useRef(currentValue)
+  currentValueRef.current = currentValue
+
+  const isEditable = !disabled && !readOnly && textInputProps.editable !== false
+  const setValue = useCallback(
+    (nextValue: string) => {
+      currentValueRef.current = nextValue
+      if (value === undefined) setUncontrolledValue(nextValue)
+      onChange?.(nextValue)
+      nativeOnChangeText?.(nextValue)
+    },
+    [nativeOnChangeText, onChange, value],
+  )
+  const handleClear = useCallback(() => {
+    setValue('')
+    onClear?.()
+  }, [onClear, setValue])
+  const handleChangeText = useCallback(
+    (nextValue: string) => {
+      if (!isEditable) return
+      setValue(nextValue)
+    },
+    [isEditable, setValue],
+  )
+  const handleSubmitEditing = useCallback<NonNullable<TextInputProps['onSubmitEditing']>>(
+    (event) => {
+      if (!isEditable) return
+      onSubmit?.(currentValueRef.current)
+      nativeOnSubmitEditing?.(event)
+    },
+    [isEditable, nativeOnSubmitEditing, onSubmit],
+  )
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      focus: () => {
+        if (isEditable) inputRef.current?.focus()
+      },
+      blur: () => inputRef.current?.blur(),
+      clear: handleClear,
+    }),
+    [handleClear, isEditable],
+  )
+
+  const renderedPrefix =
+    prefix === undefined
+      ? createElement(Icon, {
+          name: 'SearchOutlined',
+          size: 18,
+          color: theme.semantic.colorMuted,
+          accessible: false,
+        })
+      : prefix
+  const rootClassName = semanticClassName(
+    classNames,
+    'root',
+    'w-full flex-row items-center',
+    className,
+  )
+  const containerClassName = semanticClassName(classNames, 'container', [
+    'min-w-0 flex-1 flex-row items-center px-3',
+    shape === 'round' ? 'rounded-full' : 'rounded-tsuki-input',
+    'bg-tsuki-fill',
+  ])
+  const contentClassName = semanticClassName(
+    classNames,
+    'content',
+    'min-w-0 flex-1 flex-row items-center',
+  )
+  const inputClassName = semanticClassName(
+    classNames,
+    'input',
+    'min-w-0 flex-1 h-full text-tsuki-foreground placeholder:text-tsuki-muted',
+  )
+  const prefixClassName = semanticClassName(classNames, 'prefix', 'flex-row items-center')
+  const suffixClassName = semanticClassName(classNames, 'suffix', 'flex-row items-center')
+  const clearClassName = semanticClassName(classNames, 'clear', 'items-center justify-center')
+  const cancelClassName = semanticClassName(classNames, 'cancel', 'items-center justify-center')
+  const cancelTextClassName = semanticClassName(classNames, 'cancelText', 'text-sm font-medium')
+  const input = createElement(TextInput, {
+    ...textInputProps,
+    ref: inputRef,
+    testID,
+    value: currentValue,
+    editable: isEditable,
+    returnKeyType: textInputProps.returnKeyType ?? 'search',
+    onChangeText: handleChangeText,
+    onSubmitEditing: handleSubmitEditing,
+    accessibilityRole: readOnly ? undefined : (textInputProps.accessibilityRole ?? 'search'),
+    accessibilityState: {
+      ...textInputProps.accessibilityState,
+      disabled: disabled || textInputProps.accessibilityState?.disabled || false,
+    },
+    pointerEvents: readOnly ? 'none' : undefined,
+    accessible: readOnly ? false : textInputProps.accessible,
+    className: inputClassName,
+    style: styles?.input,
+  } as TextInputProps & RefAttributes<ComponentRef<typeof TextInput>>)
+  const contentChildren = (
+    <>
+      {renderedPrefix != null && renderedPrefix !== false
+        ? createElement(
+            View,
+            {
+              testID: testID === undefined ? undefined : testID + '-prefix',
+              className: prefixClassName,
+              style: [resolvedStyles.prefix, styles?.prefix],
+            } as ViewProps,
+            renderTextContent(renderedPrefix),
+          )
+        : null}
+      {input}
+      {suffix != null && suffix !== false
+        ? createElement(
+            View,
+            {
+              testID: testID === undefined ? undefined : testID + '-suffix',
+              className: suffixClassName,
+              style: [resolvedStyles.suffix, styles?.suffix],
+            } as ViewProps,
+            renderTextContent(suffix),
+          )
+        : null}
+    </>
+  )
+  const content = readOnly
+    ? createElement(
+        Pressable,
+        {
+          testID: testID === undefined ? undefined : testID + '-content',
+          className: contentClassName,
+          style: [resolvedStyles.content, styles?.content],
+          onPress,
+          disabled,
+          accessible: textInputProps.accessible ?? true,
+          accessibilityRole: textInputProps.accessibilityRole ?? (onPress ? 'button' : 'search'),
+          accessibilityLabel: textInputProps.accessibilityLabel,
+          accessibilityHint: textInputProps.accessibilityHint,
+          accessibilityState: {
+            ...textInputProps.accessibilityState,
+            disabled: disabled || textInputProps.accessibilityState?.disabled || false,
+          },
+          accessibilityValue: textInputProps.accessibilityValue,
+          accessibilityActions: textInputProps.accessibilityActions,
+          onAccessibilityAction: textInputProps.onAccessibilityAction,
+        } as PressableProps,
+        contentChildren,
+      )
+    : createElement(
+        View,
+        {
+          testID: testID === undefined ? undefined : testID + '-content',
+          className: contentClassName,
+          style: [resolvedStyles.content, styles?.content],
+        } as ViewProps,
+        contentChildren,
+      )
+
+  return createElement(
+    View,
+    {
+      testID: testID === undefined ? undefined : testID + '-root',
+      className: rootClassName,
+      style: [styles?.root, style],
+    } as ViewProps,
+    createElement(
+      View,
+      {
+        testID: testID === undefined ? undefined : testID + '-container',
+        className: containerClassName,
+        style: [resolvedStyles.container, styles?.container],
+      } as ViewProps,
+      content,
+      clearable && currentValue.length > 0
+        ? createElement(
+            Pressable,
+            {
+              testID: testID === undefined ? undefined : testID + '-clear',
+              className: clearClassName,
+              style: [resolvedStyles.clear, styles?.clear],
+              onPress: handleClear,
+              disabled,
+              hitSlop: 4,
+              accessibilityRole: 'button',
+              accessibilityLabel: '清除输入',
+              accessibilityState: { disabled },
+            } as PressableProps,
+            createElement(Icon, {
+              name: 'CloseOutlined',
+              size: 16,
+              color: theme.semantic.colorMuted,
+              accessible: false,
+            }),
+          )
+        : null,
+    ),
+    showCancel
+      ? createElement(
+          Pressable,
+          {
+            testID: testID === undefined ? undefined : testID + '-cancel',
+            className: cancelClassName,
+            style: [resolvedStyles.cancel, styles?.cancel],
+            onPress: onCancel,
+            disabled,
+            accessibilityRole: 'button',
+            accessibilityState: { disabled },
+          } as PressableProps,
+          renderTextContent(cancelText, {
+            className: cancelTextClassName,
+            style: [resolvedStyles.cancelText, styles?.cancelText],
+          }),
+        )
+      : null,
+  )
+})
+
+SearchBar.displayName = 'SearchBar'

@@ -21,6 +21,8 @@ export interface SemanticTokens {
   colorBackground: string
   colorSurface: string
   colorSurfaceElevated: string
+  colorFill: string
+  colorFillStrong: string
   colorBorder: string
   colorOverlay: string
 }
@@ -39,6 +41,15 @@ export interface InputThemeTokens {
 
 export interface DividerThemeTokens {
   thickness: number
+}
+
+export interface NavbarThemeTokens {
+  height: number
+  horizontalPadding: number
+  titleFontSize: number
+  subtitleFontSize: number
+  actionFontSize: number
+  iconSize: number
 }
 
 export interface SurfaceThemeTokens {
@@ -114,6 +125,17 @@ export interface LoadingThemeTokens {
   duration: number
 }
 
+export interface AvatarThemeTokens {
+  sizeUltraSmall: number
+  sizeSmall: number
+  sizeMedium: number
+  sizeLarge: number
+  sizeHuge: number
+  borderRadius: number
+  groupOverlap: number
+  groupBorderWidth: number
+}
+
 export interface ToastThemeTokens {
   backgroundColor: string
   textColor: string
@@ -122,18 +144,52 @@ export interface ToastThemeTokens {
   duration: number
 }
 
+export interface SwitchThemeTokens {
+  width: number
+  height: number
+  thumbInset: number
+  inactiveColor: string
+  thumbColor: string
+  disabledOpacity: number
+  animationDuration: number
+}
+
+export interface CheckboxThemeTokens {
+  size: number
+  borderRadius: number
+  gap: number
+  groupGap: number
+  disabledOpacity: number
+  animationDuration: number
+}
+
+export interface RadioThemeTokens {
+  size: number
+  dotSize: number
+  borderRadius: number
+  gap: number
+  groupGap: number
+  disabledOpacity: number
+  animationDuration: number
+}
+
 export interface ThemeConfig {
   semantic?: Partial<SemanticTokens>
   motion?: MotionConfig
   components?: {
+    Avatar?: Partial<AvatarThemeTokens>
     Button?: Partial<ButtonThemeTokens>
     Card?: Partial<CardThemeTokens>
     Cell?: Partial<CellThemeTokens>
+    Checkbox?: Partial<CheckboxThemeTokens>
     Divider?: Partial<DividerThemeTokens>
+    Navbar?: Partial<NavbarThemeTokens>
     Dialog?: Partial<DialogThemeTokens>
     ActionSheet?: Partial<ActionSheetThemeTokens>
     Loading?: Partial<LoadingThemeTokens>
     Popup?: Partial<PopupThemeTokens>
+    Radio?: Partial<RadioThemeTokens>
+    Switch?: Partial<SwitchThemeTokens>
     Toast?: Partial<ToastThemeTokens>
     Input?: Partial<InputThemeTokens>
     Surface?: Partial<SurfaceThemeTokens>
@@ -146,14 +202,19 @@ export interface ResolvedTheme {
   semantic: SemanticTokens
   motion: ResolvedMotionConfig
   components: {
+    Avatar: AvatarThemeTokens
     Button: ButtonThemeTokens
     Card: CardThemeTokens
     Cell: CellThemeTokens
+    Checkbox: CheckboxThemeTokens
     Divider: DividerThemeTokens
+    Navbar: NavbarThemeTokens
     Dialog: DialogThemeTokens
     ActionSheet: ActionSheetThemeTokens
     Loading: LoadingThemeTokens
     Popup: PopupThemeTokens
+    Radio: RadioThemeTokens
+    Switch: SwitchThemeTokens
     Toast: ToastThemeTokens
     Input: InputThemeTokens
     Surface: SurfaceThemeTokens
