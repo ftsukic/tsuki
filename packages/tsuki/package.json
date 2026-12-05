@@ -79,6 +79,7 @@
   },
   "scripts": {
     "build": "bob build && node ../../scripts/copy-theme-assets.cjs",
+    "build:watch": "node ../../scripts/watch-build.cjs",
     "typecheck": "tsc -p tsconfig.build.json --noEmit",
     "test": "jest --config jest.config.cjs --runInBand",
     "release:check-package": "node ../../scripts/validate-package.cjs",

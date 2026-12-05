@@ -7,6 +7,7 @@
   },
   "scripts": {
     "build": "pnpm --filter @ftsukic/tsuki run build",
+    "build:watch": "node scripts/watch-build.cjs",
     "theme:generate": "node scripts/copy-theme-assets.cjs --generate",
     "theme:check": "node scripts/copy-theme-assets.cjs --check",
     "fixtures:generate": "pnpm --filter playground run generate:fixtures",
