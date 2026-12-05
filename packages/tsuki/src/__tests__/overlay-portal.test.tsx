@@ -289,7 +289,7 @@ it('bridges Theme and explicit business Context updates without replacing Entrie
     '|',
     '#2563eb',
   ])
-  expect(screen.getByTestId('nested-theme').props.children).toEqual(['dark', '|', '#4D8DFF'])
+  expect(screen.getByTestId('nested-theme').props.children).toEqual(['dark', '|', '#3C7EFF'])
 
   await fireEvent.press(screen.getByTestId('change-business-context'))
   await fireEvent.press(screen.getByTestId('change-config-theme'))
@@ -302,7 +302,7 @@ it('bridges Theme and explicit business Context updates without replacing Entrie
     '|',
     '#e11d48',
   ])
-  expect(screen.getByTestId('nested-theme').props.children).toEqual(['dark', '|', '#4D8DFF'])
+  expect(screen.getByTestId('nested-theme').props.children).toEqual(['dark', '|', '#3C7EFF'])
   expect(registry.getSnapshot().map((entry) => entry.id)).toEqual(ids)
   expect(registry.getSnapshot()[0].generation).toBe(generation)
 })

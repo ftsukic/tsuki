@@ -20,6 +20,25 @@ function countNodeType(instance: unknown, type: unknown): number {
   )
 }
 
+function countBareTextChildren(instance: unknown): number {
+  if (Array.isArray(instance)) {
+    return instance.reduce<number>((total, child) => total + countBareTextChildren(child), 0)
+  }
+
+  if (typeof instance !== 'object' || instance === null) return 0
+
+  const node = instance as { type?: unknown; children?: unknown[] }
+  const isTextNode = node.type === 'Text' || node.type === 'RCTText'
+
+  return (node.children ?? []).reduce<number>((total, child) => {
+    if (typeof child === 'string' || typeof child === 'number') {
+      return total + (isTextNode ? 0 : 1)
+    }
+
+    return total + countBareTextChildren(child)
+  }, 0)
+}
+
 beforeEach(() => {
   withRepeatMock.mockClear()
   withTimingMock.mockClear()
@@ -122,6 +141,15 @@ describe('Loading', () => {
     })
     expect(text.props.className).toContain('font-semibold')
     expect(textStyle).toMatchObject({ color: '#123456', fontSize: 20, lineHeight: 26 })
+  })
+
+  it('wraps interpolated text in one styled Text node', async () => {
+    const view = await render(<Loading textColor="#0f766e">Syncing {50}%</Loading>)
+    const labels = screen.getAllByText('Syncing 50%')
+
+    expect(labels).toHaveLength(1)
+    expect(StyleSheet.flatten(labels[0].props.style)).toMatchObject({ color: '#0f766e' })
+    expect(countBareTextChildren(view.toJSON())).toBe(0)
   })
 
   it('provides mergeable, serializable component tokens', () => {

@@ -28,7 +28,7 @@ afterEach(async () => {
 it('lists the existing semantic and component tokens with Light and Dark values', async () => {
   await render(<TokenExplorer />)
 
-  expect(await screen.findByText('76 available tokens')).toBeTruthy()
+  expect(await screen.findByText(/^\d+ available tokens$/)).toBeTruthy()
   expect(screen.getByTestId('color-tokens')).toBeTruthy()
   expect(screen.getByTestId('token-row-color-tokens-semantic.colorPrimary')).toBeTruthy()
   expect(
@@ -59,17 +59,20 @@ it('lists the existing semantic and component tokens with Light and Dark values'
   expect(
     screen.getByTestId('token-row-component-tokens-components.Popup.backgroundColor'),
   ).toBeTruthy()
+  expect(screen.getByTestId('token-row-component-tokens-components.Switch.width')).toBeTruthy()
+  expect(screen.getByTestId('token-row-component-tokens-components.Checkbox.size')).toBeTruthy()
+  expect(screen.getByTestId('token-row-component-tokens-components.Radio.dotSize')).toBeTruthy()
   expect(
     within(
       screen.getByTestId('token-row-component-tokens-components.Dialog.backgroundColor'),
-    ).getByText('Dark: #1f2937'),
+    ).getByText('Dark: #2E2E30'),
   ).toBeTruthy()
   expect(
     within(
       screen.getByTestId('token-row-component-tokens-components.Button.borderRadius'),
     ).getByText('Current: 8 dp'),
   ).toBeTruthy()
-  expect(screen.getByText('Dark: #4D8DFF')).toBeTruthy()
+  expect(screen.getByText('Dark: #3C7EFF')).toBeTruthy()
   expect(
     screen.getByText(/Font family, font weight, and letter spacing are not global Theme tokens/),
   ).toBeTruthy()

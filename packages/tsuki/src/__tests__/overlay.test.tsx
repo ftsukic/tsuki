@@ -177,14 +177,19 @@ describe('OverlayRegistry', () => {
       semantic: { ...theme.semantic },
       motion: { ...theme.motion },
       components: {
+        Avatar: { ...theme.components.Avatar },
         Button: { ...theme.components.Button },
         Card: { ...theme.components.Card },
         Cell: { ...theme.components.Cell },
+        Checkbox: { ...theme.components.Checkbox },
         Divider: { ...theme.components.Divider },
+        Navbar: { ...theme.components.Navbar },
         Dialog: { ...theme.components.Dialog },
         ActionSheet: { ...theme.components.ActionSheet },
         Loading: { ...theme.components.Loading },
         Popup: { ...theme.components.Popup },
+        Radio: { ...theme.components.Radio },
+        Switch: { ...theme.components.Switch },
         Input: { ...theme.components.Input },
         Surface: { ...theme.components.Surface },
         Toast: { ...theme.components.Toast },
@@ -490,14 +495,14 @@ describe('Overlay Host and Providers', () => {
     await fireEvent.press(screen.getByTestId('open-nested-entry'))
     await fireEvent.press(screen.getByTestId('open-root-entry'))
     expect(screen.getByTestId('entry-config').props.children).toBe('#2563eb')
-    expect(screen.getByTestId('entry-nested').props.children).toBe('#4D8DFF')
+    expect(screen.getByTestId('entry-nested').props.children).toBe('#3C7EFF')
     expect(screen.getByTestId('entry-root').props.children).toBe('#2563eb')
     expect(screen.getByTestId('entry-root-scheme').props.children).toBe('light')
 
     await fireEvent.press(screen.getByTestId('change-config-theme'))
     await fireEvent.press(screen.getByTestId('change-root-theme'))
     expect(screen.getByTestId('entry-config').props.children).toBe('#e11d48')
-    expect(screen.getByTestId('entry-nested').props.children).toBe('#4D8DFF')
+    expect(screen.getByTestId('entry-nested').props.children).toBe('#3C7EFF')
     expect(screen.getByTestId('entry-root').props.children).toBe('#2563eb')
     expect(screen.getByTestId('entry-root-scheme').props.children).toBe('dark')
   })
@@ -526,9 +531,9 @@ describe('Overlay Host and Providers', () => {
     await render(<Harness />)
     await fireEvent.press(screen.getByTestId('open-nested-entry'))
     await fireEvent.press(screen.getByTestId('change-nested-scheme'))
-    expect(screen.getByTestId('entry-nested').props.children).toBe('#4D8DFF')
+    expect(screen.getByTestId('entry-nested').props.children).toBe('#3C7EFF')
     await fireEvent.press(screen.getByTestId('unmount-source'))
-    expect(screen.getByTestId('entry-nested').props.children).toBe('#4D8DFF')
+    expect(screen.getByTestId('entry-nested').props.children).toBe('#3C7EFF')
     expect(screen.getAllByTestId('tsuki-overlay-host')).toHaveLength(1)
   })
 

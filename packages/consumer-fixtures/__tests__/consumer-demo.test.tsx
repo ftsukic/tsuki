@@ -45,7 +45,7 @@ afterEach(async () => {
   observedScopeKinds.clear()
 })
 
-it('renders the shared scenarios for all seventeen v2 component families', async () => {
+it('renders the shared scenarios for all twenty v2 component families', async () => {
   await render(<App />)
 
   for (const testID of [
@@ -61,6 +61,10 @@ it('renders the shared scenarios for all seventeen v2 component families', async
     'cell-group',
     'overlay-scenarios',
     'consumer-loading',
+    'consumer-selection-controls',
+    'consumer-switch',
+    'consumer-checkbox-group',
+    'consumer-radio-group',
     'consumer-portal-toggle',
     'consumer-dialog-trigger',
     'consumer-dialog-service-trigger',
@@ -79,6 +83,36 @@ it('renders the shared scenarios for all seventeen v2 component families', async
   expect(screen.getByTestId('nested-primary').props.children).toContain('#7c3aed')
   expect(observedScopeKinds.has('root')).toBe(true)
   expect(observedScopeKinds.has('scope')).toBe(true)
+})
+
+it('renders and updates Switch, CheckboxGroup, and RadioGroup in consumer scopes', async () => {
+  await render(<App />)
+
+  const switchControl = screen.getByRole('switch', { name: 'Consumer setting switch' })
+  expect(switchControl.props.accessibilityState.checked).toBe(false)
+  expect(screen.getByTestId('consumer-switch-track').props.style[0]).toMatchObject({
+    width: 52,
+    height: 26,
+  })
+  expect(screen.getByTestId('consumer-switch-track').props.className).toContain(
+    'border-tsuki-border',
+  )
+
+  await fireEvent.press(switchControl)
+  expect(
+    screen.getByRole('switch', { name: 'Consumer setting switch' }).props.accessibilityState
+      .checked,
+  ).toBe(true)
+
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Push updates' }))
+  expect(
+    screen.getByRole('checkbox', { name: 'Push updates' }).props.accessibilityState.checked,
+  ).toBe(true)
+
+  await fireEvent.press(screen.getByRole('radio', { name: 'Weekly summary' }))
+  expect(
+    screen.getByRole('radio', { name: 'Weekly summary' }).props.accessibilityState.selected,
+  ).toBe(true)
 })
 
 it('keeps theme controls and component interactions active', async () => {

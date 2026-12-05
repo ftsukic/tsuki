@@ -36,9 +36,9 @@ afterEach(async () => {
 it('shows resolved semantic colors alongside exact light and dark defaults', async () => {
   await render(<ThemePlayground />)
 
-  expect(await screen.findByText('Current #055FFD')).toBeTruthy()
-  expect(screen.getByText('Light #055FFD')).toBeTruthy()
-  expect(screen.getByText('Dark #4D8DFF')).toBeTruthy()
+  expect(await screen.findByText('Current #165DFF')).toBeTruthy()
+  expect(screen.getByText('Light #165DFF')).toBeTruthy()
+  expect(screen.getByText('Dark #3C7EFF')).toBeTruthy()
   expect(screen.getByTestId('semantic-token-colorPrimary')).toBeTruthy()
 })
 
@@ -59,21 +59,21 @@ it('changes the Playground appearance and applies component token overrides live
 it('demonstrates inherited, non-inherited, dynamic, and reset nested themes', async () => {
   await render(<ThemePlayground />)
 
-  expect(screen.getByTestId('nested-parent-surface').props.children).toContain('#f9fafb')
-  expect(screen.getByTestId('nested-child-surface').props.children).toContain('#f9fafb')
-  expect(screen.getByTestId('nested-inherit-false-surface').props.children).toContain('#f9fafb')
+  expect(screen.getByTestId('nested-parent-surface').props.children).toContain('#F7F8FA')
+  expect(screen.getByTestId('nested-child-surface').props.children).toContain('#F7F8FA')
+  expect(screen.getByTestId('nested-inherit-false-surface').props.children).toContain('#F7F8FA')
 
   await fireEvent.press(screen.getByTestId('nested-dynamic-update'))
   expect(screen.getByTestId('nested-parent-primary').props.children).toContain('#7c3aed')
   expect(screen.getByTestId('nested-parent-surface').props.children).toContain('#fffbeb')
   expect(screen.getByTestId('nested-child-primary').props.children).toContain('#e11d48')
   expect(screen.getByTestId('nested-child-surface').props.children).toContain('#fffbeb')
-  expect(screen.getByTestId('nested-inherit-false-surface').props.children).toContain('#f9fafb')
+  expect(screen.getByTestId('nested-inherit-false-surface').props.children).toContain('#F7F8FA')
   expect(screen.getByTestId('nested-inherit-false-card-radius').props.children).toEqual(
     expect.arrayContaining([12]),
   )
 
   await fireEvent.press(screen.getByTestId('nested-reset-theme'))
-  expect(screen.getByTestId('nested-parent-primary').props.children).toContain('#055FFD')
-  expect(screen.getByTestId('nested-parent-surface').props.children).toContain('#f9fafb')
+  expect(screen.getByTestId('nested-parent-primary').props.children).toContain('#165DFF')
+  expect(screen.getByTestId('nested-parent-surface').props.children).toContain('#F7F8FA')
 })

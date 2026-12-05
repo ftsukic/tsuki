@@ -121,3 +121,38 @@ it('merges root and section class names over Card theme classes and preserves in
     expect(styleOf(id).padding).toBe(padding)
   }
 })
+
+it('applies semantic Card classNames and styles to root and compound section slots', async () => {
+  await render(
+    <Card
+      testID="card"
+      classNames={{
+        root: 'root-slot',
+        header: 'header-slot',
+        body: 'body-slot',
+        footer: 'footer-slot',
+      }}
+      styles={{
+        root: { opacity: 0.8 },
+        header: { opacity: 0.7 },
+        body: { opacity: 0.6 },
+        footer: { opacity: 0.5 },
+      }}
+      style={{ opacity: 1 }}
+    >
+      <Card.Header testID="header" style={{ opacity: 0.9 }} />
+      <Card.Body testID="body" />
+      <Card.Footer testID="footer" />
+    </Card>,
+  )
+  expect(screen.getByTestId('card').props.className).toContain('root-slot')
+  expect(styleOf('card').opacity).toBe(1)
+  for (const [id, slot, opacity] of [
+    ['header', 'header-slot', 0.9],
+    ['body', 'body-slot', 0.6],
+    ['footer', 'footer-slot', 0.5],
+  ] as const) {
+    expect(screen.getByTestId(id).props.className).toContain(slot)
+    expect(styleOf(id).opacity).toBe(opacity)
+  }
+})

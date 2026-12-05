@@ -148,7 +148,7 @@ it('captures nested Theme for tree calls and the latest Root Theme for explicit 
   })
   expect(registry.getSnapshot().find((entry) => entry.id === rootHandle.id)?.theme).toMatchObject({
     scheme: 'light',
-    semantic: { colorPrimary: '#055FFD' },
+    semantic: { colorPrimary: '#165DFF' },
   })
 
   await fireEvent.press(screen.getByTestId('controller-change-nested-theme'))
@@ -160,7 +160,7 @@ it('captures nested Theme for tree calls and the latest Root Theme for explicit 
   expect(screen.getByTestId('root-controller-theme').props.children).toEqual([
     'light',
     ' | ',
-    '#055FFD',
+    '#165DFF',
   ])
 
   await fireEvent.press(screen.getByTestId('controller-change-root-theme'))
@@ -172,7 +172,7 @@ it('captures nested Theme for tree calls and the latest Root Theme for explicit 
   expect(screen.getByTestId('root-controller-theme').props.children).toEqual([
     'dark',
     ' | ',
-    '#4D8DFF',
+    '#3C7EFF',
   ])
 })
 

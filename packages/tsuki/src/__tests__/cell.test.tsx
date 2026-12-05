@@ -168,7 +168,7 @@ it('merges semantic classes cleanly without inline opacity blocking className ov
   const background = view.root?.queryAll(
     (instance) => instance.props.testID === 'tsuki-press-feedback-background',
   )[0]
-  expect(styleOf(background!).backgroundColor).toBe('#374151')
+  expect(styleOf(background!).backgroundColor).toBe('#3A3A3C')
   expect(styleOf(background!).opacity).toBe(1)
 
   expect(screen.getByText('Title').props.className).toContain('font-semibold')
@@ -207,7 +207,7 @@ it('leaves idle Cell background to NativeWind classes and updates pressed feedba
   const background = view.root?.queryAll(
     (instance) => instance.props.testID === 'tsuki-press-feedback-background',
   )[0]
-  expect(styleOf(background!)).toMatchObject({ backgroundColor: '#374151', opacity: 1 })
+  expect(styleOf(background!)).toMatchObject({ backgroundColor: '#3A3A3C', opacity: 1 })
 
   await fireEvent(cell, 'pressOut')
   await view.rerender(<ChangeSchemeOnPress />)

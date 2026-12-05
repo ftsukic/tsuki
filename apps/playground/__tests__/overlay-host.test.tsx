@@ -309,7 +309,7 @@ it('runs the Imperative Lab through root-bound controllers and the shared Regist
   expect(screen.getAllByTestId(/^tsuki-overlay-layer-/)).toHaveLength(3)
 
   await fireEvent.press(screen.getByTestId('overlay-imperative-root-theme'))
-  expect(screen.getAllByText('Theme: dark / #4D8DFF').length).toBeGreaterThan(0)
+  expect(screen.getAllByText('Theme: dark / #3C7EFF').length).toBeGreaterThan(0)
 
   await fireEvent.press(screen.getByTestId('overlay-imperative-declarative-toggle'))
   expect(entryCount()).toBe('4')

@@ -21,6 +21,25 @@ function ThemeProbe({ testID }: { testID: string }) {
   )
 }
 
+function countBareTextChildren(instance: unknown): number {
+  if (Array.isArray(instance)) {
+    return instance.reduce<number>((total, child) => total + countBareTextChildren(child), 0)
+  }
+
+  if (typeof instance !== 'object' || instance === null) return 0
+
+  const node = instance as { type?: unknown; children?: unknown[] }
+  const isTextNode = node.type === 'Text' || node.type === 'RCTText'
+
+  return (node.children ?? []).reduce<number>((total, child) => {
+    if (typeof child === 'string' || typeof child === 'number') {
+      return total + (isTextNode ? 0 : 1)
+    }
+
+    return total + countBareTextChildren(child)
+  }, 0)
+}
+
 describe('Tsuki v2 theme scopes', () => {
   it('merges nested overrides and resets inheritance to scheme defaults', async () => {
     await render(
@@ -59,9 +78,14 @@ describe('Tsuki v2 theme scopes', () => {
     )
 
     expect(serializeTheme(theme!)).toMatchObject({
-      '--tsuki-color-primary': '#055FFD',
+      '--tsuki-color-primary': '#165DFF',
+      '--tsuki-color-fill': '#F2F3F5',
+      '--tsuki-color-fill-strong': '#E5E6EB',
       '--tsuki-button-border-radius': '8px',
       '--tsuki-input-height': '44px',
+      '--tsuki-switch-animation-duration': '180ms',
+      '--tsuki-checkbox-disabled-opacity': '0.4',
+      '--tsuki-radio-dot-size': '10px',
     })
   })
 
@@ -72,7 +96,7 @@ describe('Tsuki v2 theme scopes', () => {
       </TsukiProvider>,
     )
 
-    expect(screen.getByTestId('dynamic-theme').props.children).toEqual(['#055FFD', ':', 44])
+    expect(screen.getByTestId('dynamic-theme').props.children).toEqual(['#165DFF', ':', 44])
 
     await view.rerender(
       <TsukiProvider
@@ -106,7 +130,7 @@ describe('Tsuki v2 theme scopes', () => {
     expect(screen.getByText('Portaled content')).toBeTruthy()
     expect(scopes).toEqual(
       expect.arrayContaining([
-        { kind: 'root', primary: '#4D8DFF' },
+        { kind: 'root', primary: '#3C7EFF' },
         { kind: 'scope', primary: '#7c3aed' },
         { kind: 'overlay', primary: '#7c3aed' },
       ]),
@@ -148,6 +172,122 @@ describe('Tsuki v2 foundation components', () => {
     expect(className).toContain('h-12')
     expect(className).toContain('px-5')
     expect(className).not.toContain('bg-tsuki-primary')
+  })
+
+  it('wraps adjacent primitive label segments in one styled Text node', async () => {
+    const view = await render(
+      <Button styles={{ content: { letterSpacing: 1 } }}>Open {'bottom'}</Button>,
+    )
+    const labels = screen.getAllByText('Open bottom')
+
+    expect(labels).toHaveLength(1)
+    expect(StyleSheet.flatten(labels[0].props.style)).toMatchObject({ letterSpacing: 1 })
+    expect(countBareTextChildren(view.toJSON())).toBe(0)
+  })
+
+  it('flattens Fragment label content into one Text node', async () => {
+    const view = await render(
+      <Button>
+        <>Count: {3}</>
+      </Button>,
+    )
+
+    expect(screen.getAllByText('Count: 3')).toHaveLength(1)
+    expect(countBareTextChildren(view.toJSON())).toBe(0)
+  })
+
+  it('keeps custom Button elements untouched while wrapping mixed primitive content', async () => {
+    const view = await render(
+      <Button styles={{ content: { letterSpacing: 1 } }}>
+        <Text testID="custom-child">Bold</Text> suffix
+      </Button>,
+    )
+    const customChild = screen.getByTestId('custom-child')
+    const suffix = screen.getByText('suffix')
+
+    expect(StyleSheet.flatten(customChild.props.style)?.letterSpacing).toBeUndefined()
+    expect(StyleSheet.flatten(suffix?.props.style)).toMatchObject({ letterSpacing: 1 })
+    expect(countBareTextChildren(view.toJSON())).toBe(0)
+  })
+
+  it('detects renderable children through nested Fragments for icon spacing', async () => {
+    const childCases = [
+      { id: 'empty-string', children: '', hasRenderable: false },
+      { id: 'null', children: null, hasRenderable: false },
+      { id: 'undefined', children: undefined, hasRenderable: false },
+      { id: 'false', children: false, hasRenderable: false },
+      { id: 'true', children: true, hasRenderable: false },
+      { id: 'empty-fragment', children: <></>, hasRenderable: false },
+      {
+        id: 'nested-empty-fragment',
+        children: (
+          <>
+            <>{''}</>
+            {null}
+          </>
+        ),
+        hasRenderable: false,
+      },
+      {
+        id: 'array-empty-content',
+        children: [
+          '',
+          null,
+          undefined,
+          false,
+          true,
+          <>
+            <>{''}</>
+            {null}
+          </>,
+        ],
+        hasRenderable: false,
+      },
+      {
+        id: 'nested-fragment-text',
+        children: (
+          <>
+            <>{'Label'}</>
+          </>
+        ),
+        hasRenderable: true,
+      },
+      {
+        id: 'nested-fragment-number',
+        children: (
+          <>
+            <>{0}</>
+          </>
+        ),
+        hasRenderable: true,
+      },
+      {
+        id: 'array-nested-fragment-content',
+        children: [
+          'Open ',
+          <>
+            <>{'bottom'}</>
+          </>,
+        ],
+        hasRenderable: true,
+      },
+    ]
+
+    await render(
+      <>
+        {childCases.map(({ id, children }) => (
+          <Button key={id} icon={<Text testID={`${id}-icon`}>+</Text>}>
+            {children}
+          </Button>
+        ))}
+      </>,
+    )
+
+    for (const { id, hasRenderable } of childCases) {
+      const className = String(screen.getByTestId(`${id}-icon`).parent?.props.className ?? '')
+
+      expect(className.includes('mr-2')).toBe(hasRenderable)
+    }
   })
 
   it('supports round and circular icon button shapes without trailing icon margin', async () => {

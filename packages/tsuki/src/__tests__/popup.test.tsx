@@ -51,17 +51,16 @@ it('supports uncontrolled default visibility', async () => {
   expect(screen.getByTestId('default-popup-container')).toBeTruthy()
 })
 
-it('calls the overlay callback before one controlled visibility request', async () => {
+it('closes an uncontrolled popup by default after an overlay press', async () => {
   const store: RegistryStore = {}
   const events: string[] = []
   await renderPopup(
     <Popup
-      closeOnPressOverlay
-      visible
+      defaultVisible
       onPressOverlay={() => events.push('overlay')}
       onVisibleChange={(nextVisible) => events.push(`visible:${nextVisible}`)}
     >
-      <Text>Controlled content</Text>
+      <Text>Uncontrolled content</Text>
     </Popup>,
     store,
   )
@@ -71,7 +70,42 @@ it('calls the overlay callback before one controlled visibility request', async 
   }>
   await act(async () => mask.props.onPress())
   expect(events).toEqual(['overlay', 'visible:false'])
-  expect(requireRegistry(store).getSnapshot()).toHaveLength(1)
+  expect(requireRegistry(store).getSnapshot()[0]).toMatchObject({
+    visible: false,
+    phase: 'exiting',
+  })
+})
+
+it('requests default overlay dismissal for a controlled popup without unmounting it', async () => {
+  const store: RegistryStore = {}
+  const events: string[] = []
+  const makePopup = (visible: boolean) => (
+    <TsukiProvider scheme="light">
+      <RegistryCapture store={store} />
+      <Popup
+        visible={visible}
+        onPressOverlay={() => events.push('overlay')}
+        onVisibleChange={(nextVisible) => events.push(`visible:${nextVisible}`)}
+      >
+        <Text>Controlled content</Text>
+      </Popup>
+    </TsukiProvider>
+  )
+  const view = await render(makePopup(true))
+
+  const mask = requireRegistry(store).getSnapshot()[0].mask as ReactElement<{
+    onPress: () => void
+  }>
+  await act(async () => mask.props.onPress())
+  expect(events).toEqual(['overlay', 'visible:false'])
+  expect(requireRegistry(store).getSnapshot()[0]).toMatchObject({ visible: true })
+  expect(screen.getByText('Controlled content')).toBeTruthy()
+
+  await view.rerender(makePopup(false))
+  expect(requireRegistry(store).getSnapshot()[0]).toMatchObject({
+    visible: false,
+    phase: 'exiting',
+  })
   expect(screen.getByText('Controlled content')).toBeTruthy()
 })
 
@@ -79,7 +113,7 @@ it('reports a non-closing overlay press', async () => {
   const onPressOverlay = jest.fn()
   const store: RegistryStore = {}
   await renderPopup(
-    <Popup defaultVisible onPressOverlay={onPressOverlay}>
+    <Popup defaultVisible closeOnPressOverlay={false} onPressOverlay={onPressOverlay}>
       <Text>Content</Text>
     </Popup>,
     store,

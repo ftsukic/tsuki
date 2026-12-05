@@ -312,7 +312,7 @@ it('uses the latest theme colors while feedback is active', async () => {
   const lightBackground = view.root?.queryAll(
     (instance) => instance.props.testID === 'tsuki-press-feedback-background',
   )[0]
-  expect(styleOf(lightBackground!).backgroundColor).toBe('#e5e7eb')
+  expect(styleOf(lightBackground!).backgroundColor).toBe('#E5E6EB')
 
   await view.rerender(
     <TsukiProvider scheme="dark">
@@ -325,7 +325,7 @@ it('uses the latest theme colors while feedback is active', async () => {
   const darkBackground = view.root?.queryAll(
     (instance) => instance.props.testID === 'tsuki-press-feedback-background',
   )[0]
-  expect(styleOf(darkBackground!).backgroundColor).toBe('#374151')
+  expect(styleOf(darkBackground!).backgroundColor).toBe('#3A3A3C')
 
   await fireEvent(pressable, 'pressOut')
   expect(latestFeedbackStyle().opacity).toBe(0)

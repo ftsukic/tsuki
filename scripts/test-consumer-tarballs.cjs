@@ -76,6 +76,11 @@ function rewriteConsumerForTarball(name, tarballPath) {
 
 function stageCanonicalExamples(consumerRoot, isV4) {
   const fixtures = entries.filter((entry) => entry.version === 'v2')
+  fs.cpSync(
+    path.join(repositoryRoot, 'packages', 'tsuki', 'src', '__fixtures__'),
+    path.join(consumerRoot, 'src', '__fixtures__'),
+    { recursive: true },
+  )
   const imports = fixtures.map(({ component, fixturePath }, index) => {
     fs.cpSync(
       path.dirname(path.join(repositoryRoot, fixturePath)),

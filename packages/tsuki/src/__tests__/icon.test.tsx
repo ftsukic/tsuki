@@ -102,8 +102,8 @@ it('presses the accessible root and honors explicit hit slop and disabled state'
 })
 
 it.each([
-  ['light', '#111827'],
-  ['dark', '#f9fafb'],
+  ['light', '#1D2129'],
+  ['dark', '#F2F3F5'],
 ] as const)('uses the %s foreground and reads nested theme overrides', async (scheme, color) => {
   await render(
     <TsukiProvider scheme={scheme}>
