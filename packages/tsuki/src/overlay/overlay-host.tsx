@@ -21,7 +21,7 @@ export function OverlayHost({ registry }: { registry: OverlayRegistry }) {
     registry.subscribe,
     registry.getSnapshot,
     registry.getSnapshot,
-  )
+  ).filter((entry) => entry.host === 'root')
   const portalEntries = useSyncExternalStore(
     registry.subscribePortals,
     registry.getPortalSnapshot,

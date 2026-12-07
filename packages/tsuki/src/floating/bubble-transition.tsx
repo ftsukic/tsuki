@@ -58,8 +58,13 @@ export function FloatingBubbleTransition({
   const contentProgress = transitionContext?.contentProgress
   const stage = transitionContext?.stage ?? 'enter'
   const resolvedPlacement = position?.placement
+  const isEnter = useSharedValue(stage === 'enter')
   const anchorScrollX = useSharedValue(anchorScrollOffset?.x ?? 0)
   const anchorScrollY = useSharedValue(anchorScrollOffset?.y ?? 0)
+
+  useLayoutEffect(() => {
+    isEnter.set(stage === 'enter')
+  }, [isEnter, stage])
 
   useLayoutEffect(() => {
     anchorScrollX.set(anchorScrollOffset?.x ?? 0)
@@ -96,10 +101,10 @@ export function FloatingBubbleTransition({
     }
 
     const progress = contentProgress.get()
-    const isEnter = stage === 'enter'
-    const fromScale = isEnter ? enterScale : exitScale
+    const entering = isEnter.get()
+    const fromScale = entering ? enterScale : exitScale
     const scale = fromScale + (1 - fromScale) * progress
-    const distance = (isEnter ? enterOffset : exitOffset) * (1 - progress)
+    const distance = (entering ? enterOffset : exitOffset) * (1 - progress)
     const offset = resolveAnchorOffset(resolvedPlacement, distance)
 
     return {

@@ -7,6 +7,7 @@ import type { OverlayAccessibilityConfig, OverlayBackBehavior, OverlayRegistry }
 import { useStrictUnmountCleanup } from './use-strict-mount-cleanup'
 
 export interface OverlayPortalProps {
+  host?: string
   visible: boolean
   ready?: boolean
   backBehavior: OverlayBackBehavior
@@ -27,6 +28,7 @@ interface OverlayPortalEntry {
 
 /** Internal declarative bridge into the Overlay Registry owned by the current React Root. */
 export function OverlayPortal({
+  host = 'root',
   visible,
   ready = true,
   backBehavior,
@@ -47,6 +49,7 @@ export function OverlayPortal({
   if (!registry || !themeContext) {
     throw new Error('OverlayPortal must be used inside a root TsukiProvider.')
   }
+  if (!host.trim()) throw new Error('OverlayPortal host must be a non-empty string.')
 
   const { themeScope } = themeContext
 
@@ -61,6 +64,7 @@ export function OverlayPortal({
     if (visible) {
       const patch = {
         content: children,
+        host,
         mask,
         transition,
         accessibility,
@@ -86,6 +90,7 @@ export function OverlayPortal({
       entry &&
       !registry.update(entry.id, {
         content: children,
+        host,
         mask,
         transition,
         accessibility,
@@ -106,6 +111,7 @@ export function OverlayPortal({
     backBehavior,
     busy,
     children,
+    host,
     mask,
     onBack,
     onEntered,

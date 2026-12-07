@@ -1,5 +1,6 @@
 import { useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { PropsWithChildren } from 'react'
+import type { LayoutChangeEvent } from 'react-native'
 import type { View } from 'react-native'
 import { OverlayHost } from '../overlay/overlay-host'
 import { OverlayAccessibilityBoundary } from '../overlay/accessibility/overlay-accessibility-boundary'
@@ -34,10 +35,27 @@ export function TsukiProvider({ children, scheme, theme, renderThemeScope }: Tsu
   const [ownedHostEnabled, setOwnedHostEnabled] = useState(true)
   const ownedRootHostRef = useRef<View>(null)
   const [ownedRootHostLayoutVersion, setOwnedRootHostLayoutVersion] = useState(0)
-  const onOwnedRootHostLayout = useCallback(
-    () => setOwnedRootHostLayoutVersion((version) => version + 1),
-    [],
-  )
+  const lastOwnedRootHostLayoutRef = useRef<{
+    x: number
+    y: number
+    width: number
+    height: number
+  } | null>(null)
+  const onOwnedRootHostLayout = useCallback((event: LayoutChangeEvent) => {
+    const { x, y, width, height } = event.nativeEvent.layout
+    const current = lastOwnedRootHostLayoutRef.current
+    if (
+      current &&
+      Math.abs(current.x - x) < 0.5 &&
+      Math.abs(current.y - y) < 0.5 &&
+      Math.abs(current.width - width) < 0.5 &&
+      Math.abs(current.height - height) < 0.5
+    ) {
+      return
+    }
+    lastOwnedRootHostLayoutRef.current = { x, y, width, height }
+    setOwnedRootHostLayoutVersion((version) => version + 1)
+  }, [])
 
   const registry = inheritedRegistry ?? ownedRegistry
   if (!registry) throw new Error('TsukiProvider could not resolve its OverlayRegistry.')

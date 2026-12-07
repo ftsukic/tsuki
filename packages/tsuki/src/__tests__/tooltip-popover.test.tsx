@@ -14,7 +14,7 @@ import {
   Tooltip,
   TsukiProvider,
 } from '..'
-import { OverlayRegistryContext } from '../overlay/context'
+import { OverlayHostGeometryContext, OverlayRegistryContext } from '../overlay/context'
 import type { OverlayRegistry } from '../overlay/types'
 import { measureViewInWindow } from '../floating/measure'
 import type { FloatingRect } from '../floating/types'
@@ -260,6 +260,77 @@ it('keeps controlled Popover open when Back is declined and freezes coordinates 
   expect(duringExitStyle.opacity).toBeUndefined()
 })
 
+it('ignores subpixel content and window measurement drift for floating placement', async () => {
+  let anchorX = 30
+  let anchorY = 65
+  jest.mocked(measureViewInWindow).mockImplementation((view) => {
+    const testID = (view as unknown as { props?: { testID?: string } } | null)?.props?.testID
+    const rect: FloatingRect =
+      testID === 'tsuki-overlay-host'
+        ? { x: 10, y: 50, width: 300, height: 400 }
+        : { x: anchorX, y: anchorY, width: 40, height: 24 }
+    return Promise.resolve(rect)
+  })
+
+  await renderTree(
+    <TsukiProvider scheme="light">
+      <Popover content="Stable menu" testID="stable-menu-trigger" visible>
+        <Text>Anchor</Text>
+      </Popover>
+    </TsukiProvider>,
+  )
+  await setLayout('stable-menu-trigger', 40, 24)
+  await setLayout('tsuki-popover-content', 120, 72)
+  await waitFor(() => {
+    expect(
+      StyleSheet.flatten(getNodeWithTestID('tsuki-popover-positioner').props.style),
+    ).toMatchObject({ left: 8, top: 47 })
+  })
+
+  const callsAfterPosition = jest.mocked(measureViewInWindow).mock.calls.length
+  const originalStyle = StyleSheet.flatten(
+    getNodeWithTestID('tsuki-popover-positioner').props.style,
+  )
+  await setLayout('tsuki-popover-content', 120.25, 72.25)
+  expect(measureViewInWindow).toHaveBeenCalledTimes(callsAfterPosition)
+
+  anchorX += 0.25
+  anchorY += 0.25
+  await setLayout('stable-menu-trigger', 40, 24)
+  await waitFor(() => {
+    expect(measureViewInWindow).toHaveBeenCalledTimes(callsAfterPosition + 2)
+  })
+  expect(
+    StyleSheet.flatten(getNodeWithTestID('tsuki-popover-positioner').props.style),
+  ).toMatchObject({ left: originalStyle.left, top: originalStyle.top })
+})
+
+it('increments root host layoutVersion only for material geometry changes', async () => {
+  const geometryStore: { current: React.ContextType<typeof OverlayHostGeometryContext> } = {
+    current: null,
+  }
+  await renderTree(
+    <TsukiProvider scheme="light">
+      <RootGeometryCapture onGeometry={(geometry) => (geometryStore.current = geometry)} />
+    </TsukiProvider>,
+  )
+  const geometry = geometryStore.current
+  if (!geometry) throw new Error('Expected the root geometry context.')
+
+  const layoutEvent = (x: number, y: number, width: number, height: number) =>
+    ({ nativeEvent: { layout: { x, y, width, height } } }) as LayoutChangeEvent
+  await act(async () => geometry.onRootHostLayout(layoutEvent(0, 0, 300, 400)))
+  expect(geometryStore.current?.rootHostLayoutVersion).toBe(1)
+  const stableGeometry = geometryStore.current
+  if (!stableGeometry) throw new Error('Expected the updated root geometry context.')
+
+  await act(async () => stableGeometry.onRootHostLayout(layoutEvent(0.25, 0.25, 300.25, 400.25)))
+  expect(geometryStore.current?.rootHostLayoutVersion).toBe(1)
+
+  await act(async () => stableGeometry.onRootHostLayout(layoutEvent(0.5, 0, 300, 400)))
+  expect(geometryStore.current?.rootHostLayoutVersion).toBe(2)
+})
+
 it('does not starve async measurements when repositionKey updates rapidly during scroll', async () => {
   let anchorY = 120
   const pendingResolvers: Array<() => void> = []
@@ -503,6 +574,17 @@ function RegistryCapture({ onRegistry }: { onRegistry: (registry: OverlayRegistr
   useEffect(() => {
     onRegistry(registry)
   }, [onRegistry, registry])
+  return null
+}
+
+function RootGeometryCapture({
+  onGeometry,
+}: {
+  onGeometry: (geometry: NonNullable<React.ContextType<typeof OverlayHostGeometryContext>>) => void
+}) {
+  const geometry = useContext(OverlayHostGeometryContext)
+  if (!geometry) throw new Error('RootGeometryCapture must be inside a TsukiProvider.')
+  onGeometry(geometry)
   return null
 }
 

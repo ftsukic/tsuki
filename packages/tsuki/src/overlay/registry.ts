@@ -16,6 +16,10 @@ function freezeEntry(entry: OverlayEntry): OverlayEntry {
   return Object.freeze(entry)
 }
 
+function normalizeOverlayHost(host?: string) {
+  return host && host.trim() ? host : 'root'
+}
+
 function hasSameValues(first: object, second: object) {
   const firstKeys = Object.keys(first)
   const secondKeys = Object.keys(second)
@@ -136,6 +140,7 @@ export function createOverlayRegistry(): OverlayRegistry {
       : current.onExited
     const busy = patch.busy ?? current.busy
     const ready = patch.ready ?? current.ready
+    const host = patch.host === undefined ? current.host : normalizeOverlayHost(patch.host)
     requireDismissHandler(backBehavior, onBack)
 
     const requestedVisible =
@@ -154,6 +159,7 @@ export function createOverlayRegistry(): OverlayRegistry {
     const next = freezeEntry({
       ...current,
       ...patch,
+      host,
       visible: requestedVisible,
       ready,
       phase,
@@ -211,6 +217,7 @@ export function createOverlayRegistry(): OverlayRegistry {
         freezeEntry({
           id,
           order: nextOrder++,
+          host: normalizeOverlayHost(options.host),
           content: options.content,
           mask: options.mask,
           transition: options.transition,

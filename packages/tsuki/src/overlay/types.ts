@@ -28,6 +28,7 @@ export type OverlayTransitionProgressListener = (
 export interface OverlayEntry {
   readonly id: number
   readonly order: number
+  readonly host: string
   readonly content: ReactNode
   readonly mask?: ReactNode
   readonly transition?: OverlayTransitionConfig
@@ -82,6 +83,7 @@ export interface PortalHostRegistration {
 
 export interface OverlayMountOptions {
   content: ReactNode
+  host?: string
   backBehavior: OverlayBackBehavior
   onBack?: () => void
   onEntered?: () => void
@@ -99,6 +101,7 @@ export interface OverlayMountOptions {
 
 export interface OverlayUpdate {
   content?: ReactNode
+  host?: string
   mask?: ReactNode
   transition?: OverlayTransitionConfig
   accessibility?: OverlayAccessibilityConfig | undefined

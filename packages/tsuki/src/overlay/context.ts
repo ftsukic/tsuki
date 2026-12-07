@@ -1,6 +1,6 @@
 import { createContext } from 'react'
 import type { RefObject } from 'react'
-import type { View } from 'react-native'
+import type { LayoutChangeEvent, View } from 'react-native'
 import type { ResolvedTheme } from '../theme/types'
 import type { OverlayRegistry } from './types'
 
@@ -16,7 +16,7 @@ export interface OverlayHostGeometryContextValue {
   setHostEnabled: (enabled: boolean) => void
   rootHostRef: RefObject<View | null>
   rootHostLayoutVersion: number
-  onRootHostLayout: () => void
+  onRootHostLayout: (event: LayoutChangeEvent) => void
 }
 
 export const OverlayRegistryContext = createContext<OverlayRegistry | null>(null)

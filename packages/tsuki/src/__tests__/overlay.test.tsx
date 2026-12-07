@@ -33,6 +33,27 @@ function addEntry(
 }
 
 describe('OverlayRegistry', () => {
+  it('defaults and normalizes overlay hosts, and updates a mounted entry host', () => {
+    const registry = createOverlayRegistry()
+    const rootId = addEntry(registry)
+    const namedId = registry.mount({
+      content: 'named',
+      host: '  custom-host  ',
+      backBehavior: 'consume',
+      theme: getDefaultTheme('light'),
+      themeScope: {},
+    })
+
+    expect(registry.getSnapshot().map((entry) => [entry.id, entry.host])).toEqual([
+      [rootId, 'root'],
+      [namedId, '  custom-host  '],
+    ])
+    expect(registry.update(rootId, { host: '  ' })).toBe(true)
+    expect(registry.getSnapshot()[0].host).toBe('root')
+    expect(registry.update(namedId, { host: 'another-host' })).toBe(true)
+    expect(registry.getSnapshot()[1].host).toBe('another-host')
+  })
+
   it('preserves mount order when entries are updated', () => {
     const registry = createOverlayRegistry()
     const first = addEntry(registry, { label: 'first' })

@@ -22,6 +22,7 @@ export interface PopupSwiperStyles extends PopupStyles {
 }
 
 export interface PopupProps {
+  portalHost?: string
   visible?: boolean
   defaultVisible?: boolean
   onVisibleChange?: (visible: boolean) => void

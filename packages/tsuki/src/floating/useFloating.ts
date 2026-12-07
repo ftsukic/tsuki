@@ -28,18 +28,28 @@ export interface UseFloatingOptions {
   destination?: 'current' | 'root'
 }
 
+const LAYOUT_EPSILON = 0.5
+
+function sameCoordinate(left: number, right: number): boolean {
+  return Object.is(left, right) || Math.abs(left - right) < LAYOUT_EPSILON
+}
+
 function samePosition(left: FloatingPosition | null, right: FloatingPosition | null): boolean {
   if (left === right) return true
   if (!left || !right) return false
   return (
-    left.x === right.x &&
-    left.y === right.y &&
+    sameCoordinate(left.x, right.x) &&
+    sameCoordinate(left.y, right.y) &&
     left.placement === right.placement &&
-    left.maxWidth === right.maxWidth &&
-    left.maxHeight === right.maxHeight &&
+    sameCoordinate(left.maxWidth, right.maxWidth) &&
+    sameCoordinate(left.maxHeight, right.maxHeight) &&
     left.arrow.side === right.arrow.side &&
-    left.arrow.x === right.arrow.x &&
-    left.arrow.y === right.arrow.y
+    (left.arrow.x === undefined || right.arrow.x === undefined
+      ? left.arrow.x === right.arrow.x
+      : sameCoordinate(left.arrow.x, right.arrow.x)) &&
+    (left.arrow.y === undefined || right.arrow.y === undefined
+      ? left.arrow.y === right.arrow.y
+      : sameCoordinate(left.arrow.y, right.arrow.y))
   )
 }
 
@@ -58,8 +68,8 @@ const EMPTY_PLACEMENT: MeasuredPlacement = {
 function samePlacement(left: MeasuredPlacement, right: MeasuredPlacement): boolean {
   return (
     samePosition(left.position, right.position) &&
-    left.scrollOffset.x === right.scrollOffset.x &&
-    left.scrollOffset.y === right.scrollOffset.y
+    sameCoordinate(left.scrollOffset.x, right.scrollOffset.x) &&
+    sameCoordinate(left.scrollOffset.y, right.scrollOffset.y)
   )
 }
 
@@ -104,6 +114,11 @@ export function useFloating({
   const needsRemeasureRef = useRef(false)
   const pendingFrameRef = useRef<number | null>(null)
   const hasMountedRef = useRef(false)
+  const lastNormalMeasureRepositionKeyRef = useRef(repositionKey)
+  const repositionKeyRef = useRef(repositionKey)
+  repositionKeyRef.current = repositionKey
+  const enabledRef = useRef(enabled)
+  enabledRef.current = enabled
 
   const measure = useCallback(() => {
     if (!enabled || !contentSize) {
@@ -202,6 +217,9 @@ export function useFloating({
     scrollScope,
   ])
 
+  const measureRef = useRef(measure)
+  measureRef.current = measure
+
   const scheduleMeasure = useCallback(() => {
     if (!enabled) return
     if (inFlightRef.current) {
@@ -218,13 +236,16 @@ export function useFloating({
   const onContentLayout = useCallback((event: LayoutChangeEvent) => {
     const { width: nextWidth, height: nextHeight } = event.nativeEvent.layout
     setContentSize((current) =>
-      current?.width === nextWidth && current.height === nextHeight
+      current &&
+      sameCoordinate(current.width, nextWidth) &&
+      sameCoordinate(current.height, nextHeight)
         ? current
         : { width: nextWidth, height: nextHeight },
     )
   }, [])
 
   useEffect(() => {
+    lastNormalMeasureRepositionKeyRef.current = repositionKeyRef.current
     if (enabled) measure()
     else if (!mounted) {
       setMeasured((current) => (current.position === null ? current : EMPTY_PLACEMENT))
@@ -246,8 +267,13 @@ export function useFloating({
       hasMountedRef.current = true
       return
     }
-    if (enabled) measure()
-  }, [enabled, measure, repositionKey])
+    if (
+      !Object.is(lastNormalMeasureRepositionKeyRef.current, repositionKey) &&
+      enabledRef.current
+    ) {
+      measureRef.current()
+    }
+  }, [repositionKey])
 
   return {
     position: measured.position,

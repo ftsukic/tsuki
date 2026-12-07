@@ -8,6 +8,7 @@ import { PopupMask } from './popup-mask'
 import type { PopupProps } from './types'
 
 export function Popup({
+  portalHost,
   visible,
   defaultVisible = false,
   onVisibleChange,
@@ -79,6 +80,7 @@ export function Popup({
     <OverlayPortal
       accessibility={accessibility}
       backBehavior={closeOnBack ? 'dismiss' : 'consume'}
+      host={portalHost}
       mask={
         overlay ? (
           <PopupMask

@@ -11,8 +11,14 @@ export function OverlayAccessibilityBoundary({
 }: PropsWithChildren<{ registry: OverlayRegistry }>) {
   const isModalActive = useSyncExternalStore(
     registry.subscribe,
-    () => getOverlayAccessibilityBoundaryIndex(registry.getSnapshot()) !== -1,
-    () => getOverlayAccessibilityBoundaryIndex(registry.getSnapshot()) !== -1,
+    () =>
+      getOverlayAccessibilityBoundaryIndex(
+        registry.getSnapshot().filter((entry) => entry.host === 'root'),
+      ) !== -1,
+    () =>
+      getOverlayAccessibilityBoundaryIndex(
+        registry.getSnapshot().filter((entry) => entry.host === 'root'),
+      ) !== -1,
   )
 
   return (

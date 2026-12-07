@@ -459,6 +459,7 @@ function PopupSwiperContent({
 }
 
 export function PopupSwiper({
+  portalHost,
   visible,
   defaultVisible = false,
   onVisibleChange,
@@ -545,6 +546,7 @@ export function PopupSwiper({
     <OverlayPortal
       accessibility={accessibility}
       backBehavior={closeOnBack ? 'dismiss' : 'consume'}
+      host={portalHost}
       mask={
         overlay ? (
           <PopupMask

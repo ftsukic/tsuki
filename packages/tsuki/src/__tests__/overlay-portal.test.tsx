@@ -4,8 +4,10 @@ import { Component, StrictMode, createContext, useContext, useState } from 'reac
 import type { ReactNode } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native'
 import { Pressable, Text } from 'react-native'
-import { ConfigProvider, TsukiProvider, useTsukiTheme } from '..'
+import type { LayoutChangeEvent } from 'react-native'
+import { ConfigProvider, Portal, PortalHost, TsukiProvider, useTsukiTheme } from '..'
 import { OverlayPortal } from '../overlay/overlay-portal'
+import { PortalHostGeometryContext } from '../portal/context'
 import { useOverlayRuntime } from '../overlay/use-overlay-runtime'
 import type { OverlayRegistry } from '../overlay/types'
 
@@ -77,6 +79,32 @@ it('does not mount while hidden and keeps one Entry while content, mask, and tra
   })
   expect(screen.getByTestId('portal-content').props.children).toEqual(['Content ', 1])
   expect(screen.getByTestId('portal-mask').props.children).toEqual(['Mask ', 1])
+})
+
+it('increments a named PortalHost layoutVersion only for material geometry changes', async () => {
+  const geometryStore: { current: React.ContextType<typeof PortalHostGeometryContext> } = {
+    current: null,
+  }
+  await renderRoot(
+    <>
+      <PortalHost name="stable" testID="stable-portal-host" />
+      <Portal host="stable">
+        <PortalHostGeometryCapture onGeometry={(geometry) => (geometryStore.current = geometry)} />
+      </Portal>
+    </>,
+  )
+
+  const layoutEvent = (x: number, y: number, width: number, height: number) =>
+    ({ nativeEvent: { layout: { x, y, width, height } } }) as LayoutChangeEvent
+  const host = screen.getByTestId('stable-portal-host')
+  await act(async () => host.props.onLayout(layoutEvent(0, 0, 300, 400)))
+  expect(geometryStore.current).toMatchObject({ layoutVersion: 1 })
+
+  await act(async () => host.props.onLayout(layoutEvent(0.25, 0.25, 300.25, 400.25)))
+  expect(geometryStore.current?.layoutVersion).toBe(1)
+
+  await act(async () => host.props.onLayout(layoutEvent(0.5, 0, 300, 400)))
+  expect(geometryStore.current?.layoutVersion).toBe(2)
 })
 
 it('keeps the Entry mounted through exit, reopens it in place, and rejects the old exit completion', async () => {
@@ -435,6 +463,17 @@ interface RegistryStore {
 function RegistryCapture({ store }: { store: RegistryStore }) {
   const { registry } = useOverlayRuntime()
   store.current = registry
+  return null
+}
+
+function PortalHostGeometryCapture({
+  onGeometry,
+}: {
+  onGeometry: (geometry: NonNullable<React.ContextType<typeof PortalHostGeometryContext>>) => void
+}) {
+  const geometry = useContext(PortalHostGeometryContext)
+  if (!geometry) throw new Error('PortalHostGeometryCapture must be inside a PortalHost.')
+  onGeometry(geometry)
   return null
 }
 
