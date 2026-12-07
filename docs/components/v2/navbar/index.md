@@ -26,7 +26,11 @@ export function Example() {
 | `leftContent` | `ReactNode` | — | Custom left slot. When provided, it replaces the built-in back button. |
 | `rightContent` | `ReactNode` | — | Custom right slot. Provide accessibility semantics for interactive content. |
 | `showBack` | `boolean` | `false` | Shows the built-in back button when `leftContent` is absent. |
-| `backText` | `string` | — | Adds text next to the back icon and uses it as the back button accessibility label. |
+| `backIcon` | `ReactNode` | Built-in `LeftOutlined` icon | Replaces the icon inside the built-in back button. Text nodes and arrays are rendered safely; `leftContent` still replaces the entire left slot. |
+| `backIconColor` | `string` | `theme.semantic.colorForeground` | Sets the default icon foreground color. |
+| `backText` | `string` | — | Adds text next to the back icon. Its default color is `text-tsuki-foreground` and it can be styled with `classNames.backText` or `styles.backText`. |
+| `backAccessibilityLabel` | `string` | `backText ?? 'Go back'` | Overrides the built-in back button accessibility label. |
+| `backDisabled` | `boolean` | `false` | Disables the built-in back button and exposes its disabled accessibility state. |
 | `onBack` | `PressableProps['onPress']` | — | Called when the built-in back button is pressed. |
 | `border` | `boolean` | `true` | Shows a bottom hairline using the theme border color and Divider thickness. |
 | `safeAreaInsetTop` | `boolean` | `false` | Adds the top inset from `react-native-safe-area-context`; without its provider the inset is zero. |
@@ -41,7 +45,9 @@ Other React Native `ViewProps` are forwarded to the root. `children` is not rend
 
 `style` applies to the root and takes precedence over `styles.root`. For other named slots, set the corresponding property in `styles`. `classNames` overrides default slot classes; root `className` has priority over `classNames.root`.
 
-The component uses semantic background, foreground, muted, primary, and border colors, so it follows light and dark themes from `TsukiProvider` and `ConfigProvider`. `NavbarThemeTokens` can customize `height`, `horizontalPadding`, `titleFontSize`, `subtitleFontSize`, `actionFontSize`, and `iconSize` through `theme.components.Navbar`.
+The component uses semantic background, foreground, muted, primary, and border colors, so it follows light and dark themes from `TsukiProvider` and `ConfigProvider`. The built-in back icon and text use the semantic foreground color. `NavbarThemeTokens` can customize `height`, `horizontalPadding`, `titleFontSize`, `subtitleFontSize`, `actionFontSize`, and `iconSize` through `theme.components.Navbar`.
+
+For a compact circular icon action on the right, use `Button` with `shape="circle"`, an `icon`, and an accessibility label. `size="small"` renders 36×36; set `style={{ width: 32, height: 32 }}` to match a 32×32 design, or use `size="medium"` for 44×44.
 
 ## Examples
 

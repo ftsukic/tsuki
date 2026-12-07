@@ -290,6 +290,66 @@
       "fixturePath": "packages/tsuki/src/segmented/__fixtures__/overview.tsx"
     },
     {
+      "id": "breadcrumb-v2",
+      "component": "breadcrumb",
+      "title": "Breadcrumb",
+      "description": "Long hierarchy paths, current level emphasis, truncation, and item actions.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 28,
+      "fixturePath": "packages/tsuki/src/breadcrumb/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "floating-bubble-v2",
+      "component": "floating-bubble",
+      "title": "FloatingBubble",
+      "description": "A draggable floating action bubble with edge snapping and optional collapse.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 29,
+      "fixturePath": "packages/tsuki/src/floating-bubble/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "calendar-v2",
+      "component": "calendar",
+      "title": "Calendar",
+      "description": "Month and week views, date marks, selection, and navigation.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 30,
+      "fixturePath": "packages/tsuki/src/calendar/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "date-picker-v2",
+      "component": "date-picker",
+      "title": "DatePicker",
+      "description": "Date, time, and date-time wheel selection with bounds.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 31,
+      "fixturePath": "packages/tsuki/src/date-picker/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "picker-v2",
+      "component": "picker",
+      "title": "Picker",
+      "description": "Controlled and uncontrolled multi-column wheel selection.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 32,
+      "fixturePath": "packages/tsuki/src/picker/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "dropdown-v2",
+      "component": "dropdown",
+      "title": "Dropdown",
+      "description": "Anchored menus, controlled visibility, custom panel content, selection, and dismissal.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 33,
+      "fixturePath": "packages/tsuki/src/dropdown/__fixtures__/overview.tsx"
+    },
+    {
       "id": "button",
       "component": "button",
       "title": "Button",
