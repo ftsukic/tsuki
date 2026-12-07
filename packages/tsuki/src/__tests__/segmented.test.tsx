@@ -182,6 +182,29 @@ describe('Segmented', () => {
     expect(StyleSheet.flatten(screen.getByText('one').props.style).letterSpacing).toBe(1)
   })
 
+  it('applies selected label classes and styles after the base label slot', async () => {
+    await render(
+      <Segmented
+        options={['selected', 'idle']}
+        classNames={{ label: 'text-gray-500', selectedLabel: 'text-white' }}
+        styles={{
+          label: { color: '#888888' },
+          selectedLabel: { color: '#ffffff', fontWeight: '600' },
+        }}
+      />,
+    )
+
+    const selected = screen.getByText('selected')
+    const idle = screen.getByText('idle')
+    expect(selected.props.className).toContain('text-white')
+    expect(selected.props.className).not.toContain('text-gray-500')
+    expect(StyleSheet.flatten(selected.props.style)).toMatchObject({
+      color: '#ffffff',
+      fontWeight: '600',
+    })
+    expect(StyleSheet.flatten(idle.props.style)).toMatchObject({ color: '#888888' })
+  })
+
   it('exposes radiogroup and radio accessibility semantics', async () => {
     await render(
       <Segmented

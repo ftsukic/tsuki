@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import type { PressableProps, StyleProp, TextStyle, ViewStyle } from 'react-native'
 import type { ClassNames } from '../types'
 
-export type ButtonVariant = 'solid' | 'outlined' | 'ghost' | 'link'
+export type ButtonVariant = 'solid' | 'secondary' | 'outlined' | 'ghost' | 'link'
 export type ButtonSize = 'small' | 'medium' | 'large'
 export type ButtonShape = 'default' | 'round' | 'circle'
 export type ButtonPressFeedback = 'scale' | 'opacity' | 'overlay' | 'none'

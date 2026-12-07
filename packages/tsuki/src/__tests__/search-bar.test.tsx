@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { createRef, useState } from 'react'
 import { StyleSheet, Text } from 'react-native'
-import { ConfigProvider, SearchBar } from '..'
+import { ConfigProvider, SearchBar, TsukiProvider } from '..'
 import type { SearchBarRef } from '..'
 
 it('renders the native search field and default search prefix', async () => {
@@ -10,6 +10,27 @@ it('renders the native search field and default search prefix', async () => {
   expect(screen.getByPlaceholderText('Search contacts').props.accessibilityRole).toBe('search')
   expect(screen.getByTestId('search-prefix')).toBeTruthy()
   expect(screen.getByTestId('search-container')).toBeTruthy()
+})
+
+it('uses dark semantic colors and lets input styles and placeholderTextColor override them', async () => {
+  await render(
+    <TsukiProvider scheme="dark">
+      <SearchBar testID="dark-search" placeholder="Search" />
+      <SearchBar
+        testID="custom-dark-search"
+        placeholder="Custom search"
+        placeholderTextColor="#345678"
+        styles={{ input: { color: '#456789' } }}
+      />
+    </TsukiProvider>,
+  )
+
+  const input = screen.getByTestId('dark-search')
+  const customInput = screen.getByTestId('custom-dark-search')
+  expect(StyleSheet.flatten(input.props.style)).toMatchObject({ color: '#F2F3F5' })
+  expect(input.props.placeholderTextColor).toBe('#A9AEB8')
+  expect(StyleSheet.flatten(customInput.props.style)).toMatchObject({ color: '#456789' })
+  expect(customInput.props.placeholderTextColor).toBe('#345678')
 })
 
 it('updates a controlled value through onChange', async () => {
@@ -212,7 +233,10 @@ it('applies class names and semantic styles with style taking final root precede
   expect(StyleSheet.flatten(container.props.style)).toMatchObject(containerStyle)
   expect(container.props.className).toContain('px-8')
   expect(input.props.className).toContain('text-lg')
-  expect(input.props.style).toBe(inputStyle)
+  expect(StyleSheet.flatten(input.props.style)).toMatchObject({
+    color: '#1D2129',
+    ...inputStyle,
+  })
 })
 
 it('preserves accessibility labels and reports search, clear, and disabled semantics', async () => {

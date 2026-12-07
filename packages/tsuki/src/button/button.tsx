@@ -17,6 +17,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         solid: 'bg-tsuki-primary',
+        secondary: 'bg-tsuki-fill',
         outlined: 'border border-tsuki-border bg-tsuki-surface',
         ghost: 'bg-transparent',
         link: 'bg-transparent',

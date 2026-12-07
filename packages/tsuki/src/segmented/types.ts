@@ -17,7 +17,15 @@ export interface SegmentedOption {
 export type SegmentedOptionInput = SegmentedValue | SegmentedOption
 
 export type SegmentedClassNames = ClassNames<
-  'root' | 'indicator' | 'option' | 'selectedOption' | 'disabledOption' | 'icon' | 'label'
+  | 'root'
+  | 'indicator'
+  | 'option'
+  | 'selectedOption'
+  | 'disabledOption'
+  | 'icon'
+  | 'label'
+  | 'selectedLabel'
+  | 'disabledLabel'
 >
 
 export interface SegmentedStyles {
@@ -26,6 +34,8 @@ export interface SegmentedStyles {
   option?: StyleProp<ViewStyle>
   icon?: StyleProp<ViewStyle>
   label?: StyleProp<TextStyle>
+  selectedLabel?: StyleProp<TextStyle>
+  disabledLabel?: StyleProp<TextStyle>
 }
 
 export interface SegmentedProps extends Omit<ViewProps, 'children' | 'style' | 'className'> {

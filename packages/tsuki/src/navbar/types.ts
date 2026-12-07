@@ -40,7 +40,11 @@ export interface NavbarProps extends Omit<ViewProps, 'children' | 'style' | 'cla
   leftContent?: ReactNode
   rightContent?: ReactNode
   showBack?: boolean
+  backIcon?: ReactNode
+  backIconColor?: string
   backText?: string
+  backAccessibilityLabel?: string
+  backDisabled?: boolean
   onBack?: PressableProps['onPress']
   border?: boolean
   safeAreaInsetTop?: boolean

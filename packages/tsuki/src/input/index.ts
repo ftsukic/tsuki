@@ -1,2 +1,8 @@
 export { Input } from './input'
-export type { InputClassNames, InputProps, InputStyles } from './types'
+export type {
+  InputClassNames,
+  InputCountInfo,
+  InputProps,
+  InputStyles,
+  InputVisibilityToggleOptions,
+} from './types'

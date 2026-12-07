@@ -7,10 +7,11 @@ import {
   useState,
 } from 'react'
 import type { ComponentRef, RefAttributes } from 'react'
-import { Pressable, TextInput, View } from 'react-native'
+import { Platform, Pressable, TextInput, View } from 'react-native'
 import type { PressableProps, TextInputProps, ViewProps } from 'react-native'
 import { Icon } from '../icon'
 import { semanticClassName } from '../style/semantic'
+import { getSingleLineTextInputStyle } from '../style/single-line-text-input'
 import { renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme/theme'
 import { getSearchBarStyles } from './style'
@@ -139,14 +140,21 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
     onChangeText: handleChangeText,
     onSubmitEditing: handleSubmitEditing,
     accessibilityRole: readOnly ? undefined : (textInputProps.accessibilityRole ?? 'search'),
+    cursorColor: textInputProps.cursorColor ?? theme.semantic.colorPrimary,
+    selectionColor: textInputProps.selectionColor ?? theme.semantic.colorPrimary,
     accessibilityState: {
       ...textInputProps.accessibilityState,
       disabled: disabled || textInputProps.accessibilityState?.disabled || false,
     },
     pointerEvents: readOnly ? 'none' : undefined,
     accessible: readOnly ? false : textInputProps.accessible,
+    textAlignVertical: textInputProps.textAlignVertical ?? 'center',
+    // AndroidTextInputNativeComponent supports this prop although RN's public
+    // TextInputProps type does not declare it.
+    ...(Platform.OS !== 'web' ? { includeFontPadding: false } : {}),
+    placeholderTextColor: textInputProps.placeholderTextColor ?? theme.semantic.colorMuted,
     className: inputClassName,
-    style: styles?.input,
+    style: getSingleLineTextInputStyle([resolvedStyles.input, styles?.input]),
   } as TextInputProps & RefAttributes<ComponentRef<typeof TextInput>>)
   const contentChildren = (
     <>

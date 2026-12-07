@@ -25,7 +25,7 @@ export default function ButtonOverview() {
         {
           id: 'variants',
           title: '视觉变体',
-          description: '比较实心、描边、幽灵和链接样式。',
+          description: '比较实心、次级填充、描边、幽灵和链接样式。',
           render: () => <Variants />,
         },
         {

@@ -11,7 +11,16 @@ export default function Basic() {
 
   return (
     <View style={{ gap: 8 }}>
-      <Segmented options={['list', 'grid']} value={value} onChange={setValue} />
+      <Segmented
+        options={['list', 'grid']}
+        value={value}
+        onChange={setValue}
+        styles={{
+          indicator: { backgroundColor: '#055ffd' },
+          label: { color: '#8c8c8c' },
+          selectedLabel: { color: '#ffffff', fontWeight: '600' },
+        }}
+      />
       <Text>View: {value}</Text>
     </View>
   )

@@ -164,11 +164,25 @@ export const Segmented = forwardRef<ComponentRef<typeof View>, SegmentedProps>(f
         selected ? segmentedSelectedOptionClassName : undefined,
         optionDisabled ? segmentedDisabledOptionClassName : undefined,
       ])
-      const labelClassName = semanticClassName(classNames, 'label', [
-        segmentedLabelClassName,
-        sizeClasses.label,
-        selected ? 'font-semibold text-tsuki-foreground' : 'text-tsuki-muted',
-      ])
+      const labelClassName = semanticClassName(
+        classNames,
+        'label',
+        [
+          segmentedLabelClassName,
+          sizeClasses.label,
+          selected ? 'font-semibold text-tsuki-foreground' : 'text-tsuki-muted',
+          optionDisabled ? 'text-tsuki-muted' : undefined,
+        ],
+        [
+          selected ? classNames?.selectedLabel : undefined,
+          optionDisabled ? classNames?.disabledLabel : undefined,
+        ],
+      )
+      const labelStyle = [
+        styles?.label,
+        selected ? styles?.selectedLabel : undefined,
+        optionDisabled ? styles?.disabledLabel : undefined,
+      ]
       const icon =
         option.icon == null || option.icon === false
           ? null
@@ -197,7 +211,7 @@ export const Segmented = forwardRef<ComponentRef<typeof View>, SegmentedProps>(f
           style: [block ? { flex: 1 } : undefined, styles?.option],
         } as ViewProps & { className?: string },
         icon,
-        renderLabel(option.label, labelClassName, styles?.label),
+        renderLabel(option.label, labelClassName, labelStyle),
       )
     }),
   )

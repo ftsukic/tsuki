@@ -5,6 +5,7 @@ import type { SearchBarShape } from './types'
 export interface SearchBarResolvedStyles {
   container: ViewStyle
   content: ViewStyle
+  input: TextStyle
   prefix: ViewStyle
   suffix: ViewStyle
   clear: ViewStyle
@@ -29,6 +30,9 @@ export function getSearchBarStyles(
     content: {
       flex: 1,
       minWidth: 0,
+    },
+    input: {
+      color: theme.semantic.colorForeground,
     },
     prefix: {
       marginRight: 8,
