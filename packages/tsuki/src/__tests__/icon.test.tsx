@@ -36,6 +36,11 @@ it('renders a built-in icon and forwards ref', async () => {
   expect(JSON.stringify(view.toJSON())).toContain('RNSVGPath')
 })
 
+it('renders the built-in ArrowLeftOutlined icon', async () => {
+  const view = await render(<Icon name="ArrowLeftOutlined" />)
+  expect(JSON.stringify(view.toJSON())).toContain('RNSVGPath')
+})
+
 it('renders recursive SVG shapes, maps attributes and separates root and SVG styles', async () => {
   await render(
     <Icon

@@ -1,0 +1,12 @@
+import { ScrollView } from 'react-native'
+import Month from './examples/month'
+import Week from './examples/week'
+
+export default function CalendarOverview() {
+  return (
+    <ScrollView contentContainerStyle={{ gap: 20, padding: 16 }}>
+      <Month />
+      <Week />
+    </ScrollView>
+  )
+}

@@ -44,6 +44,23 @@ export type {
 } from './button'
 export { Badge } from './badge'
 export type { BadgeClassNames, BadgeOffset, BadgeProps, BadgeStyles } from './badge'
+export { Breadcrumb } from './breadcrumb'
+export type {
+  BreadcrumbClassNames,
+  BreadcrumbItem,
+  BreadcrumbProps,
+  BreadcrumbStyles,
+} from './breadcrumb'
+export { Calendar } from './calendar'
+export type {
+  CalendarClassNames,
+  CalendarMark,
+  CalendarMode,
+  CalendarProps,
+  CalendarSemanticSlot,
+  CalendarStyles,
+  CalendarWeekStart,
+} from './calendar'
 export { Card } from './card'
 export type {
   CardBodyProps,
@@ -85,6 +102,17 @@ export type {
 } from './checkbox'
 export { Divider } from './divider'
 export type { DividerProps } from './divider'
+export { Dropdown } from './dropdown'
+export type {
+  DropdownClassNames,
+  DropdownCollisionPadding,
+  DropdownOption,
+  DropdownPlacement,
+  DropdownProps,
+  DropdownScrollBehavior,
+  DropdownStyles,
+  DropdownTrigger,
+} from './dropdown'
 export { Empty } from './empty'
 export type { EmptyClassNames, EmptyImagePreset, EmptyProps, EmptyStyles } from './empty'
 export { Dialog, DialogServiceBridge, createDialogService, useDialog } from './dialog'
@@ -103,6 +131,8 @@ export type {
   DialogStyles,
   DialogTheme,
 } from './dialog'
+export { DatePicker } from './date-picker'
+export type { DatePickerMode, DatePickerProps, DatePickerRef, DatePickerValue } from './date-picker'
 export { FloatingScrollScope, FloatingScrollView } from './floating/scroll-scope'
 export type {
   FloatingScrollBehavior,
@@ -110,10 +140,28 @@ export type {
   FloatingScrollScopeProps,
   FloatingScrollViewProps,
 } from './floating/types'
+export { FloatingBubble } from './floating-bubble'
+export type {
+  FloatingBubbleAxis,
+  FloatingBubbleClassNames,
+  FloatingBubbleGap,
+  FloatingBubbleMagnetic,
+  FloatingBubbleOffset,
+  FloatingBubbleProps,
+  FloatingBubbleRef,
+  FloatingBubbleSide,
+  FloatingBubbleStyles,
+} from './floating-bubble'
 export { Icon } from './icon'
 export type { IconDefinition, IconName, IconProps } from './icon'
 export { Input } from './input'
-export type { InputClassNames, InputProps, InputStyles } from './input'
+export type {
+  InputClassNames,
+  InputCountInfo,
+  InputProps,
+  InputStyles,
+  InputVisibilityToggleOptions,
+} from './input'
 export { SearchBar } from './search-bar'
 export type {
   SearchBarClassNames,
@@ -135,6 +183,20 @@ export type {
   PopoverScrollBehavior,
   PopoverStyles,
 } from './popover'
+export { Picker } from './picker'
+export type {
+  PickerClassNames,
+  PickerColumn,
+  PickerColumns,
+  PickerOption,
+  PickerOptionInput,
+  PickerProps,
+  PickerRef,
+  PickerSelection,
+  PickerSemanticSlot,
+  PickerStyles,
+  PickerValue,
+} from './picker'
 export { Popup, PopupSwiper } from './popup'
 export type {
   PopupClassNames,
