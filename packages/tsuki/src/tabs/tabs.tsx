@@ -360,29 +360,35 @@ const TabsRoot = forwardRef<ComponentRef<typeof View>, TabsProps>(function Tabs(
 
   const tabList = createTabList(
     tabListClassName,
-    [type === 'line' ? undefined : { backgroundColor: theme.semantic.colorFill }, styles?.tabList, scrollable ? { minHeight: 44, width: '100%' } : undefined],
+    [
+      type === 'line' ? undefined : { backgroundColor: theme.semantic.colorFill },
+      styles?.tabList,
+      scrollable ? { minHeight: 44, width: '100%' } : undefined,
+    ],
     tabListContent,
   )
-  const activePanel = activeItem?.children !== undefined
-    ? createElement(
-        View,
-        {
-          accessible: true,
-          role: 'tabpanel',
-          accessibilityLabelledBy: activeItem.tabID,
-          nativeID: activeItem.panelID,
-          className: semanticClassName(
-            classNames,
-            'panel',
-            'w-full py-3',
-            activeItem.classNames?.panel,
-          ),
-          style: [styles?.panel, activeItem.styles?.panel],
-          testID: typeof viewProps.testID === 'string' ? `${viewProps.testID}-panel` : 'tabs-panel',
-        } as ViewWithClassName,
-        renderTextContent(activeItem.children),
-      )
-    : null
+  const activePanel =
+    activeItem?.children !== undefined
+      ? createElement(
+          View,
+          {
+            accessible: true,
+            role: 'tabpanel',
+            accessibilityLabelledBy: activeItem.tabID,
+            nativeID: activeItem.panelID,
+            className: semanticClassName(
+              classNames,
+              'panel',
+              'w-full py-3',
+              activeItem.classNames?.panel,
+            ),
+            style: [styles?.panel, activeItem.styles?.panel],
+            testID:
+              typeof viewProps.testID === 'string' ? `${viewProps.testID}-panel` : 'tabs-panel',
+          } as ViewWithClassName,
+          renderTextContent(activeItem.children),
+        )
+      : null
   const rootProps = {
     ...viewProps,
     ref,

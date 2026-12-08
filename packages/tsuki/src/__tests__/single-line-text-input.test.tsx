@@ -33,7 +33,10 @@ describe('single-line TextInput alignment', () => {
     for (const field of [screen.getByTestId('input'), screen.getByTestId('search')]) {
       expect(field.props.textAlignVertical).toBe('center')
       expect(field.props.includeFontPadding).toBe(false)
-      expect(StyleSheet.flatten(field.props.style)).toMatchObject({ paddingTop: 0, paddingBottom: 0 })
+      expect(StyleSheet.flatten(field.props.style)).toMatchObject({
+        paddingTop: 0,
+        paddingBottom: 0,
+      })
     }
   })
 
@@ -55,7 +58,12 @@ describe('single-line TextInput alignment', () => {
 
     for (const field of [screen.getByTestId('input'), screen.getByTestId('search')]) {
       const style = StyleSheet.flatten(field.props.style)
-      expect(style).toMatchObject({ fontSize: 16, color: '#123456', paddingTop: 0, paddingBottom: 0 })
+      expect(style).toMatchObject({
+        fontSize: 16,
+        color: '#123456',
+        paddingTop: 0,
+        paddingBottom: 0,
+      })
       expect(style.lineHeight).toBeUndefined()
       expect(field.props.className).toContain('text-base')
       expect(field.props.className).toContain('leading-6')
@@ -71,7 +79,13 @@ describe('single-line TextInput alignment', () => {
     )
 
     const style = StyleSheet.flatten(screen.getByTestId('padded-input').props.style)
-    expect(style).toMatchObject({ paddingTop: 0, paddingBottom: 0, paddingHorizontal: 8, paddingLeft: 4, paddingRight: 8 })
+    expect(style).toMatchObject({
+      paddingTop: 0,
+      paddingBottom: 0,
+      paddingHorizontal: 8,
+      paddingLeft: 4,
+      paddingRight: 8,
+    })
     expect(style.padding).toBeUndefined()
     expect(style.lineHeight).toBeUndefined()
   })
@@ -100,7 +114,9 @@ describe('single-line TextInput alignment', () => {
       expect(inlineRoot?.props.className).not.toContain(className)
     }
     expect(screen.getByTestId('inline-input').props.className).not.toContain('h-full')
-    expect(screen.getByTestId('bordered-input').parent?.props.className).toContain('border-tsuki-border')
+    expect(screen.getByTestId('bordered-input').parent?.props.className).toContain(
+      'border-tsuki-border',
+    )
     expect(screen.getByTestId('bordered-input').props.className).toContain('h-full')
   })
 

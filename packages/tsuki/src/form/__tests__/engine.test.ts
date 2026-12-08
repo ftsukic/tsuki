@@ -15,7 +15,9 @@ describe('schema form engine', () => {
       hidden: { value: '', hidden: true, rules: [{ required: true }] },
     }
     expect(() => validateSchema(fields)).toThrow(FormValidationError)
-    try { validateSchema(fields) } catch (error) {
+    try {
+      validateSchema(fields)
+    } catch (error) {
       expect((error as FormValidationError).field).toBe('name')
       expect((error as FormValidationError).errors).toEqual({ name: 'Name required' })
     }
@@ -26,11 +28,19 @@ describe('schema form engine', () => {
 
   it('collects asynchronous validator errors and validates a single field', async () => {
     const fields = {
-      code: { value: 'taken', rules: [{ validator: async (value: unknown) => value === 'ok' || 'Already used' }] },
+      code: {
+        value: 'taken',
+        rules: [{ validator: async (value: unknown) => value === 'ok' || 'Already used' }],
+      },
       other: { value: '' },
     }
-    await expect(validateSchemaAsync(fields)).rejects.toMatchObject({ field: 'code', errors: { code: 'Already used' } })
-    await expect(validateSchemaField(fields, 'code', { async: true })).rejects.toMatchObject({ errors: { code: 'Already used' } })
+    await expect(validateSchemaAsync(fields)).rejects.toMatchObject({
+      field: 'code',
+      errors: { code: 'Already used' },
+    })
+    await expect(validateSchemaField(fields, 'code', { async: true })).rejects.toMatchObject({
+      errors: { code: 'Already used' },
+    })
     fields.code.value = 'ok'
     await expect(validateSchemaAsync(fields)).resolves.toEqual({ code: 'ok', other: '' })
   })
@@ -47,8 +57,16 @@ describe('schema form engine', () => {
 
   it('assigns fields through set hooks and supports direct mutation', () => {
     const fields = {
-      fullName: { value: '', set: (source: Record<string, unknown>) => `${source.first} ${source.last}` },
-      age: { value: 1, set: (source: Record<string, unknown>, ctx: { field: { value?: unknown } }) => { ctx.field.value = source.age } },
+      fullName: {
+        value: '',
+        set: (source: Record<string, unknown>) => `${source.first} ${source.last}`,
+      },
+      age: {
+        value: 1,
+        set: (source: Record<string, unknown>, ctx: { field: { value?: unknown } }) => {
+          ctx.field.value = source.age
+        },
+      },
     }
     assignmentSchema({ first: 'Ada', last: 'Lovelace', age: 36 }, fields)
     expect(fields.fullName.value).toBe('Ada Lovelace')

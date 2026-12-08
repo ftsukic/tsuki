@@ -19,7 +19,9 @@ export function useOverlayController(): OverlayController
 export function useOverlayController(scope: OverlayControllerScope | undefined): OverlayController
 export function useOverlayController(scope: OverlayControllerScope): OverlayController
 export function useOverlayController(required: false): OverlayController | null
-export function useOverlayController(scopeOrRequired: OverlayControllerScope | false = 'current'): OverlayController | null {
+export function useOverlayController(
+  scopeOrRequired: OverlayControllerScope | false = 'current',
+): OverlayController | null {
   const required = scopeOrRequired !== false
   const scope = scopeOrRequired === false ? 'current' : scopeOrRequired
   const registry = useContext(OverlayRegistryContext)

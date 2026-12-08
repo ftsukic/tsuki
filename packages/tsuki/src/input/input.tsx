@@ -65,7 +65,11 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
         ? 'w-full flex-row items-center rounded-tsuki-input border border-tsuki-border bg-tsuki-surface px-3'
         : 'w-full flex-row items-center bg-transparent',
       showCount ? 'flex-col' : undefined,
-      bordered ? (isMultiline || showCount ? 'min-h-tsuki-input py-2' : 'h-tsuki-input') : undefined,
+      bordered
+        ? isMultiline || showCount
+          ? 'min-h-tsuki-input py-2'
+          : 'h-tsuki-input'
+        : undefined,
       bordered && hasError ? 'border-tsuki-danger' : undefined,
       disabled ? 'opacity-tsuki-input-disabled-opacity' : undefined,
     ],

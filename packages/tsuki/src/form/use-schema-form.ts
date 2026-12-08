@@ -1,6 +1,12 @@
 import { useCallback, useRef, useSyncExternalStore } from 'react'
 import type { FormErrors, FormSchema, FormValues, FormValidationOptions } from './engine'
-import { formatFormError, isFormCancelError, validateSchema, validateSchemaAsync, validateSchemaField } from './engine'
+import {
+  formatFormError,
+  isFormCancelError,
+  validateSchema,
+  validateSchemaAsync,
+  validateSchemaField,
+} from './engine'
 import { useFormConfig } from './context'
 import { createSchemaFormStore } from './store'
 import type { FormErrorDisplay, SchemaFormStore } from './store'
@@ -18,13 +24,20 @@ export interface SchemaFormInstance extends SchemaFormStore {
   validate: (options?: FormValidationOptions) => FormValues
   validateAsync: (options?: FormValidationOptions) => Promise<FormValues>
   validateField: (key: string) => FormValues
-  handleSubmit: <T>(onValid: (values: FormValues) => T | Promise<T>, onError?: (error: unknown) => void) => (event?: unknown) => Promise<T | undefined>
+  handleSubmit: <T>(
+    onValid: (values: FormValues) => T | Promise<T>,
+    onError?: (error: unknown) => void,
+  ) => (event?: unknown) => Promise<T | undefined>
 }
 
-export function useSchemaForm(schema: FormSchema | (() => FormSchema), options: UseSchemaFormOptions = {}): SchemaFormInstance {
+export function useSchemaForm(
+  schema: FormSchema | (() => FormSchema),
+  options: UseSchemaFormOptions = {},
+): SchemaFormInstance {
   const config = useFormConfig()
   const storeRef = useRef<SchemaFormStore | null>(null)
-  if (!storeRef.current) storeRef.current = createSchemaFormStore(typeof schema === 'function' ? schema() : schema)
+  if (!storeRef.current)
+    storeRef.current = createSchemaFormStore(typeof schema === 'function' ? schema() : schema)
   const store = storeRef.current
   const optionsRef = useRef(options)
   optionsRef.current = options
@@ -37,45 +50,105 @@ export function useSchemaForm(schema: FormSchema | (() => FormSchema), options: 
   const handleError = useCallback((error: unknown, callback?: (error: unknown) => void) => {
     if (isFormCancelError(error)) return
     const handler = callback ?? optionsRef.current.onError ?? configRef.current.onError
-    if (handler) { handler(error); return }
-    if (optionsRef.current.errorDisplay === 'inline' || configRef.current.errorDisplay === 'inline') return
-    try { toastRef.current?.fail({ message: formatFormError(error) }) } catch { /* no active Tsuki root */ }
+    if (handler) {
+      handler(error)
+      return
+    }
+    if (optionsRef.current.errorDisplay === 'inline' || configRef.current.errorDisplay === 'inline')
+      return
+    try {
+      toastRef.current?.fail({ message: formatFormError(error) })
+    } catch {
+      /* no active Tsuki root */
+    }
   }, [])
-  const validate = useCallback((nextOptions?: FormValidationOptions) => {
-    store.clearErrors()
-    try { return validateSchema(store.fields, nextOptions ?? optionsRef.current.validateOptions) }
-    catch (error) { if (error && typeof error === 'object' && 'errors' in error) store.setErrors((error as { errors: FormErrors }).errors); throw error }
-  }, [store])
-  const validateAsync = useCallback(async (nextOptions?: FormValidationOptions) => {
-    store.clearErrors()
-    try { return await validateSchemaAsync(store.fields, nextOptions ?? optionsRef.current.validateOptions) }
-    catch (error) { if (error && typeof error === 'object' && 'errors' in error) store.setErrors((error as { errors: FormErrors }).errors); throw error }
-  }, [store])
-  const validateField = useCallback((key: string) => {
-    store.clearErrors(key)
-    try { return validateSchemaField(store.fields, key) }
-    catch (error) { if (error && typeof error === 'object' && 'errors' in error) store.setErrors((error as { errors: FormErrors }).errors); throw error }
-  }, [store])
-  const handleSubmit = useCallback(<T,>(onValid: (values: FormValues) => T | Promise<T>, onError?: (error: unknown) => void) => async (_event?: unknown): Promise<T | undefined> => {
-    if (store.submitting) return undefined
-    store.setSubmitting(true)
-    try { const payload = await validateAsync(); return await onValid(payload) }
-    catch (error) { handleError(error, onError); return undefined }
-    finally { store.setSubmitting(false) }
-  }, [handleError, store, validateAsync])
+  const validate = useCallback(
+    (nextOptions?: FormValidationOptions) => {
+      store.clearErrors()
+      try {
+        return validateSchema(store.fields, nextOptions ?? optionsRef.current.validateOptions)
+      } catch (error) {
+        if (error && typeof error === 'object' && 'errors' in error)
+          store.setErrors((error as { errors: FormErrors }).errors)
+        throw error
+      }
+    },
+    [store],
+  )
+  const validateAsync = useCallback(
+    async (nextOptions?: FormValidationOptions) => {
+      store.clearErrors()
+      try {
+        return await validateSchemaAsync(
+          store.fields,
+          nextOptions ?? optionsRef.current.validateOptions,
+        )
+      } catch (error) {
+        if (error && typeof error === 'object' && 'errors' in error)
+          store.setErrors((error as { errors: FormErrors }).errors)
+        throw error
+      }
+    },
+    [store],
+  )
+  const validateField = useCallback(
+    (key: string) => {
+      store.clearErrors(key)
+      try {
+        return validateSchemaField(store.fields, key)
+      } catch (error) {
+        if (error && typeof error === 'object' && 'errors' in error)
+          store.setErrors((error as { errors: FormErrors }).errors)
+        throw error
+      }
+    },
+    [store],
+  )
+  const handleSubmit = useCallback(
+    <T>(onValid: (values: FormValues) => T | Promise<T>, onError?: (error: unknown) => void) =>
+      async (_event?: unknown): Promise<T | undefined> => {
+        if (store.submitting) return undefined
+        store.setSubmitting(true)
+        try {
+          const payload = await validateAsync()
+          return await onValid(payload)
+        } catch (error) {
+          handleError(error, onError)
+          return undefined
+        } finally {
+          store.setSubmitting(false)
+        }
+      },
+    [handleError, store, validateAsync],
+  )
 
-  return Object.assign(store, { validate, validateAsync, validateField, handleSubmit, errorDisplay: options.errorDisplay ?? config.errorDisplay ?? 'toast', reportError: handleError })
+  return Object.assign(store, {
+    validate,
+    validateAsync,
+    validateField,
+    handleSubmit,
+    errorDisplay: options.errorDisplay ?? config.errorDisplay ?? 'toast',
+    reportError: handleError,
+  })
 }
 
 export function useFormFieldVersion(store: SchemaFormStore, key: string): number {
-  return useSyncExternalStore((listener) => store.subscribeField(key, listener), () => store.getFieldVersion(key), () => 0)
+  return useSyncExternalStore(
+    (listener) => store.subscribeField(key, listener),
+    () => store.getFieldVersion(key),
+    () => 0,
+  )
 }
 
 export function useFormLayoutVersion(store: SchemaFormStore): number {
   return useSyncExternalStore(store.subscribeLayout, store.getLayoutVersion, () => 0)
 }
 
-export function useSubmit<T>(onValid: (values: FormValues) => T | Promise<T>, onError?: (error: unknown) => void, form?: SchemaFormInstance) {
+export function useSubmit<T>(
+  onValid: (values: FormValues) => T | Promise<T>,
+  onError?: (error: unknown) => void,
+  form?: SchemaFormInstance,
+) {
   const localRef = useRef(form)
   if (form) localRef.current = form
   const submitting = useSyncExternalStore(
@@ -85,5 +158,8 @@ export function useSubmit<T>(onValid: (values: FormValues) => T | Promise<T>, on
   )
   const submitRef = useRef<(() => Promise<T | undefined>) | null>(null)
   submitRef.current = localRef.current?.handleSubmit(onValid, onError) ?? null
-  return { submitting: Boolean(submitting && localRef.current?.submitting), submit: useCallback(() => submitRef.current?.(), []) }
+  return {
+    submitting: Boolean(submitting && localRef.current?.submitting),
+    submit: useCallback(() => submitRef.current?.(), []),
+  }
 }

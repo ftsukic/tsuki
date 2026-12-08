@@ -57,11 +57,17 @@ export class FormCancelError extends Error {
 }
 
 export function isFormValidationError(error: unknown): error is FormValidationError {
-  return error instanceof FormValidationError || (error instanceof Error && error.name === 'FormValidationError')
+  return (
+    error instanceof FormValidationError ||
+    (error instanceof Error && error.name === 'FormValidationError')
+  )
 }
 
 export function isFormCancelError(error: unknown): boolean {
-  return error instanceof FormCancelError || (error instanceof Error && (error.name === 'FormCancelError' || error.name === 'AbortError'))
+  return (
+    error instanceof FormCancelError ||
+    (error instanceof Error && (error.name === 'FormCancelError' || error.name === 'AbortError'))
+  )
 }
 
 export function formatFormError(error: unknown): string {
@@ -72,7 +78,9 @@ export function formatFormError(error: unknown): string {
 
 function contextFor(fields: FormSchema, key: string): FormFieldContext {
   const field = fields[key]!
-  const values = Object.fromEntries(Object.entries(fields).map(([name, item]) => [name, item.value]))
+  const values = Object.fromEntries(
+    Object.entries(fields).map(([name, item]) => [name, item.value]),
+  )
   return { fields, field, key, values }
 }
 
@@ -80,8 +88,19 @@ export function isFieldHidden(field: FormFieldSchema, ctx: FormFieldContext): bo
   return typeof field.hidden === 'function' ? field.hidden(ctx) : Boolean(field.hidden)
 }
 
-function checkRule(value: unknown, rule: FormRule, ctx: FormFieldContext, asyncAllowed: boolean): FormValidatorResult | Promise<FormValidatorResult> {
-  if (rule.required && (value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0))) {
+function checkRule(
+  value: unknown,
+  rule: FormRule,
+  ctx: FormFieldContext,
+  asyncAllowed: boolean,
+): FormValidatorResult | Promise<FormValidatorResult> {
+  if (
+    rule.required &&
+    (value === undefined ||
+      value === null ||
+      value === '' ||
+      (Array.isArray(value) && value.length === 0))
+  ) {
     return rule.message ?? '此项为必填项'
   }
   if (rule.pattern && value !== undefined && value !== null && value !== '') {
@@ -92,7 +111,10 @@ function checkRule(value: unknown, rule: FormRule, ctx: FormFieldContext, asyncA
   if (rule.validator) {
     const result = rule.validator(value, ctx)
     if (result instanceof Promise) {
-      if (!asyncAllowed) { void result.catch(() => undefined); return undefined }
+      if (!asyncAllowed) {
+        void result.catch(() => undefined)
+        return undefined
+      }
       return result
     }
     return result
@@ -100,13 +122,21 @@ function checkRule(value: unknown, rule: FormRule, ctx: FormFieldContext, asyncA
   return undefined
 }
 
-function addExtracted(target: FormValues, key: string, value: unknown, field: FormFieldSchema): void {
+function addExtracted(
+  target: FormValues,
+  key: string,
+  value: unknown,
+  field: FormFieldSchema,
+): void {
   if (value && typeof value === 'object' && !Array.isArray(value) && field.includeSelf !== true) {
     Object.assign(target, value)
   } else target[key] = value
 }
 
-export function extractSchema(fields: FormSchema, options: { excludeHidden?: boolean } = {}): FormValues {
+export function extractSchema(
+  fields: FormSchema,
+  options: { excludeHidden?: boolean } = {},
+): FormValues {
   const result: FormValues = {}
   for (const [key, field] of Object.entries(fields)) {
     const ctx = contextFor(fields, key)
@@ -135,7 +165,10 @@ function validationError(errors: FormErrors): FormValidationError {
   return new FormValidationError(field ? errors[field]! : '校验失败', field, errors)
 }
 
-export function validateSchema(fields: FormSchema, options: FormValidationOptions = {}): FormValues {
+export function validateSchema(
+  fields: FormSchema,
+  options: FormValidationOptions = {},
+): FormValues {
   const errors: FormErrors = {}
   for (const key of Object.keys(fields)) {
     const message = validateSyncField(fields, key)
@@ -148,7 +181,10 @@ export function validateSchema(fields: FormSchema, options: FormValidationOption
   return extractSchema(fields)
 }
 
-export async function validateSchemaAsync(fields: FormSchema, options: FormValidationOptions = {}): Promise<FormValues> {
+export async function validateSchemaAsync(
+  fields: FormSchema,
+  options: FormValidationOptions = {},
+): Promise<FormValues> {
   const errors: FormErrors = {}
   for (const [key, field] of Object.entries(fields)) {
     const ctx = contextFor(fields, key)
@@ -156,7 +192,12 @@ export async function validateSchemaAsync(fields: FormSchema, options: FormValid
     for (const rule of field.rules ?? []) {
       try {
         const result = await checkRule(field.value, rule, ctx, true)
-        const message = typeof result === 'string' ? result : result === false ? rule.message ?? '校验失败' : undefined
+        const message =
+          typeof result === 'string'
+            ? result
+            : result === false
+              ? (rule.message ?? '校验失败')
+              : undefined
         if (message) {
           errors[key] = message
           if (!options.collectAll) throw validationError(errors)
@@ -174,10 +215,23 @@ export async function validateSchemaAsync(fields: FormSchema, options: FormValid
   return extractSchema(fields)
 }
 
-export function validateSchemaField(fields: FormSchema, key: string, options?: FormValidationOptions): FormValues
-export function validateSchemaField(fields: FormSchema, key: string, options: FormValidationOptions & { async: true }): Promise<FormValues>
-export function validateSchemaField(fields: FormSchema, key: string, options: FormValidationOptions & { async?: boolean } = {}): FormValues | Promise<FormValues> {
-  if (options.async) return validateSchemaAsync({ [key]: fields[key]! }, options).then(() => extractSchema(fields))
+export function validateSchemaField(
+  fields: FormSchema,
+  key: string,
+  options?: FormValidationOptions,
+): FormValues
+export function validateSchemaField(
+  fields: FormSchema,
+  key: string,
+  options: FormValidationOptions & { async: true },
+): Promise<FormValues>
+export function validateSchemaField(
+  fields: FormSchema,
+  key: string,
+  options: FormValidationOptions & { async?: boolean } = {},
+): FormValues | Promise<FormValues> {
+  if (options.async)
+    return validateSchemaAsync({ [key]: fields[key]! }, options).then(() => extractSchema(fields))
   const message = validateSyncField(fields, key)
   if (message) throw validationError({ [key]: message })
   return extractSchema(fields)

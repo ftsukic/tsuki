@@ -19,15 +19,77 @@ export interface CreateSchemaFormOptions<C extends SchemaComponents> {
   onNavigate?: FormProviderProps['onNavigate']
   errorDisplay?: FormErrorDisplay
 }
-export type TypedFormField<C extends SchemaComponents> = FormFieldSchema & { is?: keyof C | 'input' | 'textarea' | 'radio' | 'checkbox' | 'switch' | 'segmented' | 'picker' | 'date-picker' | 'calendar' | 'cell' | 'group' }
+export type TypedFormField<C extends SchemaComponents> = FormFieldSchema & {
+  is?:
+    | keyof C
+    | 'input'
+    | 'textarea'
+    | 'radio'
+    | 'checkbox'
+    | 'switch'
+    | 'segmented'
+    | 'picker'
+    | 'date-picker'
+    | 'calendar'
+    | 'cell'
+    | 'group'
+}
 export type TypedFormSchema<C extends SchemaComponents> = Record<string, TypedFormField<C>>
 
-export function createSchemaForm<C extends SchemaComponents = SchemaComponents>(options: CreateSchemaFormOptions<C> = {}) {
-  function useSchemaForm(schema: TypedFormSchema<C> | (() => TypedFormSchema<C>), formOptions?: UseSchemaFormOptions): SchemaFormInstance & { useSubmit: (onValid: (values: FormValues) => unknown | Promise<unknown>, onError?: (error: unknown) => void) => ReturnType<typeof useBaseSubmit> } {
-    const form = useBaseSchemaForm(schema as FormSchema | (() => FormSchema), { ...formOptions, onError: formOptions?.onError ?? options.onError, errorDisplay: formOptions?.errorDisplay ?? options.errorDisplay })
-    return Object.assign(form, { useSubmit: (onValid: (values: FormValues) => unknown | Promise<unknown>, onError?: (error: unknown) => void) => useBaseSubmit(onValid, onError, form) })
+export function createSchemaForm<C extends SchemaComponents = SchemaComponents>(
+  options: CreateSchemaFormOptions<C> = {},
+) {
+  function useSchemaForm(
+    schema: TypedFormSchema<C> | (() => TypedFormSchema<C>),
+    formOptions?: UseSchemaFormOptions,
+  ): SchemaFormInstance & {
+    useSubmit: (
+      onValid: (values: FormValues) => unknown | Promise<unknown>,
+      onError?: (error: unknown) => void,
+    ) => ReturnType<typeof useBaseSubmit>
+  } {
+    const form = useBaseSchemaForm(schema as FormSchema | (() => FormSchema), {
+      ...formOptions,
+      onError: formOptions?.onError ?? options.onError,
+      errorDisplay: formOptions?.errorDisplay ?? options.errorDisplay,
+    })
+    return Object.assign(form, {
+      useSubmit: (
+        onValid: (values: FormValues) => unknown | Promise<unknown>,
+        onError?: (error: unknown) => void,
+      ) => useBaseSubmit(onValid, onError, form),
+    })
   }
-  const BoundSchemaForm = (props: Omit<SchemaFormProps, 'components'> & { components?: Partial<C> }) => <FormProvider components={options.components as SchemaComponents} onError={options.onError} onNavigate={options.onNavigate} errorDisplay={options.errorDisplay}><SchemaForm {...props} components={{ ...options.components, ...props.components } as SchemaComponents} /></FormProvider>
-  const BoundSchemaDialog = (props: SchemaDialogProps) => <FormProvider components={options.components as SchemaComponents} onError={options.onError} onNavigate={options.onNavigate} errorDisplay={options.errorDisplay}><SchemaDialog {...props} /></FormProvider>
-  return { useSchemaForm, SchemaForm: BoundSchemaForm as ComponentType<Omit<SchemaFormProps, 'components'> & { components?: Partial<C> }>, SchemaDialog: BoundSchemaDialog }
+  const BoundSchemaForm = (
+    props: Omit<SchemaFormProps, 'components'> & { components?: Partial<C> },
+  ) => (
+    <FormProvider
+      components={options.components as SchemaComponents}
+      onError={options.onError}
+      onNavigate={options.onNavigate}
+      errorDisplay={options.errorDisplay}
+    >
+      <SchemaForm
+        {...props}
+        components={{ ...options.components, ...props.components } as SchemaComponents}
+      />
+    </FormProvider>
+  )
+  const BoundSchemaDialog = (props: SchemaDialogProps) => (
+    <FormProvider
+      components={options.components as SchemaComponents}
+      onError={options.onError}
+      onNavigate={options.onNavigate}
+      errorDisplay={options.errorDisplay}
+    >
+      <SchemaDialog {...props} />
+    </FormProvider>
+  )
+  return {
+    useSchemaForm,
+    SchemaForm: BoundSchemaForm as ComponentType<
+      Omit<SchemaFormProps, 'components'> & { components?: Partial<C> }
+    >,
+    SchemaDialog: BoundSchemaDialog,
+  }
 }
