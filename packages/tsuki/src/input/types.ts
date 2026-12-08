@@ -28,6 +28,7 @@ export interface InputVisibilityToggleOptions {
 }
 
 export interface InputProps extends Omit<TextInputProps, 'style' | 'className'> {
+  bordered?: boolean
   disabled?: boolean
   error?: string
   prefix?: ReactNode

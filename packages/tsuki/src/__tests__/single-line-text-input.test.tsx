@@ -33,7 +33,7 @@ describe('single-line TextInput alignment', () => {
     for (const field of [screen.getByTestId('input'), screen.getByTestId('search')]) {
       expect(field.props.textAlignVertical).toBe('center')
       expect(field.props.includeFontPadding).toBe(false)
-      expect(StyleSheet.flatten(field.props.style)).toMatchObject({ paddingVertical: 0 })
+      expect(StyleSheet.flatten(field.props.style)).toMatchObject({ paddingTop: 0, paddingBottom: 0 })
     }
   })
 
@@ -55,11 +55,53 @@ describe('single-line TextInput alignment', () => {
 
     for (const field of [screen.getByTestId('input'), screen.getByTestId('search')]) {
       const style = StyleSheet.flatten(field.props.style)
-      expect(style).toMatchObject({ fontSize: 16, color: '#123456', paddingVertical: 0 })
+      expect(style).toMatchObject({ fontSize: 16, color: '#123456', paddingTop: 0, paddingBottom: 0 })
       expect(style.lineHeight).toBeUndefined()
       expect(field.props.className).toContain('text-base')
       expect(field.props.className).toContain('leading-6')
     }
+  })
+
+  it('normalizes vertical and horizontal padding when a shorthand is supplied', async () => {
+    await render(
+      <Input
+        testID="padded-input"
+        styles={{ input: { padding: 0, paddingHorizontal: 8, paddingLeft: 4, lineHeight: 30 } }}
+      />,
+    )
+
+    const style = StyleSheet.flatten(screen.getByTestId('padded-input').props.style)
+    expect(style).toMatchObject({ paddingTop: 0, paddingBottom: 0, paddingHorizontal: 8, paddingLeft: 4, paddingRight: 8 })
+    expect(style.padding).toBeUndefined()
+    expect(style.lineHeight).toBeUndefined()
+  })
+
+  it('renders unbordered Input as a transparent, natural-height inline control', async () => {
+    await render(
+      <>
+        <Input testID="inline-input" bordered={false} error="Invalid" />
+        <Input testID="bordered-input" />
+      </>,
+    )
+
+    const inlineRoot = screen.getByTestId('inline-input').parent
+    expect(inlineRoot?.props.className).toContain('w-full flex-row items-center bg-transparent')
+    for (const className of [
+      'border',
+      'border-tsuki-border',
+      'border-tsuki-danger',
+      'rounded-tsuki-input',
+      'bg-tsuki-surface',
+      'px-3',
+      'h-tsuki-input',
+      'min-h-tsuki-input',
+      'py-2',
+    ]) {
+      expect(inlineRoot?.props.className).not.toContain(className)
+    }
+    expect(screen.getByTestId('inline-input').props.className).not.toContain('h-full')
+    expect(screen.getByTestId('bordered-input').parent?.props.className).toContain('border-tsuki-border')
+    expect(screen.getByTestId('bordered-input').props.className).toContain('h-full')
   })
 
   it('preserves multiline alignment and lineHeight', async () => {

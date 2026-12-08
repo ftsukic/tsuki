@@ -11,6 +11,7 @@ import type { InputProps } from './types'
 
 export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(function Input(
   {
+    bordered = true,
     disabled = false,
     editable,
     error,
@@ -60,17 +61,19 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
     classNames,
     'root',
     [
-      'w-full flex-row items-center rounded-tsuki-input border border-tsuki-border bg-tsuki-surface px-3',
+      bordered
+        ? 'w-full flex-row items-center rounded-tsuki-input border border-tsuki-border bg-tsuki-surface px-3'
+        : 'w-full flex-row items-center bg-transparent',
       showCount ? 'flex-col' : undefined,
-      isMultiline || showCount ? 'min-h-tsuki-input py-2' : 'h-tsuki-input',
-      hasError ? 'border-tsuki-danger' : undefined,
+      bordered ? (isMultiline || showCount ? 'min-h-tsuki-input py-2' : 'h-tsuki-input') : undefined,
+      bordered && hasError ? 'border-tsuki-danger' : undefined,
       disabled ? 'opacity-tsuki-input-disabled-opacity' : undefined,
     ],
     className,
   )
   const inputClassName = semanticClassName(classNames, 'input', [
     'min-w-0 flex-1 text-tsuki-foreground placeholder:text-tsuki-muted',
-    isMultiline ? undefined : showCount ? 'h-tsuki-input' : 'h-full',
+    isMultiline ? undefined : !bordered ? undefined : showCount ? 'h-tsuki-input' : 'h-full',
   ])
   const isEditable = !disabled && !readOnly && editable !== false
   const canClear = Boolean(allowClear) && isEditable && currentValue.length > 0

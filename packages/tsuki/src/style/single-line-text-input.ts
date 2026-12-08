@@ -11,9 +11,13 @@ export function getSingleLineTextInputStyle(style: StyleProp<TextStyle>): StyleP
   const flattenedStyle = StyleSheet.flatten(style) ?? {}
   const {
     lineHeight: _lineHeight,
+    padding,
     paddingTop,
     paddingBottom,
     paddingVertical,
+    paddingHorizontal,
+    paddingLeft,
+    paddingRight,
     ...safeStyle
   } = flattenedStyle
 
@@ -22,11 +26,10 @@ export function getSingleLineTextInputStyle(style: StyleProp<TextStyle>): StyleP
     // The undefined value is intentional: inline styles follow NativeWind's
     // className styles, so this also clears lineHeight from text-* / leading-*.
     lineHeight: undefined,
-    ...(paddingTop !== undefined || paddingBottom !== undefined
-      ? {
-          paddingTop: paddingTop ?? paddingVertical ?? 0,
-          paddingBottom: paddingBottom ?? paddingVertical ?? 0,
-        }
-      : { paddingVertical: paddingVertical ?? 0 }),
+    paddingTop: paddingTop ?? paddingVertical ?? padding ?? 0,
+    paddingBottom: paddingBottom ?? paddingVertical ?? padding ?? 0,
+    paddingHorizontal: paddingHorizontal ?? padding,
+    paddingLeft: paddingLeft ?? paddingHorizontal ?? padding,
+    paddingRight: paddingRight ?? paddingHorizontal ?? padding,
   }
 }

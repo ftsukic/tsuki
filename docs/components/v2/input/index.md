@@ -46,13 +46,14 @@ export function EmailField() {
 | `onChangeText` | `(value: string) => void` | — | 文本变化回调。 |
 | `editable` | `boolean` | `true` | 继承的编辑开关；`disabled` 启用时强制为 `false`。 |
 | `disabled` | `boolean` | `false` | 设置 `editable={false}`，并合并无障碍 disabled 状态；优先于显式 `editable`。 |
-| `error` | `string` | — | 非空时使用语义危险色边框，并将错误文字追加到 `accessibilityHint`。 |
+| `bordered` | `boolean` | `true` | 显示带边框、圆角、表面背景和内边距的输入容器；设为 `false` 时使用透明内联容器。 |
+| `error` | `string` | — | 非空时（`bordered` 开启时）使用语义危险色边框，并将错误文字追加到 `accessibilityHint`。 |
 | `prefix` | `ReactNode` | — | TextInput 前方的内容节点。 |
 | `suffix` | `ReactNode` | — | TextInput 后方的内容节点。 |
 | `allowClear` | `boolean \| { clearIcon?: ReactNode }` | `false` | 可编辑且有内容时显示清空按钮；默认使用 `CloseCircleFilled`，对象可自定义清空图标。 |
 | `onClear` | `() => void` | — | 清空后调用；按钮同时触发 `onChangeText('')`。 |
 | `visibilityToggle` | `boolean \| { visible?: boolean; onVisibleChange?: (visible: boolean) => void; iconRender?: (visible: boolean) => ReactNode }` | `false` | 显示密码显隐按钮。启用后默认密文；可用 `visible` 和 `onVisibleChange` 受控，也可由组件维护状态。 |
-| `multiline` | `TextInputProps['multiline']` | `false` | 继承的多行模式。启用后容器使用 `min-h-tsuki-input py-2`，不再强制固定高度，输入文字顶部对齐需设置 `textAlignVertical="top"`。 |
+| `multiline` | `TextInputProps['multiline']` | `false` | 继承的多行模式。启用后有边框容器使用 `min-h-tsuki-input py-2`，不再强制固定高度，输入文字顶部对齐需设置 `textAlignVertical="top"`。 |
 | `showCount` | `boolean \| ((info: { count: number; maxLength?: number }) => ReactNode)` | `false` | 在输入框下方右侧显示当前 UTF-16 字符数；存在 `maxLength` 时默认格式为 `count/maxLength`，函数可自定义内容。 |
 | `placeholder` | `string` | — | 继承的占位文字。 |
 | `className` | `string` | — | 根容器的 NativeWind 类名。 |
