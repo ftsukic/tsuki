@@ -5,6 +5,7 @@
 ### Patch Changes
 
 - Republish the `1.0.0-beta.2` package content through the trusted publishing workflow so the release carries an npm provenance attestation. The package content is unchanged from `1.0.0-beta.2`, which includes the native single-line Input and SearchBar vertical centering fix when line-height styles are supplied, the React Native 0.86–0.88 peer compatibility ranges, the `Popup` overlay-close default, and the interactive Cell theme-feedback fix.
+- Keep the Cell trailing arrow vertically centered in rows without an explicit `center` alignment.
 
 ## 1.0.0-beta.2
 

@@ -206,7 +206,7 @@ export function CellLayout({
     showArrow
       ? createElement(
           View,
-          slotViewProps('arrow', 'shrink-0', { pointerEvents: 'none' }),
+          slotViewProps('arrow', 'shrink-0 self-center', { pointerEvents: 'none' }),
           <Icon
             name={arrowDirection === 'left' ? 'LeftOutlined' : 'RightOutlined'}
             rotation={arrowRotation[arrowDirection]}
