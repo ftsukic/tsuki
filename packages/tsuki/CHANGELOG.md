@@ -1,5 +1,42 @@
 # @ftsukic/tsuki
 
+## 1.0.0-beta.2
+
+### Major Changes
+
+- 2b0c63e: Replace the 1.x package entry surface with the Tsuki v2 Button, Input, theme, and style foundation. The previous 1.x implementation remains archived at `packages/tsuki/bak/src`.
+
+### Minor Changes
+
+- 2a40464: Add the themed `ActionSheet` component with Root-bound `useActionSheet` and `createActionSheetService` APIs.
+- b32b6ce: Add `shape` (`default`, `round`, `circle`), `variant="link"`, and configurable `pressFeedback` options to `Button`.
+- afeea54: Add the v2 Cell and CellGroup primitives for themed rows, grouped dividers, and accessible interactions.
+- 0f08bf8: Add the Icon primitive with a curated Ant Design registry, custom SVG definitions, theme colors, and accessible press targets.
+- b32b6ce: Add the v2 `Popover` and `Tooltip` components with collision-aware placement, bubble transitions, and `FloatingScrollScope` / `FloatingScrollView` scroll-following helpers.
+- 5579988: Add Switch, Checkbox and Radio controls with selection groups, theme tokens, fixtures, and documentation.
+- 879b90d: Add the private Motion runtime and configurable Motion policy to Theme.
+- 2a40464: Add the v2 `Loading` component with circular and spinner indicators, theme tokens, and Reduced Motion support.
+- 1837c81: Add the v2 Dialog component and Root-bound imperative dialog services.
+- b32b6ce: Add the v2 `Popup` component with five positions, directional rounding, safe-area and keyboard handling, and `PopupThemeTokens`.
+- 5579988: Add `PopupSwiper` (`Popup.Swiper`), a gesture-draggable Popup supporting multi-direction swipe-to-dismiss, velocity and distance thresholds, over-drag resistance, live mask opacity sync, grabber handle, and ScrollView coordination.
+- b32b6ce: Add the v2 `Portal` and `PortalHost` primitives backed by the root-scoped overlay runtime.
+- 5579988: Add Avatar, Badge, Empty, Navbar, SearchBar, Tabs, and Tag as public Tsuki v2 components with themed styling, accessible behavior, fixtures, and documentation.
+- 879b90d: Add lightweight press feedback to Button and connect Cell press feedback to the shared Motion runtime.
+- dcfb162: Add the Surface primitive with theme-backed backgrounds, radius, padding, borders, and insets.
+- 5579988: Add the Segmented v2 single-selection control with themed styling, accessible options, and motion-aware indicator transitions.
+- 4af8b85: Add the Surface-backed Card primitive with optional Header, Body, and Footer sections.
+- 04639d9: Add the Divider primitive with density-aware hairlines, theme thickness, and horizontal and vertical layout.
+- 2a40464: Add the themed `Toast` component with Root-bound `useToast` and `createToastService` APIs.
+- b32b6ce: Add `renderThemeScope` to `TsukiProvider` for unified root, nested scope, and overlay variable bridging, export `@ftsukic/tsuki/theme-variables` (`TSUKI_CSS_VARIABLES`), add `colorSurfaceElevated` and `colorOverlay` semantic tokens, and add `DialogThemeTokens.animationDuration`.
+- dea9a38: Add the Space layout primitive with native gaps, wrapping, and NativeWind class overrides.
+
+### Patch Changes
+
+- 6af3881: Improve compatibility across React Native 0.86–0.88, Gesture Handler 2/3, Reanimated 4.2.1+, and Worklets 0.11.4+, and align peer dependency ranges.
+- b88fd72: Keep native single-line Input and SearchBar text vertically centered when line-height styles are supplied, and default their cursor and selection colors to the theme's primary color.
+- 5579988: Default `Popup` `closeOnPressOverlay` to `true` so tapping the overlay mask closes the panel unless explicitly disabled.
+- 879b90d: Keep interactive Cell backgrounds in sync with NativeWind theme changes after press feedback.
+
 ## 1.0.0-beta.1
 
 ### Major Changes
