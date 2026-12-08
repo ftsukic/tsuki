@@ -147,6 +147,8 @@ it('centers the selected tab in a scrollable tab list with motion-aware scrollin
   )
 
   expect(screen.getByTestId('tabs-scroll').props.horizontal).toBe(true)
+  expect(StyleSheet.flatten(screen.getByTestId('tabs-scroll').props.style)).toEqual({ width: '100%' })
+  expect(StyleSheet.flatten(screen.getByTestId('tabs-tab-list').props.style)).toMatchObject({ minHeight: 44, width: '100%' })
   await layoutTab('tabs-tab-0', 0, 80)
   await layoutTab('tabs-tab-1', 100, 80)
   await layoutTab('tabs-tab-2', 250, 80)
@@ -158,6 +160,15 @@ it('centers the selected tab in a scrollable tab list with motion-aware scrollin
   await fireEvent.press(screen.getByRole('tab', { name: 'Two' }))
 
   expect(scrollTo).toHaveBeenLastCalledWith({ x: 90, y: 0, animated: true })
+})
+
+it('does not render an empty panel for tabs without children', async () => {
+  await render(
+    <Tabs items={[{ value: 'all', label: 'All' }, { value: 'people', label: 'People' }]} />,
+  )
+
+  expect(screen.getByRole('tablist')).toBeOnTheScreen()
+  expect(screen.queryByRole('tabpanel')).toBeNull()
 })
 
 it('blocks changes for a disabled tab and for a disabled Tabs root', async () => {

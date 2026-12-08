@@ -7,7 +7,7 @@ import type { ToastController } from './types'
 
 /** Returns an imperative Toast controller bound to the nearest TsukiProvider Root. */
 export function useToast(): ToastController {
-  const overlayController = useOverlayController()
+  const overlayController = useOverlayController(false)
   const theme = useTsukiTheme()
   const durationRef = useRef(theme.components.Toast.animationDuration)
   durationRef.current = theme.components.Toast.animationDuration

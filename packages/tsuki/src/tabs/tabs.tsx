@@ -340,11 +340,10 @@ const TabsRoot = forwardRef<ComponentRef<typeof View>, TabsProps>(function Tabs(
       onLayout={handleViewportLayout}
       onContentSizeChange={handleContentSizeChange}
       showsHorizontalScrollIndicator={false}
-      style={{ flex: 1 }}
+      style={{ width: '100%' }}
       contentContainerStyle={{
         alignItems: 'stretch',
         flexDirection: 'row',
-        flexGrow: 1,
         position: 'relative',
       }}
       testID="tabs-scroll"
@@ -361,10 +360,10 @@ const TabsRoot = forwardRef<ComponentRef<typeof View>, TabsProps>(function Tabs(
 
   const tabList = createTabList(
     tabListClassName,
-    [type === 'line' ? undefined : { backgroundColor: theme.semantic.colorFill }, styles?.tabList],
+    [type === 'line' ? undefined : { backgroundColor: theme.semantic.colorFill }, styles?.tabList, scrollable ? { minHeight: 44, width: '100%' } : undefined],
     tabListContent,
   )
-  const activePanel = activeItem
+  const activePanel = activeItem?.children !== undefined
     ? createElement(
         View,
         {

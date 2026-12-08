@@ -15,7 +15,13 @@ import type {
 import { useStrictUnmountCleanup } from './use-strict-mount-cleanup'
 
 /** Returns an imperative controller bound to the current Root Registry and Theme scope. */
-export function useOverlayController(scope: OverlayControllerScope = 'current'): OverlayController {
+export function useOverlayController(): OverlayController
+export function useOverlayController(scope: OverlayControllerScope | undefined): OverlayController
+export function useOverlayController(scope: OverlayControllerScope): OverlayController
+export function useOverlayController(required: false): OverlayController | null
+export function useOverlayController(scopeOrRequired: OverlayControllerScope | false = 'current'): OverlayController | null {
+  const required = scopeOrRequired !== false
+  const scope = scopeOrRequired === false ? 'current' : scopeOrRequired
   const registry = useContext(OverlayRegistryContext)
   const themeContext = useContext(OverlayThemeScopeContext)
   const currentTheme = useContext(ThemeContext)
@@ -57,7 +63,7 @@ export function useOverlayController(scope: OverlayControllerScope = 'current'):
     'effect',
   )
 
-  if (!registry || !themeContext || !owner || !controller) {
+  if (required && (!registry || !themeContext || !owner || !controller)) {
     throw new Error('useOverlayController must be used inside a root TsukiProvider.')
   }
 
