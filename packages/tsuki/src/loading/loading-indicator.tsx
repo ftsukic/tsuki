@@ -4,9 +4,15 @@ import type { ColorValue, StyleProp, ViewProps, ViewStyle } from 'react-native'
 import { View, View as RNView } from 'react-native'
 import { Circle, Svg } from 'react-native-svg'
 import { useSpinMotion } from '../motion/useSpinMotion'
+import { isHarmony } from '../style/harmony/is-harmony'
+import { resolveClassName } from '../style/harmony/resolve-class-name'
 
 const AnimatedView = createAnimatedComponent(RNView)
 const SPINNER_SEGMENT_COUNT = 8
+
+function resolveHarmonyStyle(className?: string): ViewStyle | undefined {
+  return isHarmony() ? resolveClassName(className).view : undefined
+}
 
 interface LoadingIndicatorProps {
   size: number
@@ -36,9 +42,9 @@ export function CircularIndicator({
     View,
     {
       accessible: false,
-      className,
+      ...(isHarmony() ? {} : { className }),
       pointerEvents: 'none',
-      style: [{ width: size, height: size }, style],
+      style: [{ width: size, height: size }, resolveHarmonyStyle(className), style],
       testID,
     } as ViewProps & { className?: string },
     createElement(
@@ -88,9 +94,9 @@ export function SpinnerIndicator({
     View,
     {
       accessible: false,
-      className,
+      ...(isHarmony() ? {} : { className }),
       pointerEvents: 'none',
-      style: [{ width: size, height: size }, style],
+      style: [{ width: size, height: size }, resolveHarmonyStyle(className), style],
       testID,
     } as ViewProps & { className?: string },
     createElement(
