@@ -84,7 +84,7 @@ export const Button = forwardRef<ComponentRef<typeof Pressable>, ButtonProps>(fu
   {
     children,
     icon,
-    variant = 'solid',
+    variant: variantProp = 'solid',
     size = 'medium',
     shape = 'default',
     pressFeedback,
@@ -102,6 +102,9 @@ export const Button = forwardRef<ComponentRef<typeof Pressable>, ButtonProps>(fu
   ref,
 ) {
   const theme = useTsukiTheme()
+  // beta.1 called the link style `text`; keep that alias so older consumers
+  // (Harmony app) do not fall back to the solid default.
+  const variant = (variantProp as string) === 'text' ? 'link' : variantProp
   const isDisabled = disabled || loading
   const hasChildren = hasRenderableChildren(children)
   const resolvedPressFeedback = pressFeedback ?? (variant === 'link' ? 'opacity' : 'scale')
