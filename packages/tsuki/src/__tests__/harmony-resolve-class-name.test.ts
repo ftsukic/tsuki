@@ -34,6 +34,16 @@ describe('resolveClassName', () => {
     })
   })
 
+  it('resolves fallbacks for utility classes missing from the generated map', () => {
+    expect(resolveClassName('inset-0').view).toMatchObject({ inset: 0 })
+    expect(resolveClassName('border-t').view).toMatchObject({ borderTopWidth: 1 })
+    expect(resolveClassName('border-r').view).toMatchObject({ borderRightWidth: 1 })
+    expect(resolveClassName('min-w-0').view).toMatchObject({ minWidth: 0 })
+    expect(resolveClassName('min-h-tsuki-dialog-button').view).toMatchObject({ minHeight: 48 })
+    expect(resolveClassName('max-w-[90%]').view).toMatchObject({ maxWidth: '90%' })
+    expect(resolveClassName('leading-6').text).toMatchObject({ lineHeight: 24 })
+  })
+
   it('warns and ignores unsupported classes', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
     try {

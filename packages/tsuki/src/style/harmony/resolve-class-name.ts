@@ -58,9 +58,60 @@ function applyAlpha(entry: HarmonyStyleEntry, alpha: number): HarmonyStyleEntry 
   return result
 }
 
+/**
+ * Covers the small set of utility classes used by tsuki components that the
+ * generated map intentionally does not include yet (directional borders,
+ * min/max sizes, numeric leading and inset). Keep this list minimal and
+ * replace entries with generated mappings once the generator supports them.
+ */
+function resolveFallbackClass(className: string): HarmonyStyleEntry | undefined {
+  const inset = /^inset-(\d+(?:\.\d+)?)$/.exec(className)
+  if (inset) return { view: { inset: Number(inset[1]) * 4 } }
+
+  switch (className) {
+    case 'border-t':
+      return { view: { borderTopWidth: 1 } }
+    case 'border-r':
+      return { view: { borderRightWidth: 1 } }
+    case 'border-b':
+      return { view: { borderBottomWidth: 1 } }
+    case 'border-l':
+      return { view: { borderLeftWidth: 1 } }
+    default:
+      break
+  }
+
+  const minWidth = /^min-w-(.+)$/.exec(className)
+  if (minWidth) {
+    if (minWidth[1] === '0') return { view: { minWidth: 0 } }
+    const width = HARMONY_CLASS_MAP[`w-${minWidth[1]}`]?.view?.width
+    if (width !== undefined) return { view: { minWidth: width } }
+  }
+
+  const minHeight = /^min-h-(.+)$/.exec(className)
+  if (minHeight) {
+    if (minHeight[1] === '0') return { view: { minHeight: 0 } }
+    const height = HARMONY_CLASS_MAP[`h-${minHeight[1]}`]?.view?.height
+    if (height !== undefined) return { view: { minHeight: height } }
+  }
+
+  const maxWidthPercent = /^max-w-\[(\d+(?:\.\d+)?)%\]$/.exec(className)
+  if (maxWidthPercent) {
+    return { view: { maxWidth: `${maxWidthPercent[1]}%` as `${number}%` } }
+  }
+
+  const leading = /^leading-(\d+(?:\.\d+)?)$/.exec(className)
+  if (leading) return { text: { lineHeight: Number(leading[1]) * 4 } }
+
+  return undefined
+}
+
 function lookupClass(className: string): HarmonyStyleEntry | undefined {
   const exact = HARMONY_CLASS_MAP[className]
   if (exact) return exact
+
+  const fallback = resolveFallbackClass(className)
+  if (fallback) return fallback
 
   const slash = className.lastIndexOf('/')
   if (slash <= 0) return undefined

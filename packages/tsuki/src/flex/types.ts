@@ -5,6 +5,7 @@ import type { FlexStyle, ViewProps } from 'react-native'
  * compatibility component only exists for the beta.1 consumer surface.
  */
 export interface FlexProps extends ViewProps {
+  className?: string
   /** @deprecated Use `flexDirection` instead. */
   direction?: 'row' | 'column'
   flexDirection?: FlexStyle['flexDirection']
