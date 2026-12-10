@@ -9,6 +9,32 @@ export interface HarmonyClassNameStyles {
 
 const COLOR_PROPERTIES = ['backgroundColor', 'borderColor', 'color'] as const
 
+/**
+ * Classes the generator cannot currently emit: it only understands
+ * `w-`/`h-` sizes, spacing/radius tokens and plain numeric values, so the
+ * `min-*`, inset, arbitrary-value and transparent utilities used by Cell,
+ * Navbar and SearchBar are listed here instead of hand-editing the generated
+ * map. Values mirror the light theme defaults in `theme/theme.css`.
+ */
+const FALLBACK_CLASS_MAP: Record<string, HarmonyStyleEntry> = {
+  'bg-transparent': { view: { backgroundColor: 'transparent' } },
+  'bottom-0': { view: { bottom: 0 } },
+  'left-0': { view: { left: 0 } },
+  'left-[20%]': { view: { left: '20%' } },
+  'max-w-[40%]': { view: { maxWidth: '40%' } },
+  'max-w-[50%]': { view: { maxWidth: '50%' } },
+  'min-h-11': { view: { minHeight: 44 } },
+  'min-h-tsuki-cell-large-min-height': { view: { minHeight: 56 } },
+  'min-h-tsuki-cell-min-height': { view: { minHeight: 44 } },
+  'min-w-0': { view: { minWidth: 0 } },
+  // SearchBar passes `placeholderTextColor` explicitly; the variant has no
+  // independent runtime style, so map it to an empty entry.
+  'placeholder:text-tsuki-muted': {},
+  'right-0': { view: { right: 0 } },
+  'right-[20%]': { view: { right: '20%' } },
+  'top-0': { view: { top: 0 } },
+}
+
 function parseHexColor(value: string): [number, number, number] | undefined {
   const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value)
   if (!match) return undefined
@@ -59,7 +85,7 @@ function applyAlpha(entry: HarmonyStyleEntry, alpha: number): HarmonyStyleEntry 
 }
 
 function lookupClass(className: string): HarmonyStyleEntry | undefined {
-  const exact = HARMONY_CLASS_MAP[className]
+  const exact = HARMONY_CLASS_MAP[className] ?? FALLBACK_CLASS_MAP[className]
   if (exact) return exact
 
   const slash = className.lastIndexOf('/')

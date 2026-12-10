@@ -8,14 +8,31 @@ import {
 } from 'react'
 import type { ComponentRef, RefAttributes } from 'react'
 import { Platform, Pressable, TextInput, View } from 'react-native'
-import type { PressableProps, TextInputProps, ViewProps } from 'react-native'
+import type {
+  PressableProps,
+  StyleProp,
+  TextInputProps,
+  TextStyle,
+  ViewProps,
+  ViewStyle,
+} from 'react-native'
 import { Icon } from '../icon'
+import { isHarmony } from '../style/harmony/is-harmony'
+import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { semanticClassName } from '../style/semantic'
 import { getSingleLineTextInputStyle } from '../style/single-line-text-input'
 import { renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme/theme'
 import { getSearchBarStyles } from './style'
 import type { SearchBarProps, SearchBarRef } from './types'
+
+function viewClassProps(className?: string, style?: StyleProp<ViewStyle>) {
+  return isHarmony() ? { style: [resolveClassName(className).view, style] } : { className, style }
+}
+
+function textClassProps(className: string, style?: StyleProp<TextStyle>) {
+  return isHarmony() ? { style: [resolveClassName(className).text, style] } : { className, style }
+}
 
 export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function SearchBar(
   {
@@ -130,6 +147,16 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
   const clearClassName = semanticClassName(classNames, 'clear', 'items-center justify-center')
   const cancelClassName = semanticClassName(classNames, 'cancel', 'items-center justify-center')
   const cancelTextClassName = semanticClassName(classNames, 'cancelText', 'text-sm font-medium')
+  const harmonyInputStyles = isHarmony() ? resolveClassName(inputClassName) : undefined
+  const inputStyle = getSingleLineTextInputStyle(
+    harmonyInputStyles
+      ? [
+          { ...harmonyInputStyles.text, ...harmonyInputStyles.view },
+          resolvedStyles.input,
+          styles?.input,
+        ]
+      : [resolvedStyles.input, styles?.input],
+  )
   const input = createElement(TextInput, {
     ...textInputProps,
     ref: inputRef,
@@ -153,8 +180,9 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
     // TextInputProps type does not declare it.
     ...(Platform.OS !== 'web' ? { includeFontPadding: false } : {}),
     placeholderTextColor: textInputProps.placeholderTextColor ?? theme.semantic.colorMuted,
-    className: inputClassName,
-    style: getSingleLineTextInputStyle([resolvedStyles.input, styles?.input]),
+    ...(harmonyInputStyles
+      ? { style: inputStyle }
+      : { className: inputClassName, style: inputStyle }),
   } as TextInputProps & RefAttributes<ComponentRef<typeof TextInput>>)
   const contentChildren = (
     <>
@@ -163,8 +191,7 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
             View,
             {
               testID: testID === undefined ? undefined : testID + '-prefix',
-              className: prefixClassName,
-              style: [resolvedStyles.prefix, styles?.prefix],
+              ...viewClassProps(prefixClassName, [resolvedStyles.prefix, styles?.prefix]),
             } as ViewProps,
             renderTextContent(renderedPrefix),
           )
@@ -175,8 +202,7 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
             View,
             {
               testID: testID === undefined ? undefined : testID + '-suffix',
-              className: suffixClassName,
-              style: [resolvedStyles.suffix, styles?.suffix],
+              ...viewClassProps(suffixClassName, [resolvedStyles.suffix, styles?.suffix]),
             } as ViewProps,
             renderTextContent(suffix),
           )
@@ -188,8 +214,7 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
         Pressable,
         {
           testID: testID === undefined ? undefined : testID + '-content',
-          className: contentClassName,
-          style: [resolvedStyles.content, styles?.content],
+          ...viewClassProps(contentClassName, [resolvedStyles.content, styles?.content]),
           onPress,
           disabled,
           accessible: textInputProps.accessible ?? true,
@@ -210,8 +235,7 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
         View,
         {
           testID: testID === undefined ? undefined : testID + '-content',
-          className: contentClassName,
-          style: [resolvedStyles.content, styles?.content],
+          ...viewClassProps(contentClassName, [resolvedStyles.content, styles?.content]),
         } as ViewProps,
         contentChildren,
       )
@@ -220,15 +244,13 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
     View,
     {
       testID: testID === undefined ? undefined : testID + '-root',
-      className: rootClassName,
-      style: [styles?.root, style],
+      ...viewClassProps(rootClassName, [styles?.root, style]),
     } as ViewProps,
     createElement(
       View,
       {
         testID: testID === undefined ? undefined : testID + '-container',
-        className: containerClassName,
-        style: [resolvedStyles.container, styles?.container],
+        ...viewClassProps(containerClassName, [resolvedStyles.container, styles?.container]),
       } as ViewProps,
       content,
       clearable && currentValue.length > 0
@@ -236,8 +258,7 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
             Pressable,
             {
               testID: testID === undefined ? undefined : testID + '-clear',
-              className: clearClassName,
-              style: [resolvedStyles.clear, styles?.clear],
+              ...viewClassProps(clearClassName, [resolvedStyles.clear, styles?.clear]),
               onPress: handleClear,
               disabled,
               hitSlop: 4,
@@ -259,17 +280,16 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
           Pressable,
           {
             testID: testID === undefined ? undefined : testID + '-cancel',
-            className: cancelClassName,
-            style: [resolvedStyles.cancel, styles?.cancel],
+            ...viewClassProps(cancelClassName, [resolvedStyles.cancel, styles?.cancel]),
             onPress: onCancel,
             disabled,
             accessibilityRole: 'button',
             accessibilityState: { disabled },
           } as PressableProps,
-          renderTextContent(cancelText, {
-            className: cancelTextClassName,
-            style: [resolvedStyles.cancelText, styles?.cancelText],
-          }),
+          renderTextContent(
+            cancelText,
+            textClassProps(cancelTextClassName, [resolvedStyles.cancelText, styles?.cancelText]),
+          ),
         )
       : null,
   )
