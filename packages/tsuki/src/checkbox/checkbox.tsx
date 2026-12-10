@@ -8,6 +8,8 @@ import type { PressableRuntimeProps } from '../pressable/types'
 import { renderSelectionLabel } from '../selection/content'
 import { resolveSelectionButtonClasses } from '../selection/button-layout'
 import { SelectionMark } from '../selection/selection-mark'
+import { isHarmony } from '../style/harmony/is-harmony'
+import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { semanticClassName } from '../style/semantic'
 import { TextClassContext } from '../text/context'
 import { useTsukiTheme } from '../theme/theme'
@@ -127,8 +129,9 @@ export const CheckboxRoot = forwardRef<ComponentRef<typeof Pressable>, CheckboxP
           View,
           {
             accessible: false,
-            className: indicatorClassName,
-            style: indicatorStyle,
+            ...(isHarmony()
+              ? { style: [resolveClassName(indicatorClassName).view, indicatorStyle] }
+              : { className: indicatorClassName, style: indicatorStyle }),
             testID: pressableProps.testID ? `${pressableProps.testID}-indicator` : undefined,
           } as ViewProps & { className?: string },
           isChecked || indeterminate
@@ -157,8 +160,9 @@ export const CheckboxRoot = forwardRef<ComponentRef<typeof Pressable>, CheckboxP
         disabled: isDisabled,
         onPress: handlePress,
         feedback: { mode: 'opacity' },
-        className: rootClassName,
-        style: [styles?.root, style],
+        ...(isHarmony()
+          ? { style: [styles?.root, resolveClassName(rootClassName).view, style] }
+          : { className: rootClassName, style: [styles?.root, style] }),
         accessibilityRole: accessibilityRole ?? 'checkbox',
         accessibilityState: {
           ...accessibilityState,
