@@ -10,17 +10,32 @@ export interface HarmonyClassNameStyles {
 const COLOR_PROPERTIES = ['backgroundColor', 'borderColor', 'color'] as const
 
 /**
- * Utilities used by tsuki components that the class-map generator does not
- * emit yet (no preset value for `transparent`/`auto`, no `min-*` support).
- * Kept here as a minimal fallback so HarmonyOS does not warn on them.
+ * Fallback utilities used by tsuki components that the class-map generator
+ * cannot emit yet (no preset value for `transparent`/`auto`, no `min-*`,
+ * inset or arbitrary percentage support). Merged from the harmony component
+ * batches; keep values in sync with the light theme defaults.
  */
 const FALLBACK_CLASS_MAP: Record<string, HarmonyStyleEntry> = {
   'bg-transparent': { view: { backgroundColor: 'transparent' } },
   'h-auto': { view: { height: 'auto' } },
+  'bottom-0': { view: { bottom: 0 } },
+  'left-0': { view: { left: 0 } },
+  'right-0': { view: { right: 0 } },
+  'top-0': { view: { top: 0 } },
+  'left-[20%]': { view: { left: '20%' } },
+  'right-[20%]': { view: { right: '20%' } },
+  'max-w-[40%]': { view: { maxWidth: '40%' } },
+  'max-w-[50%]': { view: { maxWidth: '50%' } },
   'min-h-7': { view: { minHeight: 28 } },
+  'min-h-11': { view: { minHeight: 44 } },
   'min-h-tsuki-input': { view: { minHeight: 44 } },
+  'min-h-tsuki-cell-min-height': { view: { minHeight: 44 } },
+  'min-h-tsuki-cell-large-min-height': { view: { minHeight: 56 } },
   'min-w-0': { view: { minWidth: 0 } },
   'min-w-7': { view: { minWidth: 28 } },
+  // SearchBar passes `placeholderTextColor` explicitly; the variant has no
+  // independent runtime style, so map it to an empty entry.
+  'placeholder:text-tsuki-muted': {},
 }
 
 function parseHexColor(value: string): [number, number, number] | undefined {

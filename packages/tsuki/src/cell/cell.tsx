@@ -6,6 +6,8 @@ import { Divider } from '../divider'
 import { PressableRuntime } from '../pressable/pressable'
 import type { PressableRuntimeProps } from '../pressable/types'
 import { cn } from '../style/cn'
+import { isHarmony } from '../style/harmony/is-harmony'
+import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { semanticClassName } from '../style/semantic'
 import { useTsukiTheme } from '../theme/theme'
 import { CellLayout } from './cell-layout'
@@ -70,12 +72,13 @@ export const CellRoot = forwardRef<ComponentRef<typeof View>, CellProps>(functio
     ['bg-tsuki-surface', disabled ? 'opacity-tsuki-cell-disabled-opacity' : undefined],
     className,
   )
-  const rootStyle = [styles?.root, style]
+  const rootStyle = isHarmony()
+    ? [resolveClassName(rootClassName).view, styles?.root, style]
+    : [styles?.root, style]
   const commonProps = {
     ...viewProps,
     ref,
-    className: rootClassName,
-    style: rootStyle,
+    ...(isHarmony() ? { style: rootStyle } : { className: rootClassName, style: rootStyle }),
     role,
     accessibilityRole:
       accessibilityRole ?? (interactive && role === undefined ? 'button' : undefined),

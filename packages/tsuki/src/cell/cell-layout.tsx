@@ -1,8 +1,10 @@
 import { createElement } from 'react'
 import { View } from 'react-native'
-import type { ViewProps } from 'react-native'
+import type { StyleProp, TextStyle, ViewProps } from 'react-native'
 import { Icon } from '../icon'
 import { cn } from '../style/cn'
+import { isHarmony } from '../style/harmony/is-harmony'
+import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { semanticClassName } from '../style/semantic'
 import { useTsukiTheme } from '../theme/theme'
 import { hasContent, renderCellText } from './normalize'
@@ -20,6 +22,10 @@ const alignments = {
   right: ['justify-end', 'text-right'],
 } as const
 const arrowRotation = { up: -90, down: 90, left: undefined, right: undefined }
+
+function textClassProps(className: string, style?: StyleProp<TextStyle>) {
+  return isHarmony() ? { style: [resolveClassName(className).text, style] } : { className, style }
+}
 
 export function CellLayout({
   leading,
@@ -78,27 +84,29 @@ export function CellLayout({
   const alignmentClass = center ? 'items-center' : 'items-start'
 
   function slotViewProps(slot: ViewSlot, baseClasses: string, extra?: ViewProps): ViewProps {
+    const className = semanticClassName(classNames, slot, baseClasses)
     return {
       ...extra,
-      className: semanticClassName(classNames, slot, baseClasses),
-      style: styles?.[slot],
+      ...(isHarmony()
+        ? { style: [resolveClassName(className).view, styles?.[slot]] }
+        : { className, style: styles?.[slot] }),
     } as ViewProps
   }
 
   function slotTextProps(slot: TextSlot, colorClass: string, numberOfLines?: number) {
     const isDescription = slot === 'description'
+    const className = semanticClassName(classNames, slot, [
+      'shrink',
+      colorClass,
+      isDescription ? 'text-tsuki-cell-description-font-size' : fontSizeClass,
+      isDescription
+        ? 'leading-tsuki-cell-description-line-height'
+        : 'leading-tsuki-cell-line-height',
+      slot === 'value' ? textAlignClass : undefined,
+    ])
     return {
       numberOfLines,
-      className: semanticClassName(classNames, slot, [
-        'shrink',
-        colorClass,
-        isDescription ? 'text-tsuki-cell-description-font-size' : fontSizeClass,
-        isDescription
-          ? 'leading-tsuki-cell-description-line-height'
-          : 'leading-tsuki-cell-line-height',
-        slot === 'value' ? textAlignClass : undefined,
-      ]),
-      style: styles?.[slot],
+      ...textClassProps(className, styles?.[slot]),
     }
   }
 
@@ -118,9 +126,12 @@ export function CellLayout({
       ? createElement(
           View,
           slotViewProps('leading', 'shrink-0 max-w-[40%]'),
-          renderCellText(leading, {
-            className: cn('text-tsuki-foreground leading-tsuki-cell-line-height', fontSizeClass),
-          }),
+          renderCellText(
+            leading,
+            textClassProps(
+              cn('text-tsuki-foreground leading-tsuki-cell-line-height', fontSizeClass),
+            ),
+          ),
         )
       : null,
     createElement(
