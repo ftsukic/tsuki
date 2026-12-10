@@ -3,6 +3,8 @@ import type { ComponentRef, RefAttributes } from 'react'
 import { Platform, Pressable, TextInput, View } from 'react-native'
 import type { PressableProps, TextInputProps, ViewProps } from 'react-native'
 import { Icon } from '../icon'
+import { isHarmony } from '../style/harmony/is-harmony'
+import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { semanticClassName } from '../style/semantic'
 import { getSingleLineTextInputStyle } from '../style/single-line-text-input'
 import { renderTextContent } from '../text/render-text'
@@ -125,10 +127,19 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
       ...accessibilityState,
       disabled: disabled || accessibilityState?.disabled,
     },
-    className: inputClassName,
+    ...(isHarmony()
+      ? {
+          style: [
+            resolveClassName(inputClassName).text,
+            isMultiline ? styles?.input : getSingleLineTextInputStyle(styles?.input),
+          ],
+        }
+      : {
+          className: inputClassName,
+          style: isMultiline ? styles?.input : getSingleLineTextInputStyle(styles?.input),
+        }),
     editable: disabled || readOnly ? false : editable,
     readOnly,
-    style: isMultiline ? styles?.input : getSingleLineTextInputStyle(styles?.input),
   } as TextInputProps & RefAttributes<ComponentRef<typeof TextInput>>)
 
   const accessories = [
@@ -137,9 +148,18 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
           View,
           {
             key: 'prefix',
-            className: semanticClassName(classNames, 'prefix', 'mr-2'),
-            style: styles?.prefix,
-          } as ViewProps,
+            ...(isHarmony()
+              ? {
+                  style: [
+                    resolveClassName(semanticClassName(classNames, 'prefix', 'mr-2')).view,
+                    styles?.prefix,
+                  ],
+                }
+              : {
+                  className: semanticClassName(classNames, 'prefix', 'mr-2'),
+                  style: styles?.prefix,
+                }),
+          } as ViewProps & { key: string },
           prefix,
         )
       : null,
@@ -150,17 +170,32 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
           {
             key: 'clear',
             testID: textInputProps.testID ? `${textInputProps.testID}-clear` : undefined,
-            className: semanticClassName(
-              classNames,
-              'clear',
-              'ml-2 min-h-7 min-w-7 items-center justify-center',
-            ),
-            style: styles?.clear,
+            ...(isHarmony()
+              ? {
+                  style: [
+                    resolveClassName(
+                      semanticClassName(
+                        classNames,
+                        'clear',
+                        'ml-2 min-h-7 min-w-7 items-center justify-center',
+                      ),
+                    ).view,
+                    styles?.clear,
+                  ],
+                }
+              : {
+                  className: semanticClassName(
+                    classNames,
+                    'clear',
+                    'ml-2 min-h-7 min-w-7 items-center justify-center',
+                  ),
+                  style: styles?.clear,
+                }),
             onPress: handleClear,
             hitSlop: 4,
             accessibilityRole: 'button',
             accessibilityLabel: '清除输入',
-          } as PressableProps,
+          } as PressableProps & { key: string },
           renderTextContent(
             customClearIcon === undefined
               ? createElement(Icon, {
@@ -182,19 +217,34 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
             testID: textInputProps.testID
               ? `${textInputProps.testID}-visibility-toggle`
               : undefined,
-            className: semanticClassName(
-              classNames,
-              'visibilityToggle',
-              'ml-2 min-h-7 min-w-7 items-center justify-center',
-            ),
-            style: styles?.visibilityToggle,
+            ...(isHarmony()
+              ? {
+                  style: [
+                    resolveClassName(
+                      semanticClassName(
+                        classNames,
+                        'visibilityToggle',
+                        'ml-2 min-h-7 min-w-7 items-center justify-center',
+                      ),
+                    ).view,
+                    styles?.visibilityToggle,
+                  ],
+                }
+              : {
+                  className: semanticClassName(
+                    classNames,
+                    'visibilityToggle',
+                    'ml-2 min-h-7 min-w-7 items-center justify-center',
+                  ),
+                  style: styles?.visibilityToggle,
+                }),
             onPress: handleVisibilityToggle,
             disabled: !isEditable,
             hitSlop: 4,
             accessibilityRole: 'button',
             accessibilityLabel: isPasswordVisible ? '隐藏密码' : '显示密码',
             accessibilityState: { disabled: !isEditable },
-          } as PressableProps,
+          } as PressableProps & { key: string },
           renderTextContent(
             visibilityOptions?.iconRender
               ? visibilityOptions.iconRender(isPasswordVisible)
@@ -215,9 +265,18 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
           View,
           {
             key: 'suffix',
-            className: semanticClassName(classNames, 'suffix', 'ml-2'),
-            style: styles?.suffix,
-          } as ViewProps,
+            ...(isHarmony()
+              ? {
+                  style: [
+                    resolveClassName(semanticClassName(classNames, 'suffix', 'ml-2')).view,
+                    styles?.suffix,
+                  ],
+                }
+              : {
+                  className: semanticClassName(classNames, 'suffix', 'ml-2'),
+                  style: styles?.suffix,
+                }),
+          } as ViewProps & { key: string },
           suffix,
         )
       : null,
@@ -226,12 +285,24 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
   return createElement(
     View,
     // NativeWind v4 and v5 resolve this inline style after the className utilities.
-    { className: rootClassName, style: [styles?.root, style] } as ViewProps,
+    {
+      ...(isHarmony()
+        ? { style: [styles?.root, resolveClassName(rootClassName).view, style] }
+        : { className: rootClassName, style: [styles?.root, style] }),
+    } as ViewProps,
     showCount
       ? createElement(
           View,
           {
-            className: `w-full flex-row ${isMultiline ? 'items-start' : 'items-center'}`,
+            ...(isHarmony()
+              ? {
+                  style: resolveClassName(
+                    `w-full flex-row ${isMultiline ? 'items-start' : 'items-center'}`,
+                  ).view,
+                }
+              : {
+                  className: `w-full flex-row ${isMultiline ? 'items-start' : 'items-center'}`,
+                }),
           } as ViewProps & { className?: string },
           ...accessories,
         )
@@ -239,7 +310,11 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
     countContent != null && countContent !== false
       ? createElement(
           View,
-          { className: 'w-full items-end pt-1' } as ViewProps & { className?: string },
+          {
+            ...(isHarmony()
+              ? { style: resolveClassName('w-full items-end pt-1').view }
+              : { className: 'w-full items-end pt-1' }),
+          } as ViewProps & { className?: string },
           renderTextContent(countContent, {
             className: semanticClassName(classNames, 'count', 'text-xs text-tsuki-muted'),
             style: styles?.count,

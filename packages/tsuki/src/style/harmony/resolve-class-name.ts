@@ -9,6 +9,20 @@ export interface HarmonyClassNameStyles {
 
 const COLOR_PROPERTIES = ['backgroundColor', 'borderColor', 'color'] as const
 
+/**
+ * Utilities used by tsuki components that the class-map generator does not
+ * emit yet (no preset value for `transparent`/`auto`, no `min-*` support).
+ * Kept here as a minimal fallback so HarmonyOS does not warn on them.
+ */
+const FALLBACK_CLASS_MAP: Record<string, HarmonyStyleEntry> = {
+  'bg-transparent': { view: { backgroundColor: 'transparent' } },
+  'h-auto': { view: { height: 'auto' } },
+  'min-h-7': { view: { minHeight: 28 } },
+  'min-h-tsuki-input': { view: { minHeight: 44 } },
+  'min-w-0': { view: { minWidth: 0 } },
+  'min-w-7': { view: { minWidth: 28 } },
+}
+
 function parseHexColor(value: string): [number, number, number] | undefined {
   const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value)
   if (!match) return undefined
@@ -59,7 +73,7 @@ function applyAlpha(entry: HarmonyStyleEntry, alpha: number): HarmonyStyleEntry 
 }
 
 function lookupClass(className: string): HarmonyStyleEntry | undefined {
-  const exact = HARMONY_CLASS_MAP[className]
+  const exact = HARMONY_CLASS_MAP[className] ?? FALLBACK_CLASS_MAP[className]
   if (exact) return exact
 
   const slash = className.lastIndexOf('/')
