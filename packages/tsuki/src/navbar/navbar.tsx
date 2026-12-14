@@ -1,15 +1,25 @@
 import { createElement, forwardRef, useContext } from 'react'
 import type { ComponentRef, ReactNode, RefAttributes } from 'react'
 import { Pressable, View } from 'react-native'
-import type { PressableProps, StyleProp, TextStyle, ViewProps } from 'react-native'
+import type { PressableProps, StyleProp, TextStyle, ViewProps, ViewStyle } from 'react-native'
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import { Divider } from '../divider'
 import { Icon } from '../icon'
+import { isHarmony } from '../style/harmony/is-harmony'
+import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { semanticClassName } from '../style/semantic'
 import { renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme/theme'
 import { getNavbarInsetStyle } from './style'
 import type { NavbarProps } from './types'
+
+function textClassProps(className: string, style?: StyleProp<TextStyle>) {
+  return isHarmony() ? { style: [resolveClassName(className).text, style] } : { className, style }
+}
+
+function viewClassProps(className?: string, style?: StyleProp<ViewStyle>) {
+  return isHarmony() ? { style: [resolveClassName(className).view, style] } : { className, style }
+}
 
 function renderTitleContent(
   content: ReactNode,
@@ -19,10 +29,9 @@ function renderTitleContent(
 ) {
   if (content == null) return null
   return renderTextContent(content, {
-    className,
+    ...textClassProps(className, style),
     ellipsizeMode: 'tail',
     numberOfLines: 1,
-    style,
     testID,
   })
 }
@@ -132,9 +141,8 @@ export const Navbar = forwardRef<ComponentRef<typeof View>, NavbarProps>(functio
       : createElement(
           View,
           {
-            className: classNames?.backIcon,
+            ...viewClassProps(classNames?.backIcon, styles?.backIcon),
             pointerEvents: 'none',
-            style: styles?.backIcon,
             testID: testID === undefined ? undefined : `${testID}-back-icon`,
           } as ViewProps & { className?: string },
           renderTextContent(backIcon, {
@@ -152,33 +160,35 @@ export const Navbar = forwardRef<ComponentRef<typeof View>, NavbarProps>(functio
             disabled: backDisabled,
             hitSlop: 8,
             onPress: onBack,
-            className: backButtonClassName,
-            style: styles?.backButton,
+            ...viewClassProps(backButtonClassName, styles?.backButton),
             testID: testID === undefined ? undefined : `${testID}-back`,
           } as PressableProps & { className?: string },
           backIconContent,
           backText == null
             ? null
             : renderTextContent(backText, {
-                className: backTextClassName,
+                ...textClassProps(backTextClassName, [
+                  { color: theme.semantic.colorForeground },
+                  styles?.backText,
+                ]),
                 ellipsizeMode: 'tail',
                 numberOfLines: 1,
-                style: [{ color: theme.semantic.colorForeground }, styles?.backText],
                 testID: testID === undefined ? undefined : `${testID}-back-text`,
               }),
         )
-      : renderTextContent(leftContent, {
-          className: 'text-tsuki-navbar-action text-tsuki-foreground',
-          style: { color: theme.semantic.colorForeground },
-        })
+      : renderTextContent(
+          leftContent,
+          textClassProps('text-tsuki-navbar-action text-tsuki-foreground', {
+            color: theme.semantic.colorForeground,
+          }),
+        )
 
   const titleContent = showTitle
     ? createElement(
         View,
         {
-          className: titleClassName,
+          ...viewClassProps(titleClassName, styles?.title),
           pointerEvents: align === 'center' ? 'none' : 'box-none',
-          style: styles?.title,
           testID: testID === undefined ? undefined : `${testID}-title`,
         } as ViewProps & { className?: string },
         renderTitleContent(
@@ -192,8 +202,7 @@ export const Navbar = forwardRef<ComponentRef<typeof View>, NavbarProps>(functio
           : createElement(
               View,
               {
-                className: subtitleClassName,
-                style: styles?.subtitle,
+                ...viewClassProps(subtitleClassName, styles?.subtitle),
                 testID: testID === undefined ? undefined : `${testID}-subtitle`,
               } as ViewProps & { className?: string },
               renderTitleContent(
@@ -210,14 +219,13 @@ export const Navbar = forwardRef<ComponentRef<typeof View>, NavbarProps>(functio
     ? createElement(
         View,
         {
-          className: leftClassName,
-          pointerEvents: align === 'center' ? 'box-none' : 'auto',
-          style: [
+          ...viewClassProps(leftClassName, [
             align === 'center'
               ? { paddingHorizontal: theme.components.Navbar.horizontalPadding }
               : undefined,
             styles?.left,
-          ],
+          ]),
+          pointerEvents: align === 'center' ? 'box-none' : 'auto',
           testID: testID === undefined ? undefined : `${testID}-left`,
         } as ViewProps & { className?: string },
         backButton,
@@ -227,19 +235,20 @@ export const Navbar = forwardRef<ComponentRef<typeof View>, NavbarProps>(functio
     ? createElement(
         View,
         {
-          className: rightClassName,
-          style: [
+          ...viewClassProps(rightClassName, [
             align === 'center'
               ? { paddingHorizontal: theme.components.Navbar.horizontalPadding }
               : undefined,
             styles?.right,
-          ],
+          ]),
           testID: testID === undefined ? undefined : `${testID}-right`,
         } as ViewProps & { className?: string },
-        renderTextContent(rightContent, {
-          className: 'text-tsuki-navbar-action text-tsuki-primary',
-          style: { color: theme.semantic.colorPrimary },
-        }),
+        renderTextContent(
+          rightContent,
+          textClassProps('text-tsuki-navbar-action text-tsuki-primary', {
+            color: theme.semantic.colorPrimary,
+          }),
+        ),
       )
     : null
 
@@ -249,21 +258,18 @@ export const Navbar = forwardRef<ComponentRef<typeof View>, NavbarProps>(functio
       ...viewProps,
       ref,
       accessibilityRole: accessibilityRole ?? 'header',
-      className: rootClassName,
-      style: [
+      ...viewClassProps(rootClassName, [
         transparent ? undefined : { backgroundColor: theme.semantic.colorBackground },
         getNavbarInsetStyle(safeAreaInsetTop, safeAreaInsets?.top ?? 0),
         styles?.root,
         style,
-      ],
+      ]),
       testID,
     } as ViewProps & RefAttributes<ComponentRef<typeof View>> & { className?: string },
     createElement(
       View,
       {
-        className: barClassName,
-        pointerEvents: 'box-none',
-        style: [
+        ...viewClassProps(barClassName, [
           {
             minHeight: theme.components.Navbar.height,
             ...(align === 'left'
@@ -271,7 +277,8 @@ export const Navbar = forwardRef<ComponentRef<typeof View>, NavbarProps>(functio
               : undefined),
           },
           styles?.bar,
-        ],
+        ]),
+        pointerEvents: 'box-none',
         testID: testID === undefined ? undefined : `${testID}-bar`,
       } as ViewProps & { className?: string },
       leftSlot,

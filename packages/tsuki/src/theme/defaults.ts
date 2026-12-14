@@ -187,7 +187,7 @@ const THEMES: Record<ThemeScheme, ResolvedTheme> = {
 }
 
 export function getDefaultTheme(scheme: ThemeScheme): ResolvedTheme {
-  const theme = THEMES[scheme]
+  const theme = THEMES[scheme] ?? THEMES.light
   return {
     scheme,
     motion: { ...theme.motion },

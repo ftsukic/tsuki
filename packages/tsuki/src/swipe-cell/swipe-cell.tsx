@@ -20,6 +20,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
+import { isHarmony } from '../style/harmony/is-harmony'
+import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { useTsukiTheme } from '../theme'
 import { SwipeCellAction } from './swipe-cell-action'
 import { SwipeCellGroupContext } from './context'
@@ -86,6 +88,7 @@ export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function Swipe
     id: explicitId,
     children,
     actions,
+    className,
     leftActions,
     rightActions,
     leftAction,
@@ -356,7 +359,16 @@ export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function Swipe
       ref={rootRef}
       collapsable={false}
       testID={testID}
-      style={[resolvedStyles.root, semanticStyles?.root, style]}
+      {...(isHarmony()
+        ? {
+            style: [
+              resolvedStyles.root,
+              resolveClassName(className).view,
+              semanticStyles?.root,
+              style,
+            ],
+          }
+        : { className, style: [resolvedStyles.root, semanticStyles?.root, style] })}
     >
       <View pointerEvents="box-none" style={[resolvedStyles.actions, semanticStyles?.actions]}>
         {hasLeftAction ? (

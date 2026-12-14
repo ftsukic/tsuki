@@ -1,11 +1,17 @@
 import type { ReactNode } from 'react'
 import { createElement } from 'react'
 import { View } from 'react-native'
-import type { ViewProps } from 'react-native'
+import type { StyleProp, ViewProps, ViewStyle } from 'react-native'
 import { Button } from '../button'
 import { cn } from '../style/cn'
+import { isHarmony } from '../style/harmony/is-harmony'
+import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { semanticClassName } from '../style/semantic'
 import type { DialogAction, DialogClassNames, DialogStyles, DialogTheme } from './types'
+
+function slotClassProps(className: string, style?: StyleProp<ViewStyle>) {
+  return isHarmony() ? { style: [resolveClassName(className).view, style] } : { className, style }
+}
 
 interface DialogActionsProps {
   theme: DialogTheme
@@ -46,29 +52,33 @@ export function DialogActions({
   return createElement(
     View,
     {
-      className: semanticClassName(
-        classNames,
-        'footer',
-        roundButtons
-          ? 'flex-row gap-2 min-h-tsuki-dialog-button px-tsuki-dialog-content pb-tsuki-dialog-content'
-          : 'flex-row min-h-tsuki-dialog-button border-t border-tsuki-border',
+      ...slotClassProps(
+        semanticClassName(
+          classNames,
+          'footer',
+          roundButtons
+            ? 'flex-row gap-2 min-h-tsuki-dialog-button px-tsuki-dialog-content pb-tsuki-dialog-content'
+            : 'flex-row min-h-tsuki-dialog-button border-t border-tsuki-border',
+        ),
+        styles?.footer,
       ),
-      style: styles?.footer,
       testID: 'dialog-footer',
     } as ViewProps,
     showCancelButton ? (
       <Button
-        className={cn(
-          'flex-1 min-w-0 h-tsuki-dialog-button',
-          roundButtons ? 'rounded-full' : 'rounded-none',
-          hasBothButtons && !roundButtons ? 'border-r border-tsuki-border' : undefined,
-          classNames?.cancelButton,
+        {...slotClassProps(
+          cn(
+            'flex-1 min-w-0 h-tsuki-dialog-button',
+            roundButtons ? 'rounded-full' : 'rounded-none',
+            hasBothButtons && !roundButtons ? 'border-r border-tsuki-border' : undefined,
+            classNames?.cancelButton,
+          ),
+          styles?.cancelButton,
         )}
         disabled={cancelButtonDisabled || busy}
         loading={pendingAction === 'cancel'}
         onPress={onCancel}
         size="medium"
-        style={styles?.cancelButton}
         testID="dialog-cancel-button"
         variant={roundButtons ? 'outlined' : 'ghost'}
       >
@@ -77,16 +87,18 @@ export function DialogActions({
     ) : null,
     showConfirmButton ? (
       <Button
-        className={cn(
-          'flex-1 min-w-0 h-tsuki-dialog-button',
-          roundButtons ? 'rounded-full' : 'rounded-none',
-          classNames?.confirmButton,
+        {...slotClassProps(
+          cn(
+            'flex-1 min-w-0 h-tsuki-dialog-button',
+            roundButtons ? 'rounded-full' : 'rounded-none',
+            classNames?.confirmButton,
+          ),
+          styles?.confirmButton,
         )}
         disabled={confirmButtonDisabled || busy}
         loading={pendingAction === 'confirm'}
         onPress={onConfirm}
         size="medium"
-        style={styles?.confirmButton}
         testID="dialog-confirm-button"
         variant={roundButtons ? 'solid' : 'ghost'}
       >

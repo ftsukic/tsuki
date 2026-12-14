@@ -52,6 +52,7 @@ export interface SwipeCellSemanticStyles {
  * This component is a compatibility port and does not receive new styling.
  */
 export interface SwipeCellProps extends Omit<ViewProps, 'children' | 'style'> {
+  className?: string
   id?: string
   children?: ReactNode
   actions?: SwipeCellActionItem[]
@@ -76,4 +77,5 @@ export interface SwipeCellProps extends Omit<ViewProps, 'children' | 'style'> {
 /** @deprecated Use `SwipeCellGroup` only while migrating off the beta.1 surface. */
 export interface SwipeCellGroupProps extends Omit<ViewProps, 'children'> {
   children?: ReactNode
+  className?: string
 }

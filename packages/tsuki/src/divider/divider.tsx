@@ -3,6 +3,8 @@ import type { ComponentRef, RefAttributes } from 'react'
 import { View } from 'react-native'
 import type { ViewProps, ViewStyle } from 'react-native'
 import { cn } from '../style/cn'
+import { isHarmony } from '../style/harmony/is-harmony'
+import { resolveClassName } from '../style/harmony/resolve-class-name'
 import type { DividerProps } from './types'
 
 export const Divider = forwardRef<ComponentRef<typeof View>, DividerProps>(function Divider(
@@ -32,6 +34,12 @@ export const Divider = forwardRef<ComponentRef<typeof View>, DividerProps>(funct
     else propStyle.marginVertical = inset
   }
   const hasPropStyle = Object.keys(propStyle).length > 0
+  const resolvedClassName = cn(
+    'self-stretch bg-tsuki-border',
+    horizontal ? 'h-tsuki-divider' : 'w-tsuki-divider',
+    className,
+  )
+  const harmonyStyle = isHarmony() ? resolveClassName(resolvedClassName).view : undefined
 
   const props = {
     accessible: true,
@@ -40,12 +48,9 @@ export const Divider = forwardRef<ComponentRef<typeof View>, DividerProps>(funct
     role: role ?? (accessibilityRole === undefined ? 'separator' : undefined),
     accessibilityRole,
     pointerEvents,
-    className: cn(
-      'self-stretch bg-tsuki-border',
-      horizontal ? 'h-tsuki-divider' : 'w-tsuki-divider',
-      className,
-    ),
-    style: hasPropStyle ? [propStyle, style] : style,
+    ...(isHarmony()
+      ? { style: hasPropStyle ? [propStyle, harmonyStyle, style] : [harmonyStyle, style] }
+      : { className: resolvedClassName, style: hasPropStyle ? [propStyle, style] : style }),
   } as ViewProps & RefAttributes<ComponentRef<typeof View>> & { className?: string }
 
   return createElement(View, props)
