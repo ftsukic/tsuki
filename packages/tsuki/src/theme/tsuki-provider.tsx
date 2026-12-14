@@ -18,12 +18,21 @@ import { serializeTheme } from './serialize-theme'
 import type { ResolvedTheme, ThemeConfig, ThemeScheme, ThemeScopeRenderer } from './types'
 
 export interface TsukiProviderProps extends PropsWithChildren {
-  scheme: ThemeScheme
+  /**
+   * Active color scheme. Defaults to `light` so hosts that only pass a
+   * `theme` (for example the Harmony app) keep working.
+   */
+  scheme?: ThemeScheme
   theme?: ThemeConfig
   renderThemeScope?: ThemeScopeRenderer
 }
 
-export function TsukiProvider({ children, scheme, theme, renderThemeScope }: TsukiProviderProps) {
+export function TsukiProvider({
+  children,
+  scheme = 'light',
+  theme,
+  renderThemeScope,
+}: TsukiProviderProps) {
   const inheritedRegistry = useContext(OverlayRegistryContext)
   const inheritedThemeScope = useContext(OverlayThemeScopeContext)
   const inheritedGeometry = useContext(OverlayHostGeometryContext)
