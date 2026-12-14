@@ -5,7 +5,7 @@ const nativeConfig = {
   rootDir: __dirname,
   preset: '@react-native/jest-preset',
   resolver: 'react-native-reanimated/jest/resolver',
-  roots: ['<rootDir>/bak/src'],
+  roots: ['<rootDir>/bak/src', '<rootDir>/src/__tests__/compat'],
   testMatch: ['**/*.test.ts', '**/*.test.tsx'],
   // This v1 package-entry contract targets a manifest absent from the archive.
   testPathIgnorePatterns: [

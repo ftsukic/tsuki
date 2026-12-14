@@ -350,6 +350,26 @@
       "fixturePath": "packages/tsuki/src/dropdown/__fixtures__/overview.tsx"
     },
     {
+      "id": "flex-v2",
+      "component": "flex",
+      "title": "Flex",
+      "description": "Deprecated beta.1 layout wrapper retained for compatibility consumers.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 34,
+      "fixturePath": "packages/tsuki/src/flex/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "swipe-cell-v2",
+      "component": "swipe-cell",
+      "title": "SwipeCell",
+      "description": "Deprecated beta.1 swipe actions retained for compatibility consumers.",
+      "version": "v2",
+      "category": "Tsuki v2",
+      "order": 35,
+      "fixturePath": "packages/tsuki/src/swipe-cell/__fixtures__/overview.tsx"
+    },
+    {
       "id": "button",
       "component": "button",
       "title": "Button",
