@@ -1,6 +1,6 @@
 /**
- * @title Custom Class
- * @description Replaces the default line height and border color with semantic utility classes.
+ * @title 自定义类名
+ * @description 通过语义工具类设置分隔线厚度和边框颜色。
  */
 
 import { Divider, Text } from '@ftsukic/tsuki'

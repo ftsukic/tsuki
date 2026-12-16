@@ -1,6 +1,6 @@
 /**
- * @title Theme
- * @description Uses ConfigProvider to make the theme-default divider thickness visibly larger.
+ * @title 主题
+ * @description 通过 ConfigProvider 增大主题默认分隔线的厚度。
  */
 
 import { ConfigProvider, Divider, Text } from '@ftsukic/tsuki'

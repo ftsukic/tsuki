@@ -1,6 +1,6 @@
 /**
- * @title Basic
- * @description Renders an icon by its built-in name.
+ * @title 基础用法
+ * @description 通过内置名称显示图标。
  */
 
 import { Icon } from '@ftsukic/tsuki'

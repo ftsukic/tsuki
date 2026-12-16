@@ -1,6 +1,6 @@
 /**
- * @title Options
- * @description Uses the semantic primary color, a thicker line, and horizontal inset.
+ * @title 样式选项
+ * @description 使用语义主色、较粗线条和水平内缩间距。
  */
 
 import { Divider, Text, useTsukiTheme } from '@ftsukic/tsuki'

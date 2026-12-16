@@ -1,6 +1,6 @@
 /**
- * @title Vertical layout
- * @description Stacks chips vertically through the flexDirection prop.
+ * @title 垂直排列
+ * @description 通过 flexDirection 属性将色块纵向排列。
  */
 import { Flex, Surface, Text } from '@ftsukic/tsuki'
 

@@ -1,6 +1,6 @@
 /**
- * @title Swipe Directions
- * @description Compares permitted swipe directions across Popup positions and adjusts over-drag resistance.
+ * @title 滑动方向
+ * @description 比较不同面板位置允许的滑动方向，并调整过度拖动阻力。
  */
 import { useState } from 'react'
 import { Button, PopupSwiper, Space, Text } from '@ftsukic/tsuki'
@@ -14,6 +14,7 @@ export default function PopupSwiperDirections() {
   const [visible, setVisible] = useState(false)
   const [locked, setLocked] = useState(false)
   const [lastDirection, setLastDirection] = useState<PopupSwipeDirection | 'None yet'>('None yet')
+  const directionLabels = { bottom: '向下', top: '向上', left: '向左', right: '向右' }
   const allowedDirections: PopupSwipeDirection[] =
     position === 'center' ? ['bottom', 'right', 'left', 'top'] : [position]
 
@@ -31,16 +32,18 @@ export default function PopupSwiperDirections() {
                 setVisible(true)
               }}
             >
-              {`Open ${nextPosition}`}
+              {`${{ bottom: '底部', top: '顶部', left: '左侧', right: '右侧', center: '居中' }[nextPosition]}面板`}
             </Button>
           ))}
         </Space>
         <Button size="small" onPress={() => setLocked((value) => !value)}>
-          {locked ? 'Resistance: 1 locked' : 'Resistance: 0.75 rubber-band'}
+          {locked ? '阻力：1（锁定）' : '阻力：0.75（橡皮筋效果）'}
         </Button>
-        <Text>Active position: {position}</Text>
-        <Text>Allowed directions: {allowedDirections.join(', ')}</Text>
-        <Text>Last swipe direction: {lastDirection}</Text>
+        <Text>当前位置：{{ bottom: '底部', top: '顶部', left: '左侧', right: '右侧', center: '居中' }[position]}</Text>
+        <Text>允许的方向：{allowedDirections.map((direction) => directionLabels[direction]).join('、')}</Text>
+        <Text>
+          最近滑动方向：{lastDirection === 'None yet' ? '尚未滑动' : directionLabels[lastDirection]}
+        </Text>
       </Space>
       <PopupSwiper
         allowSwipeDirections={allowedDirections}
@@ -56,9 +59,9 @@ export default function PopupSwiperDirections() {
         onVisibleChange={setVisible}
       >
         <View style={{ gap: 12, padding: 20 }}>
-          <Text className="text-lg font-semibold">{position} PopupSwiper</Text>
-          <Text>Drag toward {allowedDirections.join(' or ')} to dismiss.</Text>
-          <Button onPress={() => setVisible(false)}>Close sheet</Button>
+          <Text className="text-lg font-semibold">{{ bottom: '底部', top: '顶部', left: '左侧', right: '右侧', center: '居中' }[position]}滑动面板</Text>
+          <Text>向{allowedDirections.map((direction) => directionLabels[direction]).join('或')}拖动即可关闭。</Text>
+          <Button onPress={() => setVisible(false)}>关闭面板</Button>
         </View>
       </PopupSwiper>
     </>

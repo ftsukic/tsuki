@@ -1,6 +1,6 @@
 /**
- * @title Sizes
- * @description Sets the indicator size in React Native layout points.
+ * @title 尺寸
+ * @description 使用 React Native 布局点设置指示器尺寸。
  */
 import { Loading } from '@ftsukic/tsuki'
 import { View } from 'react-native'

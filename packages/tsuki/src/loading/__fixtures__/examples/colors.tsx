@@ -1,6 +1,6 @@
 /**
- * @title Colors
- * @description Customizes the indicator and label colors.
+ * @title 颜色
+ * @description 自定义指示器和标签颜色。
  */
 import { Loading, useTsukiTheme } from '@ftsukic/tsuki'
 import { View } from 'react-native'

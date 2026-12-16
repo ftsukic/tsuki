@@ -1,6 +1,6 @@
 /**
- * @title Custom
- * @description Renders and rotates an Ant Design-compatible SVG definition.
+ * @title 自定义图标
+ * @description 显示并旋转符合 Ant Design 格式的 SVG 定义。
  */
 
 import { Icon } from '@ftsukic/tsuki'

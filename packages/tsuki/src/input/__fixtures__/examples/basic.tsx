@@ -1,6 +1,6 @@
 /**
- * @title Native input behavior
- * @description Use the inherited TextInput props for value, keyboard, and accessibility behavior.
+ * @title 原生输入行为
+ * @description 使用继承的 TextInput 属性设置输入值、键盘和无障碍行为。
  */
 import { Input } from '@ftsukic/tsuki'
 import { useState } from 'react'
@@ -10,10 +10,10 @@ export default function InputBasicExample() {
 
   return (
     <Input
-      accessibilityLabel="Email address"
+      accessibilityLabel="邮箱地址"
       autoCapitalize="none"
       keyboardType="email-address"
-      placeholder="name@example.com"
+      placeholder="请输入邮箱地址"
       value={email}
       onChangeText={setEmail}
     />

@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
-import { Text, useToken } from '@ftsukic/tsuki'
-import { useMotionValue } from '@tsuki-v2/motion/useMotionValue'
+import { Text, useTsukiTheme } from '@ftsukic/tsuki'
+import { useMotionValue } from "@tsuki-v2/motion/useMotionValue"
 import { LabSection } from '../common/lab-screen'
 import { ResetButton } from '../common/reset-button'
 
 export function SharedValueLab() {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const [status, setStatus] = useState('Ready')
   const controller = useMotionValue(0)
   const animatedStyle = useAnimatedStyle(() => {
@@ -21,30 +21,30 @@ export function SharedValueLab() {
   const play = () => {
     controller.cancel()
     controller.value.set(0)
-    setStatus('One SharedValue drives three visual properties')
+    setStatus('已启动：共享值同时驱动三种视觉属性')
     controller.animateTo(1, { duration: 650 }, (finished) =>
-      setStatus(finished ? 'Opacity, scale, and translation complete' : 'Interrupted'),
+      setStatus(finished ? '透明度、缩放和平移均已完成' : '已中断'),
     )
   }
   const reset = () => {
     controller.cancel()
     controller.value.set(0)
-    setStatus('Ready')
+    setStatus('就绪')
   }
 
   return (
     <LabSection
-      title="Shared Value"
-      description="One UI-thread value drives opacity and two transforms without per-frame React state."
+      title="共享值"
+      description="单个 UI 线程值控制透明度和两种变换，无需逐帧更新 React 状态。"
     >
-      <View style={[styles.stage, { backgroundColor: token.colorBgLayout }]}>
+      <View style={[styles.stage, { backgroundColor: token.colorBackground }]}>
         <Animated.View
           style={[styles.preview, { backgroundColor: token.colorPrimary }, animatedStyle]}
         />
       </View>
       <View style={styles.actions}>
-        <ResetButton label="Play" onPress={play} />
-        <ResetButton label="Reset" onPress={reset} />
+        <ResetButton label="播放" onPress={play} />
+        <ResetButton label="重置" onPress={reset} />
       </View>
       <Text>{status}</Text>
     </LabSection>

@@ -1,6 +1,6 @@
 /**
- * @title Interactive
- * @description Compares an enabled counter icon with a disabled icon controlled by a toggle.
+ * @title 交互状态
+ * @description 比较可交互的计数图标与可切换禁用状态的图标。
  */
 import { Button, Icon, Text } from '@ftsukic/tsuki'
 import { useState } from 'react'

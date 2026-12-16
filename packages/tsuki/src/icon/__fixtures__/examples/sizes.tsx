@@ -1,6 +1,6 @@
 /**
- * @title Sizes
- * @description Compares explicit and default SVG sizes.
+ * @title 尺寸
+ * @description 比较显式设置与默认的 SVG 尺寸。
  */
 import { Icon } from '@ftsukic/tsuki'
 import { View } from 'react-native'

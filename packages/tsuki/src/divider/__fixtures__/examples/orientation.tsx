@@ -1,6 +1,6 @@
 /**
- * @title Orientation
- * @description Places a vertical divider between two labels in a horizontal layout.
+ * @title 方向
+ * @description 在水平排列的两段文字之间放置垂直分隔线。
  */
 import { Divider, Space, Text } from '@ftsukic/tsuki'
 

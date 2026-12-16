@@ -1,6 +1,6 @@
 /**
- * @title Theme
- * @description Reads locally resolved Input size and radius for native styles.
+ * @title 主题
+ * @description 在原生样式中读取局部解析后的 Input 高度和圆角。
  */
 import { ConfigProvider, Input, useTsukiTheme } from '@ftsukic/tsuki'
 
@@ -8,8 +8,8 @@ function ScopedInput() {
   const { components, semantic } = useTsukiTheme()
   return (
     <Input
-      accessibilityLabel="Themed input"
-      placeholder="Scoped input"
+      accessibilityLabel="已应用主题的输入框"
+      placeholder="局部主题输入框"
       style={{
         height: components.Input.height,
         borderRadius: components.Input.borderRadius,

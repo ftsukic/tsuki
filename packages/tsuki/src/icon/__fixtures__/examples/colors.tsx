@@ -1,6 +1,6 @@
 /**
- * @title Colors
- * @description Compares the theme foreground with an explicit color.
+ * @title 颜色
+ * @description 比较主题前景色与显式指定的颜色。
  */
 import { Icon, useTsukiTheme } from '@ftsukic/tsuki'
 import { View } from 'react-native'
