@@ -68,6 +68,7 @@ export function TsukiProvider({
 
   const registry = inheritedRegistry ?? ownedRegistry
   if (!registry) throw new Error('TsukiProvider could not resolve its OverlayRegistry.')
+  if (!isNested) registry.activateRoot({ notify: false })
 
   const themeScope = useMemo(() => ({}), [])
   const hostEnabled = inheritedGeometry?.hostEnabled ?? ownedHostEnabled
@@ -93,14 +94,17 @@ export function TsukiProvider({
 
   const rootTheme = inheritedThemeScope?.rootTheme ?? value
   const rootThemeScope = inheritedThemeScope?.rootThemeScope ?? themeScope
+  const rootRenderThemeScope = inheritedThemeScope?.rootRenderThemeScope ?? effectiveRenderer
   const themeScopeValue = useMemo(
     () => ({
       theme: value,
       themeScope,
       rootTheme,
       rootThemeScope,
+      renderThemeScope: effectiveRenderer,
+      rootRenderThemeScope,
     }),
-    [value, themeScope, rootTheme, rootThemeScope],
+    [value, themeScope, rootTheme, rootThemeScope, effectiveRenderer, rootRenderThemeScope],
   )
 
   const hostGeometryValue = useMemo(
@@ -115,8 +119,9 @@ export function TsukiProvider({
   )
 
   useLayoutEffect(() => {
-    registry.updateThemeScope(themeScope, value)
-  }, [registry, themeScope, value])
+    if (!isNested) registry.activateRoot()
+    registry.updateThemeScope(themeScope, value, effectiveRenderer)
+  }, [effectiveRenderer, isNested, registry, themeScope, value])
 
   const content = isNested ? (
     children

@@ -76,15 +76,12 @@ export function createToastTransition(
   enterDuration = 180,
   position: OverlayToastTransitionPosition = 'middle',
 ): OverlayTransitionConfig {
-  const presetByPosition = {
-    top: 'fade-down',
-    middle: 'fade',
-    bottom: 'fade-up',
-  } as const
+  // Keep the position argument for existing callers; Toast transitions use opacity only.
+  void position
 
   return {
     content: {
-      preset: presetByPosition[position],
+      preset: 'fade',
       enter: { duration: enterDuration, easing: MOTION_EASING.standard },
       exit: {
         duration: Math.round(enterDuration * 0.72),

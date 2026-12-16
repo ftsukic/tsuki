@@ -19,13 +19,14 @@ export function ConfigProvider({ children, theme }: ConfigProviderProps) {
   const variables = useMemo(() => serializeTheme(value), [value])
   const themeScope = useMemo(() => ({}), [])
   const nextThemeScope = useMemo(
-    () => (parentThemeScope ? { ...parentThemeScope, theme: value, themeScope } : null),
-    [parentThemeScope, themeScope, value],
+    () =>
+      parentThemeScope ? { ...parentThemeScope, theme: value, themeScope, renderThemeScope } : null,
+    [parentThemeScope, themeScope, value, renderThemeScope],
   )
 
   useLayoutEffect(() => {
-    registry?.updateThemeScope(themeScope, value)
-  }, [registry, themeScope, value])
+    registry?.updateThemeScope(themeScope, value, renderThemeScope)
+  }, [registry, themeScope, value, renderThemeScope])
 
   const rendered = renderThemeScope
     ? renderThemeScope({ theme: value, variables, kind: 'scope', children })

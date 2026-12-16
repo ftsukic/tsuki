@@ -1,5 +1,5 @@
 import { useContext, useLayoutEffect, useMemo, useRef } from 'react'
-import { ThemeContext } from '../theme/context'
+import { ThemeContext, ThemeScopeRendererContext } from '../theme/context'
 import { OverlayRegistryContext, OverlayThemeScopeContext } from './context'
 import {
   bindOverlayControllerOwner,
@@ -27,6 +27,7 @@ export function useOverlayController(
   const registry = useContext(OverlayRegistryContext)
   const themeContext = useContext(OverlayThemeScopeContext)
   const currentTheme = useContext(ThemeContext)
+  const inheritedRenderer = useContext(ThemeScopeRendererContext)
   const ownerRef = useRef<OverlayControllerOwner | null>(null)
 
   const rootScope = scope === 'root'
@@ -36,11 +37,16 @@ export function useOverlayController(
       ? themeContext.rootThemeScope
       : themeContext.themeScope
     : null
+  const boundRenderer = themeContext
+    ? rootScope
+      ? themeContext.rootRenderThemeScope
+      : (inheritedRenderer ?? themeContext.renderThemeScope)
+    : undefined
 
   if (registry && !ownerRef.current) {
     ownerRef.current = createOverlayControllerOwner(registry)
     if (boundTheme && boundThemeScope) {
-      bindOverlayControllerOwner(ownerRef.current, boundTheme, boundThemeScope)
+      bindOverlayControllerOwner(ownerRef.current, boundTheme, boundThemeScope, boundRenderer)
     }
   }
 
@@ -54,8 +60,8 @@ export function useOverlayController(
   useLayoutEffect(() => {
     if (!owner || !boundTheme || !boundThemeScope) return
     owner.active = true
-    bindOverlayControllerOwner(owner, boundTheme, boundThemeScope)
-  }, [boundTheme, boundThemeScope, owner])
+    bindOverlayControllerOwner(owner, boundTheme, boundThemeScope, boundRenderer)
+  }, [boundRenderer, boundTheme, boundThemeScope, owner])
 
   useStrictUnmountCleanup(
     () => {

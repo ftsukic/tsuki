@@ -1,5 +1,7 @@
 import type { ResolvedTheme, ThemeVariables } from './types'
 
+const UNITLESS_TOKENS = new Set(['disabledOpacity', 'opacity', 'fontScale', 'zIndex'])
+
 function toKebabCase(value: string): string {
   return value.replace(/[A-Z]/g, (character) => `-${character.toLowerCase()}`)
 }
@@ -14,10 +16,12 @@ export function serializeTheme(theme: ResolvedTheme): ThemeVariables {
   for (const [component, tokens] of Object.entries(theme.components)) {
     for (const [token, value] of Object.entries(tokens)) {
       variables[`--tsuki-${component.toLowerCase()}-${toKebabCase(token)}`] =
-        typeof value === 'number' && token !== 'disabledOpacity'
-          ? token === 'animationDuration' || token === 'duration'
-            ? `${value}ms`
-            : `${value}px`
+        typeof value === 'number' && !UNITLESS_TOKENS.has(token)
+          ? token === 'rotate'
+            ? `${value}deg`
+            : token === 'animationDuration' || token === 'duration'
+              ? `${value}ms`
+              : `${value}px`
           : String(value)
     }
   }

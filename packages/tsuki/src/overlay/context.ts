@@ -1,7 +1,7 @@
 import { createContext } from 'react'
 import type { RefObject } from 'react'
 import type { LayoutChangeEvent, View } from 'react-native'
-import type { ResolvedTheme } from '../theme/types'
+import type { ResolvedTheme, ThemeScopeRenderer } from '../theme/types'
 import type { OverlayRegistry } from './types'
 
 export interface OverlayThemeScopeContextValue {
@@ -9,6 +9,8 @@ export interface OverlayThemeScopeContextValue {
   themeScope: object
   rootTheme: ResolvedTheme
   rootThemeScope: object
+  renderThemeScope?: ThemeScopeRenderer
+  rootRenderThemeScope?: ThemeScopeRenderer
 }
 
 export interface OverlayHostGeometryContextValue {

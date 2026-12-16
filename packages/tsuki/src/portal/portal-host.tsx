@@ -39,6 +39,12 @@ export function PortalHost({ name, style, testID, onLayout, ...viewProps }: Port
     registry.getPortalSnapshot,
     registry.getPortalSnapshot,
   )
+  const activeRegistration = useSyncExternalStore(
+    registry.subscribePortalHosts,
+    () => registry.getPortalHostSnapshot(name),
+    () => registry.getPortalHostSnapshot(name),
+  )
+  const isActiveHost = activeRegistration?.host === host
   const overlayEntries = useSyncExternalStore(
     registry.subscribe,
     registry.getSnapshot,
@@ -97,45 +103,51 @@ export function PortalHost({ name, style, testID, onLayout, ...viewProps }: Port
         style={[styles.host, style]}
         testID={testID ?? `tsuki-portal-host-${name}`}
       >
-        {orderedEntries.map((renderEntry, stackIndex) => {
-          if (renderEntry.kind === 'portal') {
-            const isolated =
-              modalBoundaryOrder !== undefined && renderEntry.entry.order < modalBoundaryOrder
-            return (
-              <PortalEntryLayer
-                accessibilityHidden={isolated}
-                entry={renderEntry.entry as PortalEntry}
-                key={`portal-${renderEntry.entry.id}`}
-                zIndex={stackIndex + 1}
-              />
-            )
-          }
+        {isActiveHost
+          ? orderedEntries.map((renderEntry, stackIndex) => {
+              if (renderEntry.kind === 'portal') {
+                const isolated =
+                  modalBoundaryOrder !== undefined && renderEntry.entry.order < modalBoundaryOrder
+                return (
+                  <PortalEntryLayer
+                    accessibilityHidden={isolated}
+                    entry={renderEntry.entry as PortalEntry}
+                    key={`portal-${renderEntry.entry.id}`}
+                    zIndex={stackIndex + 1}
+                  />
+                )
+              }
 
-          const entry = renderEntry.entry as OverlayEntry
-          const index = overlayIndexById.get(entry.id) ?? 0
-          const modalBoundaryEntry = index === accessibility.boundaryIndex
-          const isolated =
-            entry.phase === 'hidden' ||
-            (accessibility.boundaryIndex !== -1 && index < accessibility.boundaryIndex)
-          return (
-            <View
-              key={entry.id}
-              accessibilityElementsHidden={isolated}
-              accessibilityViewIsModal={modalBoundaryEntry && !hasHigherNonModal}
-              accessible={false}
-              importantForAccessibility={isolated ? 'no-hide-descendants' : 'auto'}
-              onLayout={accessibility.getLayoutHandler(entry.id)}
-              pointerEvents="box-none"
-              ref={accessibility.getContainerRef(entry.id)}
-              style={[styles.layer, { zIndex: stackIndex + 1, elevation: stackIndex + 1 }]}
-              testID={`tsuki-overlay-layer-${entry.id}`}
-            >
-              <OverlayThemeBridge theme={entry.theme}>
-                <OverlayEntryTransition entry={entry} registry={registry} />
-              </OverlayThemeBridge>
-            </View>
-          )
-        })}
+              const entry = renderEntry.entry as OverlayEntry
+              const index = overlayIndexById.get(entry.id) ?? 0
+              const modalBoundaryEntry = index === accessibility.boundaryIndex
+              const isolated =
+                entry.phase === 'hidden' ||
+                (accessibility.boundaryIndex !== -1 && index < accessibility.boundaryIndex)
+              return (
+                <View
+                  key={entry.id}
+                  accessibilityElementsHidden={isolated}
+                  accessibilityViewIsModal={modalBoundaryEntry && !hasHigherNonModal}
+                  accessible={false}
+                  importantForAccessibility={isolated ? 'no-hide-descendants' : 'auto'}
+                  onLayout={accessibility.getLayoutHandler(entry.id)}
+                  pointerEvents="box-none"
+                  ref={accessibility.getContainerRef(entry.id)}
+                  style={[styles.layer, { zIndex: stackIndex + 1, elevation: stackIndex + 1 }]}
+                  testID={`tsuki-overlay-layer-${entry.id}`}
+                >
+                  <OverlayThemeBridge
+                    renderThemeScope={entry.renderThemeScope}
+                    theme={entry.theme}
+                    themeScope={entry.themeScope}
+                  >
+                    <OverlayEntryTransition entry={entry} registry={registry} />
+                  </OverlayThemeBridge>
+                </View>
+              )
+            })
+          : null}
       </View>
     </PortalHostGeometryContext.Provider>
   )

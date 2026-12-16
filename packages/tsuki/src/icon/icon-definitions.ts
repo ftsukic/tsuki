@@ -4,6 +4,8 @@ import CheckOutlined from '@ant-design/icons-svg/lib/asn/CheckOutlined'
 import CloseCircleFilled from '@ant-design/icons-svg/lib/asn/CloseCircleFilled'
 import CloseOutlined from '@ant-design/icons-svg/lib/asn/CloseOutlined'
 import DeleteOutlined from '@ant-design/icons-svg/lib/asn/DeleteOutlined'
+import DownOutlined from '@ant-design/icons-svg/lib/asn/DownOutlined'
+import ExclamationOutlined from '@ant-design/icons-svg/lib/asn/ExclamationOutlined'
 import EyeInvisibleOutlined from '@ant-design/icons-svg/lib/asn/EyeInvisibleOutlined'
 import EyeOutlined from '@ant-design/icons-svg/lib/asn/EyeOutlined'
 import InfoCircleOutlined from '@ant-design/icons-svg/lib/asn/InfoCircleOutlined'
@@ -21,6 +23,8 @@ const definitions = {
   CloseCircleFilled,
   CloseOutlined,
   DeleteOutlined,
+  DownOutlined,
+  ExclamationOutlined,
   EyeInvisibleOutlined,
   EyeOutlined,
   InfoCircleOutlined,

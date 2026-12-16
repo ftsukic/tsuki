@@ -1,5 +1,5 @@
 import { useCallback, useContext, useSyncExternalStore } from 'react'
-import { ThemeContext } from '../theme/context'
+import { ThemeContext, ThemeScopeRendererContext } from '../theme/context'
 import {
   OverlayHostGeometryContext,
   OverlayRegistryContext,
@@ -12,12 +12,17 @@ export function useOverlayRuntime(scope: 'current' | 'root' = 'current') {
   const themeContext = useContext(OverlayThemeScopeContext)
   const geometry = useContext(OverlayHostGeometryContext)
   const currentTheme = useContext(ThemeContext)
+  const inheritedRenderer = useContext(ThemeScopeRendererContext)
   if (!registry || !themeContext || !geometry) {
     throw new Error('useOverlayRuntime must be used inside a root TsukiProvider.')
   }
 
   const theme = scope === 'root' ? themeContext.rootTheme : currentTheme
   const themeScope = scope === 'root' ? themeContext.rootThemeScope : themeContext.themeScope
+  const renderThemeScope =
+    scope === 'root'
+      ? themeContext.rootRenderThemeScope
+      : (inheritedRenderer ?? themeContext.renderThemeScope)
   const entries = useSyncExternalStore(
     registry.subscribe,
     registry.getSnapshot,
@@ -41,8 +46,8 @@ export function useOverlayRuntime(scope: 'current' | 'root' = 'current') {
       mask?: OverlayMountOptions['mask']
       transition?: OverlayMountOptions['transition']
       onTransitionProgress?: OverlayMountOptions['onTransitionProgress']
-    }) => registry.mount({ ...options, theme, themeScope }),
-    [registry, theme, themeScope],
+    }) => registry.mount({ ...options, theme, themeScope, renderThemeScope }),
+    [registry, theme, themeScope, renderThemeScope],
   )
   const update = useCallback(
     (id: number, patch: OverlayUpdate) => registry.update(id, patch),

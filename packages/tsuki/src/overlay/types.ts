@@ -1,6 +1,6 @@
 import type { ReactNode, RefObject } from 'react'
 import type { View } from 'react-native'
-import type { ResolvedTheme } from '../theme/types'
+import type { ResolvedTheme, ThemeScopeRenderer } from '../theme/types'
 import type { OverlayTransitionConfig } from './transition/types'
 
 export type OverlayBackBehavior = 'dismiss' | 'consume' | 'passthrough'
@@ -50,6 +50,7 @@ export interface OverlayEntry {
   readonly accessibility: ResolvedOverlayAccessibilityConfig
   readonly theme: ResolvedTheme
   readonly themeScope: object
+  readonly renderThemeScope?: ThemeScopeRenderer
 }
 
 export interface PortalEntry {
@@ -59,6 +60,7 @@ export interface PortalEntry {
   readonly content: ReactNode
   readonly theme: ResolvedTheme
   readonly themeScope: object
+  readonly renderThemeScope?: ThemeScopeRenderer
 }
 
 export interface PortalMountOptions {
@@ -66,6 +68,7 @@ export interface PortalMountOptions {
   host?: string
   theme: ResolvedTheme
   themeScope: object
+  renderThemeScope?: ThemeScopeRenderer
 }
 
 export interface PortalUpdate {
@@ -73,6 +76,7 @@ export interface PortalUpdate {
   host?: string
   theme?: ResolvedTheme
   themeScope?: object
+  renderThemeScope?: ThemeScopeRenderer
 }
 
 export interface PortalHostRegistration {
@@ -97,6 +101,7 @@ export interface OverlayMountOptions {
   onTransitionProgress?: OverlayTransitionProgressListener
   theme: ResolvedTheme
   themeScope: object
+  renderThemeScope?: ThemeScopeRenderer
 }
 
 export interface OverlayUpdate {
@@ -114,6 +119,9 @@ export interface OverlayUpdate {
   onBack?: (() => void) | undefined
   onEntered?: (() => void) | undefined
   onExited?: (() => void) | undefined
+  theme?: ResolvedTheme
+  themeScope?: object
+  renderThemeScope?: ThemeScopeRenderer
 }
 
 export interface OverlayBackResultSnapshot {
@@ -127,6 +135,7 @@ export interface OverlayHostRegistration {
 }
 
 export interface OverlayRegistry {
+  activateRoot(options?: { notify?: boolean }): void
   mount(options: OverlayMountOptions): number
   update(id: number, patch: OverlayUpdate): boolean
   unmount(id: number): boolean
@@ -142,10 +151,14 @@ export interface OverlayRegistry {
   getPortalSnapshot(): readonly PortalEntry[]
   registerPortalHost(name: string, host: object): PortalHostRegistration
   unregisterPortalHost(registration: PortalHostRegistration): boolean
+  subscribePortalHosts(listener: () => void): () => void
+  getPortalHostSnapshot(name: string): PortalHostRegistration | null
   registerHost(host: object): OverlayHostRegistration
   unregisterHost(registration: OverlayHostRegistration): boolean
+  subscribeHost(listener: () => void): () => void
+  getHostSnapshot(): OverlayHostRegistration | null
   dispatchBack(): boolean
-  updateThemeScope(scope: object, theme: ResolvedTheme): void
+  updateThemeScope(scope: object, theme: ResolvedTheme, renderThemeScope?: ThemeScopeRenderer): void
   subscribeBackResult(listener: () => void): () => void
   getBackResultSnapshot(): OverlayBackResultSnapshot
 }

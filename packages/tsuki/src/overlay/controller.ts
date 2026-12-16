@@ -1,9 +1,13 @@
 import type { ResolvedTheme } from '../theme/types'
+import type { ThemeScopeRenderer } from '../theme/types'
 import type { OverlayRegistry, OverlayMountOptions, OverlayUpdate } from './types'
 
 export type OverlayControllerScope = 'current' | 'root'
 
-export type OverlayOpenOptions = Omit<OverlayMountOptions, 'theme' | 'themeScope' | 'visible'>
+export type OverlayOpenOptions = Omit<
+  OverlayMountOptions,
+  'theme' | 'themeScope' | 'visible' | 'renderThemeScope'
+>
 
 export type OverlayControllerUpdate = Partial<
   Pick<
@@ -34,6 +38,7 @@ export interface OverlayController {
 interface OverlayControllerBinding {
   theme: ResolvedTheme
   themeScope: object
+  renderThemeScope?: ThemeScopeRenderer
 }
 
 interface OwnedEntry {
@@ -67,8 +72,9 @@ export function bindOverlayControllerOwner(
   owner: OverlayControllerOwner,
   theme: ResolvedTheme,
   themeScope: object,
+  renderThemeScope?: ThemeScopeRenderer,
 ) {
-  owner.binding = { theme, themeScope }
+  owner.binding = { theme, themeScope, renderThemeScope }
 }
 
 export function createOverlayController(owner: OverlayControllerOwner): OverlayController {
@@ -100,6 +106,7 @@ export function createOverlayController(owner: OverlayControllerOwner): OverlayC
         visible: true,
         theme: binding.theme,
         themeScope: binding.themeScope,
+        renderThemeScope: binding.renderThemeScope,
       })
 
       let entry: OwnedEntry

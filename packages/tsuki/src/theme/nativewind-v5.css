@@ -25,6 +25,9 @@
   --radius-tsuki-button: var(--tsuki-button-border-radius);
   --spacing-tsuki-button: var(--tsuki-button-height);
   --opacity-tsuki-button-disabled-opacity: var(--tsuki-button-disabled-opacity);
+  --spacing-tsuki-button-content-font-size-small: var(--tsuki-button-content-font-size-small);
+  --text-tsuki-button-content-font-size: var(--tsuki-button-content-font-size);
+  --spacing-tsuki-button-content-font-size-large: var(--tsuki-button-content-font-size-large);
   --radius-tsuki-card: var(--tsuki-card-border-radius);
   --spacing-tsuki-card: var(--tsuki-card-padding);
   --spacing-tsuki-card-header: var(--tsuki-card-header-padding);
@@ -76,11 +79,23 @@
   --color-tsuki-dialog-overlay: var(--tsuki-dialog-overlay-color);
   --duration-tsuki-dialog: var(--tsuki-dialog-animation-duration);
   --color-tsuki-dialog-background: var(--tsuki-dialog-background-color);
+  --spacing-tsuki-dialog-button-border-radius: var(--tsuki-dialog-button-border-radius);
+  --color-tsuki-dialog-cancel-button-color: var(--tsuki-dialog-cancel-button-color);
+  --color-tsuki-dialog-cancel-button-text-color: var(--tsuki-dialog-cancel-button-text-color);
+  --color-tsuki-dialog-cancel-button-border-color: var(--tsuki-dialog-cancel-button-border-color);
+  --spacing-tsuki-dialog-cancel-button-border-width: var(--tsuki-dialog-cancel-button-border-width);
+  --color-tsuki-dialog-confirm-button-color: var(--tsuki-dialog-confirm-button-color);
+  --spacing-tsuki-dialog-footer-gap: var(--tsuki-dialog-footer-gap);
+  --spacing-tsuki-dialog-footer-padding: var(--tsuki-dialog-footer-padding);
   --radius-tsuki-actionsheet: var(--tsuki-actionsheet-border-radius);
   --spacing-tsuki-actionsheet-item: var(--tsuki-actionsheet-item-min-height);
   --spacing-tsuki-actionsheet-cancel-gap: var(--tsuki-actionsheet-cancel-gap);
   --duration-tsuki-actionsheet: var(--tsuki-actionsheet-animation-duration);
   --color-tsuki-actionsheet-background: var(--tsuki-actionsheet-background-color);
+  --text-tsuki-actionsheet-title-font-size: var(--tsuki-actionsheet-title-font-size);
+  --text-tsuki-actionsheet-description-font-size: var(--tsuki-actionsheet-description-font-size);
+  --text-tsuki-actionsheet-action-font-size: var(--tsuki-actionsheet-action-font-size);
+  --text-tsuki-actionsheet-content-font-size: var(--tsuki-actionsheet-content-font-size);
   --spacing-tsuki-loading: var(--tsuki-loading-size);
   --text-tsuki-loading-text: var(--tsuki-loading-text-size);
   --spacing-tsuki-loading-gap: var(--tsuki-loading-gap);
@@ -100,6 +115,8 @@
   --spacing-tsuki-switch-height: var(--tsuki-switch-height);
   --spacing-tsuki-switch-thumb-inset: var(--tsuki-switch-thumb-inset);
   --color-tsuki-switch-thumb: var(--tsuki-switch-thumb-color);
+  --color-tsuki-switch-inactive-thumb: var(--tsuki-switch-inactive-thumb-color);
+  --color-tsuki-switch-loading: var(--tsuki-switch-loading-color);
   --opacity-tsuki-switch-disabled-opacity: var(--tsuki-switch-disabled-opacity);
   --duration-tsuki-switch: var(--tsuki-switch-animation-duration);
   --color-tsuki-switch-inactive: var(--tsuki-switch-inactive-color);
@@ -108,11 +125,121 @@
   --radius-tsuki-toast: var(--tsuki-toast-border-radius);
   --duration-tsuki-toast: var(--tsuki-toast-animation-duration);
   --duration-tsuki-toast-duration: var(--tsuki-toast-duration);
+  --text-tsuki-toast-font-size: var(--tsuki-toast-font-size);
   --radius-tsuki-input: var(--tsuki-input-border-radius);
   --spacing-tsuki-input: var(--tsuki-input-height);
   --opacity-tsuki-input-disabled-opacity: var(--tsuki-input-disabled-opacity);
+  --text-tsuki-input-font-size: var(--tsuki-input-font-size);
+  --text-tsuki-input-count-font-size: var(--tsuki-input-count-font-size);
   --radius-tsuki-surface: var(--tsuki-surface-border-radius);
   --spacing-tsuki-surface: var(--tsuki-surface-padding);
+  --text-tsuki-text-body-font-size: var(--tsuki-text-body-font-size);
+  --text-tsuki-text-body-sm-font-size: var(--tsuki-text-body-sm-font-size);
+  --text-tsuki-text-label-font-size: var(--tsuki-text-label-font-size);
+  --text-tsuki-text-caption-font-size: var(--tsuki-text-caption-font-size);
+  --text-tsuki-text-title-font-size: var(--tsuki-text-title-font-size);
+  --text-tsuki-text-heading-font-size: var(--tsuki-text-heading-font-size);
+  --text-tsuki-searchbar-font-size: var(--tsuki-searchbar-font-size);
+  --text-tsuki-searchbar-cancel-font-size: var(--tsuki-searchbar-cancel-font-size);
+  --text-tsuki-segmented-small-font-size: var(--tsuki-segmented-small-font-size);
+  --text-tsuki-segmented-font-size: var(--tsuki-segmented-font-size);
+  --text-tsuki-segmented-large-font-size: var(--tsuki-segmented-large-font-size);
+  --text-tsuki-picker-item-font-size: var(--tsuki-picker-item-font-size);
+  --text-tsuki-picker-toolbar-font-size: var(--tsuki-picker-toolbar-font-size);
+  --spacing-tsuki-tag-font-size-small: var(--tsuki-tag-font-size-small);
+  --text-tsuki-tag-font-size: var(--tsuki-tag-font-size);
+  --spacing-tsuki-tag-font-size-large: var(--tsuki-tag-font-size-large);
+  --text-tsuki-tabs-font-size: var(--tsuki-tabs-font-size);
+  --text-tsuki-tabs-badge-font-size: var(--tsuki-tabs-badge-font-size);
+  --text-tsuki-dropdown-label-font-size: var(--tsuki-dropdown-label-font-size);
+  --text-tsuki-dropdown-description-font-size: var(--tsuki-dropdown-description-font-size);
+  --text-tsuki-dropdown-empty-font-size: var(--tsuki-dropdown-empty-font-size);
+  --text-tsuki-empty-title-font-size: var(--tsuki-empty-title-font-size);
+  --text-tsuki-empty-description-font-size: var(--tsuki-empty-description-font-size);
+  --text-tsuki-badge-font-size: var(--tsuki-badge-font-size);
+  --text-tsuki-tooltip-font-size: var(--tsuki-tooltip-font-size);
+  --text-tsuki-calendar-heading-font-size: var(--tsuki-calendar-heading-font-size);
+  --text-tsuki-calendar-weekday-font-size: var(--tsuki-calendar-weekday-font-size);
+  --text-tsuki-calendar-day-font-size: var(--tsuki-calendar-day-font-size);
+  --text-tsuki-calendar-navigation-font-size: var(--tsuki-calendar-navigation-font-size);
+  --spacing-tsuki-watermark-width: var(--tsuki-watermark-width);
+  --spacing-tsuki-watermark-height: var(--tsuki-watermark-height);
+  --spacing-tsuki-watermark-gap-x: var(--tsuki-watermark-gap-x);
+  --spacing-tsuki-watermark-gap-y: var(--tsuki-watermark-gap-y);
+  --spacing-tsuki-watermark-rotate: var(--tsuki-watermark-rotate);
+  --spacing-tsuki-watermark-opacity: var(--tsuki-watermark-opacity);
+  --spacing-tsuki-watermark-z-index: var(--tsuki-watermark-z-index);
+  --spacing-tsuki-watermark-color: var(--tsuki-watermark-color);
+  --text-tsuki-watermark-font-size: var(--tsuki-watermark-font-size);
+  --spacing-tsuki-progress-height: var(--tsuki-progress-height);
+  --spacing-tsuki-progress-circle-size: var(--tsuki-progress-circle-size);
+  --spacing-tsuki-progress-circle-stroke-width: var(--tsuki-progress-circle-stroke-width);
+  --text-tsuki-progress-pivot-font-size: var(--tsuki-progress-pivot-font-size);
+  --duration-tsuki-progress-animation-duration: var(--tsuki-progress-animation-duration);
+  --spacing-tsuki-noticebar-min-height: var(--tsuki-noticebar-min-height);
+  --spacing-tsuki-noticebar-padding-horizontal: var(--tsuki-noticebar-padding-horizontal);
+  --spacing-tsuki-noticebar-padding-vertical: var(--tsuki-noticebar-padding-vertical);
+  --text-tsuki-noticebar-font-size: var(--tsuki-noticebar-font-size);
+  --spacing-tsuki-noticebar-icon-size: var(--tsuki-noticebar-icon-size);
+  --spacing-tsuki-notify-padding-horizontal: var(--tsuki-notify-padding-horizontal);
+  --spacing-tsuki-notify-padding-vertical: var(--tsuki-notify-padding-vertical);
+  --text-tsuki-notify-font-size: var(--tsuki-notify-font-size);
+  --duration-tsuki-notify-duration: var(--tsuki-notify-duration);
+  --duration-tsuki-notify-animation-duration: var(--tsuki-notify-animation-duration);
+  --spacing-tsuki-bottombar-height: var(--tsuki-bottombar-height);
+  --spacing-tsuki-bottombar-padding-horizontal: var(--tsuki-bottombar-padding-horizontal);
+  --text-tsuki-bottombar-label-font-size: var(--tsuki-bottombar-label-font-size);
+  --spacing-tsuki-bottombar-icon-size: var(--tsuki-bottombar-icon-size);
+  --spacing-tsuki-skeleton-avatar-size: var(--tsuki-skeleton-avatar-size);
+  --spacing-tsuki-skeleton-row-height: var(--tsuki-skeleton-row-height);
+  --spacing-tsuki-skeleton-row-gap: var(--tsuki-skeleton-row-gap);
+  --spacing-tsuki-skeleton-title-height: var(--tsuki-skeleton-title-height);
+  --radius-tsuki-skeleton: var(--tsuki-skeleton-border-radius);
+  --duration-tsuki-skeleton-animation-duration: var(--tsuki-skeleton-animation-duration);
+  --spacing-tsuki-collapse-header-min-height: var(--tsuki-collapse-header-min-height);
+  --spacing-tsuki-collapse-padding-horizontal: var(--tsuki-collapse-padding-horizontal);
+  --spacing-tsuki-collapse-padding-vertical: var(--tsuki-collapse-padding-vertical);
+  --text-tsuki-collapse-title-font-size: var(--tsuki-collapse-title-font-size);
+  --text-tsuki-collapse-content-font-size: var(--tsuki-collapse-content-font-size);
+  --spacing-tsuki-collapse-icon-size: var(--tsuki-collapse-icon-size);
+  --duration-tsuki-collapse-animation-duration: var(--tsuki-collapse-animation-duration);
+  --spacing-tsuki-grid-padding-horizontal: var(--tsuki-grid-padding-horizontal);
+  --spacing-tsuki-grid-padding-vertical: var(--tsuki-grid-padding-vertical);
+  --spacing-tsuki-grid-icon-size: var(--tsuki-grid-icon-size);
+  --text-tsuki-grid-font-size: var(--tsuki-grid-font-size);
+  --spacing-tsuki-grid-gap: var(--tsuki-grid-gap);
+  --spacing-tsuki-grid-border-radius: var(--tsuki-grid-border-radius);
+  --duration-tsuki-swipe-duration: var(--tsuki-swipe-duration);
+  --spacing-tsuki-swipe-indicator-size: var(--tsuki-swipe-indicator-size);
+  --spacing-tsuki-swipe-indicator-active-width: var(--tsuki-swipe-indicator-active-width);
+  --spacing-tsuki-swipe-indicator-gap: var(--tsuki-swipe-indicator-gap);
+  --spacing-tsuki-swipe-indicator-offset: var(--tsuki-swipe-indicator-offset);
+  --spacing-tsuki-slider-rail-height: var(--tsuki-slider-rail-height);
+  --spacing-tsuki-slider-thumb-size: var(--tsuki-slider-thumb-size);
+  --spacing-tsuki-slider-touch-height: var(--tsuki-slider-touch-height);
+  --spacing-tsuki-slider-mark-size: var(--tsuki-slider-mark-size);
+  --text-tsuki-slider-mark-font-size: var(--tsuki-slider-mark-font-size);
+  --radius-tsuki-floating-panel: var(--tsuki-floatingpanel-border-radius);
+  --spacing-tsuki-floatingpanel-header-height: var(--tsuki-floatingpanel-header-height);
+  --spacing-tsuki-floatingpanel-bar-width: var(--tsuki-floatingpanel-bar-width);
+  --spacing-tsuki-floatingpanel-bar-height: var(--tsuki-floatingpanel-bar-height);
+  --duration-tsuki-floatingpanel-animation-duration: var(--tsuki-floatingpanel-animation-duration);
+  --spacing-tsuki-field-label-width: var(--tsuki-field-label-width);
+  --spacing-tsuki-field-padding-horizontal: var(--tsuki-field-padding-horizontal);
+  --spacing-tsuki-field-padding-vertical: var(--tsuki-field-padding-vertical);
+  --text-tsuki-field-label-font-size: var(--tsuki-field-label-font-size);
+  --text-tsuki-field-feedback-font-size: var(--tsuki-field-feedback-font-size);
+  --spacing-tsuki-pickergroup-toolbar-height: var(--tsuki-pickergroup-toolbar-height);
+  --spacing-tsuki-pickergroup-tab-height: var(--tsuki-pickergroup-tab-height);
+  --text-tsuki-pickergroup-title-font-size: var(--tsuki-pickergroup-title-font-size);
+  --text-tsuki-pickergroup-action-font-size: var(--tsuki-pickergroup-action-font-size);
+  --text-tsuki-pickergroup-tab-font-size: var(--tsuki-pickergroup-tab-font-size);
+  --spacing-tsuki-swipecell-action-min-width: var(--tsuki-swipecell-action-min-width);
+  --spacing-tsuki-swipecell-action-padding-horizontal: var(
+    --tsuki-swipecell-action-padding-horizontal
+  );
+  --text-tsuki-swipecell-action-font-size: var(--tsuki-swipecell-action-font-size);
+  --duration-tsuki-swipecell-animation-duration: var(--tsuki-swipecell-animation-duration);
 }
 
 @utility border-tsuki-avatar-ring {
@@ -138,5 +265,101 @@
   -rn-native-mapping--rn-tsuki-line-height: &line-height;
   @variant web {
     line-height: var(--tsuki-cell-description-line-height);
+  }
+}
+
+@utility leading-tsuki-watermark-line-height {
+  -rn-tsuki-line-height: var(--tsuki-watermark-line-height);
+  -rn-native-mapping--rn-tsuki-line-height: &line-height;
+  @variant web {
+    line-height: var(--tsuki-watermark-line-height);
+  }
+}
+
+@utility leading-tsuki-progress-pivot-line-height {
+  -rn-tsuki-line-height: var(--tsuki-progress-pivot-line-height);
+  -rn-native-mapping--rn-tsuki-line-height: &line-height;
+  @variant web {
+    line-height: var(--tsuki-progress-pivot-line-height);
+  }
+}
+
+@utility leading-tsuki-noticebar-line-height {
+  -rn-tsuki-line-height: var(--tsuki-noticebar-line-height);
+  -rn-native-mapping--rn-tsuki-line-height: &line-height;
+  @variant web {
+    line-height: var(--tsuki-noticebar-line-height);
+  }
+}
+
+@utility leading-tsuki-notify-line-height {
+  -rn-tsuki-line-height: var(--tsuki-notify-line-height);
+  -rn-native-mapping--rn-tsuki-line-height: &line-height;
+  @variant web {
+    line-height: var(--tsuki-notify-line-height);
+  }
+}
+
+@utility leading-tsuki-bottombar-label-line-height {
+  -rn-tsuki-line-height: var(--tsuki-bottombar-label-line-height);
+  -rn-native-mapping--rn-tsuki-line-height: &line-height;
+  @variant web {
+    line-height: var(--tsuki-bottombar-label-line-height);
+  }
+}
+
+@utility leading-tsuki-collapse-title-line-height {
+  -rn-tsuki-line-height: var(--tsuki-collapse-title-line-height);
+  -rn-native-mapping--rn-tsuki-line-height: &line-height;
+  @variant web {
+    line-height: var(--tsuki-collapse-title-line-height);
+  }
+}
+
+@utility leading-tsuki-collapse-content-line-height {
+  -rn-tsuki-line-height: var(--tsuki-collapse-content-line-height);
+  -rn-native-mapping--rn-tsuki-line-height: &line-height;
+  @variant web {
+    line-height: var(--tsuki-collapse-content-line-height);
+  }
+}
+
+@utility leading-tsuki-grid-line-height {
+  -rn-tsuki-line-height: var(--tsuki-grid-line-height);
+  -rn-native-mapping--rn-tsuki-line-height: &line-height;
+  @variant web {
+    line-height: var(--tsuki-grid-line-height);
+  }
+}
+
+@utility leading-tsuki-slider-mark-line-height {
+  -rn-tsuki-line-height: var(--tsuki-slider-mark-line-height);
+  -rn-native-mapping--rn-tsuki-line-height: &line-height;
+  @variant web {
+    line-height: var(--tsuki-slider-mark-line-height);
+  }
+}
+
+@utility leading-tsuki-field-label-line-height {
+  -rn-tsuki-line-height: var(--tsuki-field-label-line-height);
+  -rn-native-mapping--rn-tsuki-line-height: &line-height;
+  @variant web {
+    line-height: var(--tsuki-field-label-line-height);
+  }
+}
+
+@utility leading-tsuki-field-feedback-line-height {
+  -rn-tsuki-line-height: var(--tsuki-field-feedback-line-height);
+  -rn-native-mapping--rn-tsuki-line-height: &line-height;
+  @variant web {
+    line-height: var(--tsuki-field-feedback-line-height);
+  }
+}
+
+@utility leading-tsuki-swipecell-action-line-height {
+  -rn-tsuki-line-height: var(--tsuki-swipecell-action-line-height);
+  -rn-native-mapping--rn-tsuki-line-height: &line-height;
+  @variant web {
+    line-height: var(--tsuki-swipecell-action-line-height);
   }
 }

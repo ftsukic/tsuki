@@ -9,7 +9,13 @@ import { getDefaultTheme } from '../theme/defaults'
 import { mergeTheme } from '../theme/merge-theme'
 import { serializeTheme } from '../theme/serialize-theme'
 import type { ResolvedTheme } from '../theme/types'
-import { createMotionAnimation, createMotionDecay, scaleSpringConfig } from '../motion/animation'
+import {
+  createMotionAnimation,
+  createMotionDecay,
+  createMotionTimingOnUI,
+  scaleSpringConfig,
+} from '../motion/animation'
+import { MOTION_EASING } from '../motion/easing'
 import { MOTION_PRESETS } from '../motion/presets'
 import { useMotionConfig } from '../motion/useMotionConfig'
 import { useMotionValue } from '../motion/useMotionValue'
@@ -236,6 +242,23 @@ describe('Motion animation primitives', () => {
       expect.any(Function),
     )
     expect(delayMock).toHaveBeenLastCalledWith(50, 0, ReduceMotion.Never)
+  })
+
+  it('passes plain worklet-friendly easing functions through the UI timing primitive', () => {
+    const callback = jest.fn()
+    expect(typeof MOTION_EASING.swipeOpen).toBe('function')
+
+    createMotionTimingOnUI(1, { duration: 240, easing: MOTION_EASING.swipeOpen }, true, callback)
+
+    expect(timingMock).toHaveBeenCalledWith(
+      1,
+      {
+        duration: 240,
+        easing: MOTION_EASING.swipeOpen,
+        reduceMotion: ReduceMotion.Never,
+      },
+      callback,
+    )
   })
 
   it('calls Timing and Spring completion callbacks once after completion', async () => {

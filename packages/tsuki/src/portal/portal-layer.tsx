@@ -19,7 +19,13 @@ export function PortalEntryLayer({
       style={[styles.layer, { zIndex, elevation: zIndex }]}
       testID={`tsuki-portal-layer-${entry.id}`}
     >
-      <OverlayThemeBridge theme={entry.theme}>{entry.content}</OverlayThemeBridge>
+      <OverlayThemeBridge
+        renderThemeScope={entry.renderThemeScope}
+        theme={entry.theme}
+        themeScope={entry.themeScope}
+      >
+        {entry.content}
+      </OverlayThemeBridge>
     </View>
   )
 }

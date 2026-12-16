@@ -1,7 +1,7 @@
 import { useContext, useLayoutEffect, useRef } from 'react'
 import { OverlayRegistryContext, OverlayThemeScopeContext } from '../overlay/context'
 import { useStrictUnmountCleanup } from '../overlay/use-strict-mount-cleanup'
-import { ThemeContext } from '../theme/context'
+import { ThemeContext, ThemeScopeRendererContext } from '../theme/context'
 import type { OverlayRegistry } from '../overlay/types'
 import type { PortalProps } from './types'
 
@@ -15,6 +15,7 @@ export function Portal({ children, host = 'root' }: PortalProps) {
   const registry = useContext(OverlayRegistryContext)
   const themeContext = useContext(OverlayThemeScopeContext)
   const theme = useContext(ThemeContext)
+  const contextRenderer = useContext(ThemeScopeRendererContext)
   const ownerRef = useRef<PortalOwner | null>(null)
 
   if (!registry || !themeContext) {
@@ -23,6 +24,7 @@ export function Portal({ children, host = 'root' }: PortalProps) {
   if (!host.trim()) throw new Error('Portal host must be a non-empty string.')
 
   const { themeScope } = themeContext
+  const renderThemeScope = contextRenderer ?? themeContext.renderThemeScope
 
   useLayoutEffect(() => {
     let owner = ownerRef.current
@@ -32,16 +34,31 @@ export function Portal({ children, host = 'root' }: PortalProps) {
       owner = null
     }
 
-    if (owner && !registry.updatePortal(owner.id, { content: children, host, theme, themeScope })) {
+    if (
+      owner &&
+      !registry.updatePortal(owner.id, {
+        content: children,
+        host,
+        theme,
+        themeScope,
+        renderThemeScope,
+      })
+    ) {
       ownerRef.current = null
       owner = null
     }
 
     if (!owner) {
-      const id = registry.mountPortal({ content: children, host, theme, themeScope })
+      const id = registry.mountPortal({
+        content: children,
+        host,
+        theme,
+        themeScope,
+        renderThemeScope,
+      })
       ownerRef.current = { registry, id }
     }
-  }, [children, host, registry, theme, themeScope])
+  }, [children, host, registry, theme, themeScope, renderThemeScope])
 
   useStrictUnmountCleanup(
     () => {

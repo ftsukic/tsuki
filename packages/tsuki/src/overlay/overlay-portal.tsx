@@ -1,6 +1,6 @@
 import { useContext, useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { ThemeContext } from '../theme/context'
+import { ThemeContext, ThemeScopeRendererContext } from '../theme/context'
 import { OverlayRegistryContext, OverlayThemeScopeContext } from './context'
 import type { OverlayTransitionConfig } from './transition/types'
 import type { OverlayAccessibilityConfig, OverlayBackBehavior, OverlayRegistry } from './types'
@@ -44,6 +44,7 @@ export function OverlayPortal({
   const registry = useContext(OverlayRegistryContext)
   const themeContext = useContext(OverlayThemeScopeContext)
   const theme = useContext(ThemeContext)
+  const contextRenderer = useContext(ThemeScopeRendererContext)
   const entryRef = useRef<OverlayPortalEntry | null>(null)
 
   if (!registry || !themeContext) {
@@ -52,6 +53,7 @@ export function OverlayPortal({
   if (!host.trim()) throw new Error('OverlayPortal host must be a non-empty string.')
 
   const { themeScope } = themeContext
+  const renderThemeScope = contextRenderer ?? themeContext.renderThemeScope
 
   useLayoutEffect(() => {
     const previousEntry = entryRef.current
@@ -65,6 +67,9 @@ export function OverlayPortal({
       const patch = {
         content: children,
         host,
+        theme,
+        themeScope,
+        renderThemeScope,
         mask,
         transition,
         accessibility,
@@ -91,6 +96,9 @@ export function OverlayPortal({
       !registry.update(entry.id, {
         content: children,
         host,
+        theme,
+        themeScope,
+        renderThemeScope,
         mask,
         transition,
         accessibility,
@@ -117,6 +125,7 @@ export function OverlayPortal({
     onEntered,
     onExited,
     ready,
+    renderThemeScope,
     registry,
     theme,
     themeScope,

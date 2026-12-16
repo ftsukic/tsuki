@@ -35,6 +35,8 @@ function hasSameTheme(first: ResolvedTheme, second: ResolvedTheme) {
   if (first === second) return true
   if (
     first.scheme !== second.scheme ||
+    !hasSameValues(first.typography, second.typography) ||
+    !hasSameValues(first.singleLineTextInput ?? {}, second.singleLineTextInput ?? {}) ||
     !hasSameValues(first.semantic, second.semantic) ||
     !hasSameValues(first.motion, second.motion)
   ) {
@@ -77,19 +79,23 @@ export function createOverlayRegistry(): OverlayRegistry {
   const portalEntries = new Map<number, PortalEntry>()
   const listeners = new Set<() => void>()
   const portalListeners = new Set<() => void>()
-  const portalHosts = new Map<string, { host: object; registration: PortalHostRegistration }>()
+  const portalHosts = new Map<string, PortalHostRegistration[]>()
+  const portalHostListeners = new Set<() => void>()
+  const hostListeners = new Set<() => void>()
   const backResultListeners = new Set<() => void>()
+  const registeredPortalHosts: PortalHostRegistration[] = []
+  const registeredHosts: OverlayHostRegistration[] = []
   let nextId = 1
   let nextPortalId = 1
   let nextOrder = 0
   let hostGeneration = 0
   let portalHostGeneration = 0
-  let host: object | null = null
-  let hostRegistration: OverlayHostRegistration | null = null
+  const hostStack: OverlayHostRegistration[] = []
   let snapshot: readonly OverlayEntry[] = Object.freeze([])
   let portalSnapshot: readonly PortalEntry[] = Object.freeze([])
   let backResultSnapshot: OverlayBackResultSnapshot = Object.freeze({ count: 0, consumed: false })
   let disposed = false
+  let activationNotificationPending = false
 
   function publishEntries() {
     snapshot = Object.freeze([...entries.values()])
@@ -206,8 +212,7 @@ export function createOverlayRegistry(): OverlayRegistry {
 
   return {
     mount(options: OverlayMountOptions) {
-      if (disposed)
-        throw new Error('Cannot mount an Overlay entry after its Root has been disposed.')
+      if (disposed) return 0
       requireDismissHandler(options.backBehavior, options.onBack)
       const id = nextId++
       const visible = options.visible ?? true
@@ -235,6 +240,7 @@ export function createOverlayRegistry(): OverlayRegistry {
           accessibility: resolveAccessibility(options.accessibility),
           theme: options.theme,
           themeScope: options.themeScope,
+          renderThemeScope: options.renderThemeScope,
         }),
       )
       publishEntries()
@@ -257,20 +263,22 @@ export function createOverlayRegistry(): OverlayRegistry {
     disposeRoot() {
       if (disposed) return
       disposed = true
+      activationNotificationPending = false
       entries.clear()
       portalEntries.clear()
       snapshot = Object.freeze([])
       portalSnapshot = Object.freeze([])
+      backResultSnapshot = Object.freeze({ count: 0, consumed: false })
       portalHosts.clear()
-      listeners.clear()
-      portalListeners.clear()
-      backResultListeners.clear()
-      host = null
-      hostRegistration = null
+      hostStack.length = 0
+      listeners.forEach((listener) => listener())
+      portalListeners.forEach((listener) => listener())
+      portalHostListeners.forEach((listener) => listener())
+      hostListeners.forEach((listener) => listener())
+      backResultListeners.forEach((listener) => listener())
     },
 
     subscribe(listener: () => void) {
-      if (disposed) return () => undefined
       listeners.add(listener)
       return () => listeners.delete(listener)
     },
@@ -280,7 +288,7 @@ export function createOverlayRegistry(): OverlayRegistry {
     },
 
     mountPortal(options: PortalMountOptions) {
-      if (disposed) throw new Error('Cannot mount a Portal entry after its Root has been disposed.')
+      if (disposed) return 0
       const id = nextPortalId++
       portalEntries.set(
         id,
@@ -291,6 +299,7 @@ export function createOverlayRegistry(): OverlayRegistry {
           content: options.content,
           theme: options.theme,
           themeScope: options.themeScope,
+          renderThemeScope: options.renderThemeScope,
         }),
       )
       publishPortals()
@@ -306,7 +315,6 @@ export function createOverlayRegistry(): OverlayRegistry {
     },
 
     subscribePortals(listener: () => void) {
-      if (disposed) return () => undefined
       portalListeners.add(listener)
       return () => portalListeners.delete(listener)
     },
@@ -316,50 +324,92 @@ export function createOverlayRegistry(): OverlayRegistry {
     },
 
     registerPortalHost(name: string, nextHost: object) {
-      if (disposed)
-        throw new Error('Cannot register a PortalHost after its Root has been disposed.')
       if (!name.trim() || name === 'root') {
         throw new Error(
           'PortalHost names must be non-empty and cannot use the reserved name "root".',
         )
-      }
-      const current = portalHosts.get(name)
-      if (current && current.host !== nextHost) {
-        throw new Error(`A PortalHost named "${name}" is already registered in this Root.`)
       }
       const registration = Object.freeze({
         name,
         host: nextHost,
         generation: ++portalHostGeneration,
       })
-      portalHosts.set(name, { host: nextHost, registration })
+      registeredPortalHosts.push(registration)
+      if (!disposed) portalHosts.set(name, [...(portalHosts.get(name) ?? []), registration])
+      portalHostListeners.forEach((listener) => listener())
       return registration
     },
 
     unregisterPortalHost(registration: PortalHostRegistration) {
-      if (portalHosts.get(registration.name)?.registration !== registration) return false
-      portalHosts.delete(registration.name)
+      const registrationIndex = registeredPortalHosts.indexOf(registration)
+      if (registrationIndex < 0) return false
+      registeredPortalHosts.splice(registrationIndex, 1)
+      const stack = portalHosts.get(registration.name)
+      if (stack) {
+        const index = stack.indexOf(registration)
+        if (index >= 0) stack.splice(index, 1)
+        if (!stack.length) portalHosts.delete(registration.name)
+      }
+      portalHostListeners.forEach((listener) => listener())
       return true
     },
 
-    registerHost(nextHost: object) {
-      if (disposed)
-        throw new Error('Cannot register an Overlay Host after its Root has been disposed.')
-      if (host && host !== nextHost) {
-        throw new Error('An OverlayRegistry can only have one registered OverlayHost at a time.')
-      }
+    subscribePortalHosts(listener) {
+      portalHostListeners.add(listener)
+      return () => portalHostListeners.delete(listener)
+    },
+    getPortalHostSnapshot(name) {
+      const stack = portalHosts.get(name)
+      return stack?.[stack.length - 1] ?? null
+    },
 
+    registerHost(nextHost: object) {
       const registration = Object.freeze({ host: nextHost, generation: ++hostGeneration })
-      host = nextHost
-      hostRegistration = registration
+      registeredHosts.push(registration)
+      if (!disposed) hostStack.push(registration)
+      hostListeners.forEach((listener) => listener())
       return registration
     },
 
     unregisterHost(registration: OverlayHostRegistration) {
-      if (hostRegistration !== registration) return false
-      host = null
-      hostRegistration = null
+      const registrationIndex = registeredHosts.indexOf(registration)
+      if (registrationIndex < 0) return false
+      registeredHosts.splice(registrationIndex, 1)
+      const index = hostStack.indexOf(registration)
+      if (index >= 0) hostStack.splice(index, 1)
+      hostListeners.forEach((listener) => listener())
       return true
+    },
+
+    subscribeHost(listener) {
+      hostListeners.add(listener)
+      return () => hostListeners.delete(listener)
+    },
+    getHostSnapshot() {
+      return hostStack[hostStack.length - 1] ?? null
+    },
+    activateRoot({ notify = true }: { notify?: boolean } = {}) {
+      if (disposed) {
+        disposed = false
+        for (const registration of registeredHosts) hostStack.push(registration)
+        for (const registration of registeredPortalHosts) {
+          portalHosts.set(registration.name, [
+            ...(portalHosts.get(registration.name) ?? []),
+            registration,
+          ])
+        }
+        snapshot = Object.freeze([...entries.values()])
+        portalSnapshot = Object.freeze([...portalEntries.values()])
+        activationNotificationPending = true
+      }
+
+      if (!notify || !activationNotificationPending) return
+      activationNotificationPending = false
+      listeners.forEach((listener) => listener())
+      portalListeners.forEach((listener) => listener())
+      portalHostListeners.forEach((listener) => listener())
+      hostListeners.forEach((listener) => listener())
+      backResultListeners.forEach((listener) => listener())
     },
 
     dispatchBack() {
@@ -384,27 +434,51 @@ export function createOverlayRegistry(): OverlayRegistry {
       return true
     },
 
-    updateThemeScope(scope: object, theme: OverlayEntry['theme']) {
+    updateThemeScope(
+      scope: object,
+      theme: OverlayEntry['theme'],
+      renderThemeScope?: OverlayEntry['renderThemeScope'],
+    ) {
       if (disposed) return
+      const shouldUpdateRenderer = arguments.length >= 3
       let changed = false
       for (const [id, entry] of entries) {
-        if (entry.themeScope !== scope || hasSameTheme(entry.theme, theme)) continue
-        entries.set(id, freezeEntry({ ...entry, theme }))
+        if (entry.themeScope !== scope) continue
+        const themeChanged = !hasSameTheme(entry.theme, theme)
+        const rendererChanged = shouldUpdateRenderer && entry.renderThemeScope !== renderThemeScope
+        if (!themeChanged && !rendererChanged) continue
+        entries.set(
+          id,
+          freezeEntry({
+            ...entry,
+            ...(themeChanged ? { theme } : {}),
+            ...(shouldUpdateRenderer ? { renderThemeScope } : {}),
+          }),
+        )
         changed = true
       }
       if (changed) publishEntries()
 
       let portalsChanged = false
       for (const [id, entry] of portalEntries) {
-        if (entry.themeScope !== scope || hasSameTheme(entry.theme, theme)) continue
-        portalEntries.set(id, Object.freeze({ ...entry, theme }))
+        if (entry.themeScope !== scope) continue
+        const themeChanged = !hasSameTheme(entry.theme, theme)
+        const rendererChanged = shouldUpdateRenderer && entry.renderThemeScope !== renderThemeScope
+        if (!themeChanged && !rendererChanged) continue
+        portalEntries.set(
+          id,
+          Object.freeze({
+            ...entry,
+            ...(themeChanged ? { theme } : {}),
+            ...(shouldUpdateRenderer ? { renderThemeScope } : {}),
+          }),
+        )
         portalsChanged = true
       }
       if (portalsChanged) publishPortals()
     },
 
     subscribeBackResult(listener: () => void) {
-      if (disposed) return () => undefined
       backResultListeners.add(listener)
       return () => backResultListeners.delete(listener)
     },

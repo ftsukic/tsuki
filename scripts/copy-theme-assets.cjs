@@ -214,6 +214,22 @@ function describeComponentToken(component, token, cssVar) {
           cssVar,
         }
       }
+      if (token === 'inactiveThumbColor') {
+        return {
+          kind: 'color',
+          key: 'tsuki-switch-inactive-thumb',
+          v4ColorKey: 'switch-inactive-thumb',
+          cssVar,
+        }
+      }
+      if (token === 'loadingColor') {
+        return {
+          kind: 'color',
+          key: 'tsuki-switch-loading',
+          v4ColorKey: 'switch-loading',
+          cssVar,
+        }
+      }
       if (token === 'disabledOpacity') {
         return { kind: 'opacity', key: 'tsuki-switch-disabled-opacity', cssVar }
       }
@@ -246,6 +262,12 @@ function describeComponentToken(component, token, cssVar) {
         return { kind: 'duration', key: 'tsuki-radio', cssVar }
       }
       break
+    case 'Skeleton':
+      if (token === 'borderRadius') return { kind: 'radius', key: 'tsuki-skeleton', cssVar }
+      break
+    case 'FloatingPanel':
+      if (token === 'borderRadius') return { kind: 'radius', key: 'tsuki-floating-panel', cssVar }
+      break
     case 'Cell':
       if (token === 'groupRadius') return { kind: 'radius', key: 'tsuki-cell-group-radius', cssVar }
       if (token === 'disabledOpacity') {
@@ -259,6 +281,27 @@ function describeComponentToken(component, token, cssVar) {
       }
       return { kind: 'spacing', key: `tsuki-cell-${kebabToken}`, cssVar }
   }
+  if (token === 'fontScale')
+    return { kind: 'number', key: `tsuki-${component.toLowerCase()}-${kebabToken}`, cssVar }
+  if (token === 'animationDuration' || token === 'duration') {
+    return { kind: 'duration', key: `tsuki-${component.toLowerCase()}-${kebabToken}`, cssVar }
+  }
+  if (/fontSize$/i.test(token) || token === 'textSize') {
+    return { kind: 'fontSize', key: `tsuki-${component.toLowerCase()}-${kebabToken}`, cssVar }
+  }
+  if (/lineHeight$/i.test(token)) {
+    return { kind: 'lineHeight', key: `tsuki-${component.toLowerCase()}-${kebabToken}`, cssVar }
+  }
+  if (typeof token === 'string' && /Color$/.test(token)) {
+    return {
+      kind: 'color',
+      key: `tsuki-${component.toLowerCase()}-${kebabToken}`,
+      v4ColorKey: `${component.toLowerCase()}-${kebabToken}`,
+      cssVar,
+    }
+  }
+  if (typeof token === 'string')
+    return { kind: 'spacing', key: `tsuki-${component.toLowerCase()}-${kebabToken}`, cssVar }
   throw new Error(`No Tailwind token mapping defined for components.${component}.${token}`)
 }
 

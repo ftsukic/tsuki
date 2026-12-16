@@ -3,7 +3,10 @@
 import { StrictMode, useRef, useState } from 'react'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react-native'
 import { BackHandler, Platform, Pressable, Text } from 'react-native'
-import { ConfigProvider, TsukiProvider, useTsukiTheme } from '..'
+import { ConfigProvider, Popup, Portal, TsukiProvider, useTsukiTheme } from '..'
+import type { ThemeScopeKind, ThemeScopeRenderer } from '..'
+import { OverlayPortal } from '../overlay/overlay-portal'
+import { useOverlayController } from '../overlay/useOverlayController'
 import { subscribeToOverlayBack } from '../overlay/back-adapter'
 import { createOverlayRegistry } from '../overlay/registry'
 import { useOverlayRuntime } from '../overlay/use-overlay-runtime'
@@ -214,6 +217,31 @@ describe('OverlayRegistry', () => {
         Input: { ...theme.components.Input },
         Surface: { ...theme.components.Surface },
         Toast: { ...theme.components.Toast },
+        Text: { ...theme.components.Text },
+        SearchBar: { ...theme.components.SearchBar },
+        Segmented: { ...theme.components.Segmented },
+        Picker: { ...theme.components.Picker },
+        Tag: { ...theme.components.Tag },
+        Tabs: { ...theme.components.Tabs },
+        Dropdown: { ...theme.components.Dropdown },
+        Empty: { ...theme.components.Empty },
+        Badge: { ...theme.components.Badge },
+        Tooltip: { ...theme.components.Tooltip },
+        Calendar: { ...theme.components.Calendar },
+        Watermark: { ...theme.components.Watermark },
+        Progress: { ...theme.components.Progress },
+        NoticeBar: { ...theme.components.NoticeBar },
+        Notify: { ...theme.components.Notify },
+        BottomBar: { ...theme.components.BottomBar },
+        Skeleton: { ...theme.components.Skeleton },
+        Collapse: { ...theme.components.Collapse },
+        Grid: { ...theme.components.Grid },
+        Swipe: { ...theme.components.Swipe },
+        Slider: { ...theme.components.Slider },
+        FloatingPanel: { ...theme.components.FloatingPanel },
+        Field: { ...theme.components.Field },
+        PickerGroup: { ...theme.components.PickerGroup },
+        SwipeCell: { ...theme.components.SwipeCell },
       },
     })
 
@@ -224,6 +252,75 @@ describe('OverlayRegistry', () => {
       semantic: { ...theme.semantic, colorPrimary: '#2563eb' },
     })
     expect(listener).toHaveBeenCalledTimes(1)
+  })
+
+  it('publishes Theme scope updates when platform typography or input adapters change', () => {
+    const registry = createOverlayRegistry()
+    const theme = getDefaultTheme('light')
+    const themeScope = {}
+    registry.mount({ content: 'themed', backBehavior: 'consume', theme, themeScope })
+    const listener = jest.fn()
+    registry.subscribe(listener)
+
+    registry.updateThemeScope(themeScope, {
+      ...theme,
+      typography: { ...theme.typography, fontFamily: 'Example Sans' },
+    })
+    expect(registry.getSnapshot()[0].theme.typography.fontFamily).toBe('Example Sans')
+    expect(listener).toHaveBeenCalledTimes(1)
+
+    const Component = () => null
+    registry.updateThemeScope(themeScope, {
+      ...theme,
+      singleLineTextInput: { Component, mode: 'native-single-line' },
+    })
+    expect(registry.getSnapshot()[0].theme.singleLineTextInput?.Component).toBe(Component)
+    expect(listener).toHaveBeenCalledTimes(2)
+  })
+
+  it('updates mounted Overlay and Portal renderers when their Theme scope renderer changes', () => {
+    const registry = createOverlayRegistry()
+    const theme = getDefaultTheme('dark')
+    const scope = {}
+    const firstRenderer: ThemeScopeRenderer = () => null
+    const nextRenderer: ThemeScopeRenderer = () => null
+    const overlayId = registry.mount({
+      content: 'overlay',
+      backBehavior: 'consume',
+      theme,
+      themeScope: scope,
+      renderThemeScope: firstRenderer,
+    })
+    const portalId = registry.mountPortal({
+      content: 'portal',
+      theme,
+      themeScope: scope,
+      renderThemeScope: firstRenderer,
+    })
+    const overlayListener = jest.fn()
+    const portalListener = jest.fn()
+    registry.subscribe(overlayListener)
+    registry.subscribePortals(portalListener)
+    const overlaySnapshot = registry.getSnapshot()
+    const portalSnapshot = registry.getPortalSnapshot()
+
+    registry.updateThemeScope(scope, theme, firstRenderer)
+    expect(registry.getSnapshot()).toBe(overlaySnapshot)
+    expect(registry.getPortalSnapshot()).toBe(portalSnapshot)
+    expect(overlayListener).not.toHaveBeenCalled()
+    expect(portalListener).not.toHaveBeenCalled()
+
+    registry.updateThemeScope(scope, theme, nextRenderer)
+    expect(registry.getSnapshot()).not.toBe(overlaySnapshot)
+    expect(registry.getPortalSnapshot()).not.toBe(portalSnapshot)
+    expect(registry.getSnapshot().find((entry) => entry.id === overlayId)?.renderThemeScope).toBe(
+      nextRenderer,
+    )
+    expect(
+      registry.getPortalSnapshot().find((entry) => entry.id === portalId)?.renderThemeScope,
+    ).toBe(nextRenderer)
+    expect(overlayListener).toHaveBeenCalledTimes(1)
+    expect(portalListener).toHaveBeenCalledTimes(1)
   })
 
   it('queues entries before a Host registers and restores their original order', () => {
@@ -243,20 +340,24 @@ describe('OverlayRegistry', () => {
     expect(registry.unregisterHost(restored)).toBe(true)
   })
 
-  it('allows idempotent same-Host registration and protects a newer registration from stale cleanup', () => {
+  it('uses Last-Mounted-Wins Host registration and removes exact registrations out of order', () => {
     const registry = createOverlayRegistry()
     const firstHost = {}
     const firstSetup = registry.registerHost(firstHost)
     const replaySetup = registry.registerHost(firstHost)
 
-    expect(registry.unregisterHost(firstSetup)).toBe(false)
-    expect(() => registry.registerHost({})).toThrow('only have one registered OverlayHost')
+    expect(registry.unregisterHost(firstSetup)).toBe(true)
+    expect(registry.getHostSnapshot()).toBe(replaySetup)
+    const middleHost = registry.registerHost({})
+    expect(registry.getHostSnapshot()).toBe(middleHost)
     expect(registry.unregisterHost(replaySetup)).toBe(true)
+    expect(registry.getHostSnapshot()).toBe(middleHost)
 
     const nextHost = {}
     const nextRegistration = registry.registerHost(nextHost)
     expect(registry.unregisterHost(replaySetup)).toBe(false)
-    expect(() => registry.registerHost({})).toThrow('only have one registered OverlayHost')
+    expect(registry.getHostSnapshot()).toBe(nextRegistration)
+    expect(registry.unregisterHost(middleHost)).toBe(true)
     expect(registry.unregisterHost(nextRegistration)).toBe(true)
   })
 
@@ -347,6 +448,144 @@ describe('OverlayRegistry', () => {
 })
 
 describe('Overlay Host and Providers', () => {
+  it('keeps nested dark scope variables through Popup, portals, controllers, ConfigProvider and child overlays', async () => {
+    const rootCalls: Array<{ kind: ThemeScopeKind; scheme: string }> = []
+    const nestedCalls: Array<{
+      kind: ThemeScopeKind
+      scheme: string
+      background: string
+      primary: string
+      variablesMatchTheme: boolean
+    }> = []
+    const replacementCalls: Array<{ kind: ThemeScopeKind; scheme: string }> = []
+    const rootRenderer: ThemeScopeRenderer = ({ theme, kind, children }) => {
+      rootCalls.push({ kind, scheme: theme.scheme })
+      return children
+    }
+    const nestedRenderer: ThemeScopeRenderer = ({ theme, variables, kind, children }) => {
+      nestedCalls.push({
+        kind,
+        scheme: theme.scheme,
+        background: variables['--tsuki-color-background'],
+        primary: variables['--tsuki-color-primary'],
+        variablesMatchTheme:
+          variables['--tsuki-color-background'] === theme.semantic.colorBackground,
+      })
+      return children
+    }
+    const replacementRenderer: ThemeScopeRenderer = ({ theme, kind, children }) => {
+      replacementCalls.push({ kind, scheme: theme.scheme })
+      return children
+    }
+
+    function ThemeProbe({ testID }: { testID: string }) {
+      const theme = useTsukiTheme()
+      return <Text testID={testID}>{theme.scheme}</Text>
+    }
+    function ControllerTrigger() {
+      const controller = useOverlayController()
+      return (
+        <Pressable
+          onPress={() =>
+            controller.open({
+              content: <ThemeProbe testID="current-controller-theme" />,
+              backBehavior: 'consume',
+            })
+          }
+          testID="open-current-controller"
+        >
+          <Text>Open current</Text>
+        </Pressable>
+      )
+    }
+    function RootControllerTrigger() {
+      const controller = useOverlayController('root')
+      return (
+        <Pressable
+          onPress={() =>
+            controller.open({
+              content: <ThemeProbe testID="root-controller-theme" />,
+              backBehavior: 'consume',
+            })
+          }
+          testID="open-root-controller"
+        >
+          <Text>Open root</Text>
+        </Pressable>
+      )
+    }
+
+    function Harness() {
+      const [scheme, setScheme] = useState<'light' | 'dark'>('dark')
+      const [useReplacementRenderer, setUseReplacementRenderer] = useState(false)
+      const renderer = useReplacementRenderer ? replacementRenderer : nestedRenderer
+      return (
+        <TsukiProvider renderThemeScope={rootRenderer} scheme="light">
+          <TsukiProvider renderThemeScope={renderer} scheme={scheme}>
+            <Popup defaultVisible modal={false} testID="nested-theme-popup">
+              <ConfigProvider theme={{ semantic: { colorPrimary: '#b42378' } }}>
+                <ThemeProbe testID="popup-theme" />
+                <OverlayPortal visible backBehavior="consume">
+                  <ThemeProbe testID="child-overlay-theme" />
+                </OverlayPortal>
+              </ConfigProvider>
+            </Popup>
+            <Portal>
+              <ConfigProvider theme={{ semantic: { colorPrimary: '#b42378' } }}>
+                <ThemeProbe testID="portal-theme" />
+              </ConfigProvider>
+            </Portal>
+            <OverlayPortal visible backBehavior="consume">
+              <ThemeProbe testID="declarative-overlay-theme" />
+            </OverlayPortal>
+            <ControllerTrigger />
+            <RootControllerTrigger />
+            <Pressable onPress={() => setScheme('light')} testID="switch-nested-scheme">
+              <Text>Switch scheme</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => setUseReplacementRenderer(true)}
+              testID="switch-nested-renderer"
+            >
+              <Text>Switch renderer</Text>
+            </Pressable>
+          </TsukiProvider>
+        </TsukiProvider>
+      )
+    }
+
+    await render(<Harness />)
+    expect(screen.getByTestId('popup-theme').props.children).toBe('dark')
+    expect(screen.getByTestId('portal-theme').props.children).toBe('dark')
+    expect(screen.getByTestId('declarative-overlay-theme').props.children).toBe('dark')
+    expect(nestedCalls).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: 'overlay', scheme: 'dark' }),
+        expect.objectContaining({ kind: 'overlay', scheme: 'dark', primary: '#b42378' }),
+        expect.objectContaining({ kind: 'overlay', variablesMatchTheme: true }),
+      ]),
+    )
+
+    await fireEvent.press(screen.getByTestId('open-current-controller'))
+    await fireEvent.press(screen.getByTestId('open-root-controller'))
+    expect(screen.getByTestId('current-controller-theme').props.children).toBe('dark')
+    expect(screen.getByTestId('root-controller-theme').props.children).toBe('light')
+    expect(nestedCalls.some((call) => call.kind === 'overlay' && call.scheme === 'dark')).toBe(true)
+
+    await fireEvent.press(screen.getByTestId('switch-nested-scheme'))
+    expect(screen.getByTestId('popup-theme').props.children).toBe('light')
+    expect(screen.getByTestId('portal-theme').props.children).toBe('light')
+    expect(nestedCalls.some((call) => call.kind === 'overlay' && call.scheme === 'light')).toBe(
+      true,
+    )
+
+    await fireEvent.press(screen.getByTestId('switch-nested-renderer'))
+    expect(
+      replacementCalls.some((call) => call.kind === 'overlay' && call.scheme === 'light'),
+    ).toBe(true)
+    expect(rootCalls.some((call) => call.kind === 'overlay' && call.scheme === 'light')).toBe(true)
+  })
+
   it('renders one Host for the root Provider, reused by nested Providers and ConfigProvider', async () => {
     await render(
       <TsukiProvider scheme="light">
@@ -585,11 +824,72 @@ describe('Overlay Host and Providers', () => {
     await unmountFirst()
     await Promise.resolve()
     expect(firstRegistry.getSnapshot()).toEqual([])
-    expect(() => firstRegistry.registerHost({})).toThrow('Root has been disposed')
+    expect(firstRegistry.registerHost({})).toBeTruthy()
     await unmountSecond()
     await Promise.resolve()
     expect(secondRegistry.getSnapshot()).toEqual([])
-    expect(() => secondRegistry.registerHost({})).toThrow('Root has been disposed')
+    expect(secondRegistry.registerHost({})).toBeTruthy()
+  })
+
+  it('allows all store subscriptions to recover after disposeRoot', () => {
+    const registry = createOverlayRegistry()
+    registry.disposeRoot()
+    const listeners = {
+      entries: jest.fn(),
+      portals: jest.fn(),
+      portalHosts: jest.fn(),
+      hosts: jest.fn(),
+      back: jest.fn(),
+    }
+    const unsubscribe = [
+      registry.subscribe(listeners.entries),
+      registry.subscribePortals(listeners.portals),
+      registry.subscribePortalHosts(listeners.portalHosts),
+      registry.subscribeHost(listeners.hosts),
+      registry.subscribeBackResult(listeners.back),
+    ]
+
+    registry.activateRoot()
+    const entry = registry.mount({
+      content: 'restored entry',
+      backBehavior: 'consume',
+      theme: getDefaultTheme('light'),
+      themeScope: {},
+    })
+    registry.mountPortal({
+      host: 'restored-host',
+      content: 'restored portal',
+      theme: getDefaultTheme('light'),
+      themeScope: {},
+    })
+    const portalHost = registry.registerPortalHost('restored-host', {})
+    const overlayHost = registry.registerHost({})
+    registry.dispatchBack()
+
+    for (const listener of Object.values(listeners)) expect(listener).toHaveBeenCalled()
+    const callCounts = Object.values(listeners).map((listener) => listener.mock.calls.length)
+    unsubscribe.forEach((remove) => remove())
+
+    registry.unmount(entry)
+    registry.unregisterPortalHost(portalHost)
+    registry.unregisterHost(overlayHost)
+    for (const [index, listener] of Object.values(listeners).entries()) {
+      expect(listener).toHaveBeenCalledTimes(callCounts[index])
+    }
+  })
+
+  it('can restore Root state without notifying listeners during render', () => {
+    const registry = createOverlayRegistry()
+    const listener = jest.fn()
+    registry.subscribe(listener)
+    registry.disposeRoot()
+    listener.mockClear()
+
+    registry.activateRoot({ notify: false })
+    expect(listener).not.toHaveBeenCalled()
+
+    registry.activateRoot()
+    expect(listener).toHaveBeenCalled()
   })
 
   it('releases and restores the single platform Back listener with Host registration', async () => {

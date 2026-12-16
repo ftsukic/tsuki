@@ -2,12 +2,14 @@
 /* eslint-disable testing-library/no-await-sync-events */
 import { StrictMode, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { Pressable, Text, View } from 'react-native'
 import { ConfigProvider, Portal, PortalHost, TsukiProvider, useTsukiTheme } from '..'
+import type { ThemeScopeKind, ThemeScopeRenderer } from '..'
 import { OverlayRegistryContext } from '../overlay/context'
 import { createOverlayRegistry } from '../overlay/registry'
 import type { OverlayRegistry } from '../overlay/types'
+import { getDefaultTheme } from '../theme/defaults'
 
 jest.mock('../overlay/transition', () => {
   const React = jest.requireActual('react')
@@ -118,6 +120,71 @@ it('bridges root and ConfigProvider theme updates', async () => {
 
   expect(screen.getByTestId('portal-theme').props.children).toBe('dark/#db2777')
   expect(registry.getPortalSnapshot()[0].theme.scheme).toBe('dark')
+})
+
+it('keeps nested Theme renderers and variables attached to Portals through live updates', async () => {
+  const registryStore: { current: OverlayRegistry | null } = { current: null }
+  const firstCalls: Array<{ kind: ThemeScopeKind; scheme: string; primary: string }> = []
+  const nextCalls: Array<{ kind: ThemeScopeKind; scheme: string; primary: string }> = []
+  const firstRenderer: ThemeScopeRenderer = ({ kind, theme, variables, children }) => {
+    firstCalls.push({ kind, scheme: theme.scheme, primary: variables['--tsuki-color-primary'] })
+    return children
+  }
+  const nextRenderer: ThemeScopeRenderer = ({ kind, theme, variables, children }) => {
+    nextCalls.push({ kind, scheme: theme.scheme, primary: variables['--tsuki-color-primary'] })
+    return children
+  }
+
+  function Harness() {
+    const [scheme, setScheme] = useState<'light' | 'dark'>('dark')
+    const [renderer, setRenderer] = useState<ThemeScopeRenderer>(() => firstRenderer)
+    return (
+      <TsukiProvider scheme="light">
+        <TsukiProvider renderThemeScope={renderer} scheme={scheme}>
+          <ConfigProvider theme={{ semantic: { colorPrimary: '#b42378' } }}>
+            <Portal>
+              <ThemeText />
+            </Portal>
+            <Pressable onPress={() => setScheme('light')} testID="portal-change-scheme">
+              <Text>Change scheme</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => setRenderer(() => nextRenderer)}
+              testID="portal-change-renderer"
+            >
+              <Text>Change renderer</Text>
+            </Pressable>
+            <RegistryCapture onRegistry={(registry) => (registryStore.current = registry)} />
+          </ConfigProvider>
+        </TsukiProvider>
+      </TsukiProvider>
+    )
+  }
+
+  function ThemeText() {
+    const theme = useTsukiTheme()
+    return (
+      <Text testID="nested-portal-theme">{`${theme.scheme}/${theme.semantic.colorPrimary}`}</Text>
+    )
+  }
+
+  await render(<Harness />)
+  await waitFor(() => expect(registryStore.current).not.toBeNull())
+  const registry = requireRegistry(registryStore)
+  expect(screen.getByTestId('nested-portal-theme').props.children).toBe('dark/#b42378')
+  expect(registry.getPortalSnapshot()[0]).toMatchObject({
+    theme: { scheme: 'dark' },
+    renderThemeScope: firstRenderer,
+  })
+  expect(firstCalls).toContainEqual({ kind: 'overlay', scheme: 'dark', primary: '#b42378' })
+
+  await fireEvent.press(screen.getByTestId('portal-change-scheme'))
+  expect(screen.getByTestId('nested-portal-theme').props.children).toBe('light/#b42378')
+  expect(registry.getPortalSnapshot()[0].theme.scheme).toBe('light')
+
+  await fireEvent.press(screen.getByTestId('portal-change-renderer'))
+  expect(registry.getPortalSnapshot()[0].renderThemeScope).toBe(nextRenderer)
+  expect(nextCalls).toContainEqual({ kind: 'overlay', scheme: 'light', primary: '#b42378' })
 })
 
 it('does not join Overlay Back or modal isolation and keeps Roots isolated', async () => {
@@ -263,24 +330,72 @@ it('moves an Entry when its target changes and renders it only at the matching H
   expect(registry.getPortalSnapshot()).toMatchObject([{ id: firstId, host: 'screen-two' }])
 })
 
-it('keeps named Host names Root-scoped, unique and separate from the single OverlayHost', () => {
+it('keeps named Host names Root-scoped and gives the latest same-name Host ownership', () => {
   const first = createOverlayRegistry()
   const second = createOverlayRegistry()
   const firstHost = {}
   const sameNameInAnotherRoot = {}
   const registration = first.registerPortalHost('screen-overlay', firstHost)
 
-  expect(() => first.registerPortalHost('screen-overlay', {})).toThrow(
-    'already registered in this Root',
-  )
+  const secondHost = {}
+  const secondRegistration = first.registerPortalHost('screen-overlay', secondHost)
+  expect(first.getPortalHostSnapshot('screen-overlay')?.host).toBe(secondHost)
   expect(() => first.registerPortalHost('root', {})).toThrow('reserved name "root"')
   expect(second.registerPortalHost('screen-overlay', sameNameInAnotherRoot).host).toBe(
     sameNameInAnotherRoot,
   )
   expect(first.unregisterPortalHost({ ...registration })).toBe(false)
   expect(first.unregisterPortalHost(registration)).toBe(true)
+  expect(first.getPortalHostSnapshot('screen-overlay')?.host).toBe(secondHost)
+  expect(first.unregisterPortalHost(secondRegistration)).toBe(true)
   expect(first.registerPortalHost('screen-overlay', {})).toBeTruthy()
   expect(() => first.registerHost({})).not.toThrow()
+})
+
+it('keeps mounted OverlayHost and PortalHost subscriptions after root reactivation', async () => {
+  const registryStore: { current: OverlayRegistry | null } = { current: null }
+  await render(
+    <TsukiProvider scheme="light">
+      <PortalHost name="reactivated-target" />
+      <RegistryCapture onRegistry={(registry) => (registryStore.current = registry)} />
+    </TsukiProvider>,
+  )
+  await waitFor(() => expect(registryStore.current).not.toBeNull())
+  const registry = requireRegistry(registryStore)
+  expect(registry.getHostSnapshot()).not.toBeNull()
+  expect(registry.getPortalHostSnapshot('reactivated-target')).not.toBeNull()
+
+  await act(async () => {
+    registry.disposeRoot()
+  })
+  expect(registry.getSnapshot()).toEqual([])
+  expect(registry.getPortalSnapshot()).toEqual([])
+  expect(registry.getHostSnapshot()).toBeNull()
+  expect(registry.getPortalHostSnapshot('reactivated-target')).toBeNull()
+
+  await act(async () => {
+    registry.activateRoot()
+  })
+  expect(registry.getHostSnapshot()).not.toBeNull()
+  expect(registry.getPortalHostSnapshot('reactivated-target')).not.toBeNull()
+
+  await act(async () => {
+    registry.mount({
+      content: <Text testID="reactivated-overlay">Overlay restored</Text>,
+      backBehavior: 'consume',
+      theme: getDefaultTheme('light'),
+      themeScope: {},
+    })
+    registry.mountPortal({
+      host: 'reactivated-target',
+      content: <Text testID="reactivated-portal">Portal restored</Text>,
+      theme: getDefaultTheme('light'),
+      themeScope: {},
+    })
+  })
+
+  expect(screen.getByTestId('reactivated-overlay')).toBeTruthy()
+  expect(screen.getByTestId('reactivated-portal')).toBeTruthy()
 })
 
 function RegistryCapture({ onRegistry }: { onRegistry: (registry: OverlayRegistry) => void }) {

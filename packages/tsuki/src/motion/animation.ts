@@ -182,6 +182,22 @@ export function createMotionSpringOnUI(
   return withSpring(target, { ...config, reduceMotion: ReduceMotion.Never }, callback)
 }
 
+export function createMotionTimingOnUI(
+  target: number,
+  config: WithTimingConfig,
+  shouldAnimate: boolean,
+  callback?: AnimationCallback,
+): number {
+  'worklet'
+
+  if (!shouldAnimate || (config.duration !== undefined && config.duration <= 0)) {
+    callback?.(true)
+    return target
+  }
+
+  return withTiming(target, { ...config, reduceMotion: ReduceMotion.Never }, callback)
+}
+
 export function createMotionDecayOnUI(
   config: WithDecayConfig,
   shouldAnimate: boolean,
