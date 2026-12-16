@@ -19,8 +19,12 @@ import type {
 import { Icon } from '../icon'
 import { isHarmony } from '../style/harmony/is-harmony'
 import { resolveClassName } from '../style/harmony/resolve-class-name'
+import { getTextSelectionColor } from '../style/selection-color'
 import { semanticClassName } from '../style/semantic'
-import { getSingleLineTextInputStyle } from '../style/single-line-text-input'
+import {
+  getNativeSingleLineTextInputStyle,
+  getSingleLineTextInputStyle,
+} from '../style/single-line-text-input'
 import { renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme/theme'
 import { getSearchBarStyles } from './style'
@@ -50,6 +54,7 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
     showCancel = false,
     cancelText = '取消',
     readOnly = false,
+    align = 'left',
     disabled = false,
     prefix,
     suffix,
@@ -71,6 +76,10 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
   currentValueRef.current = currentValue
 
   const isEditable = !disabled && !readOnly && textInputProps.editable !== false
+  const isCenteredReadOnly = readOnly && align === 'center'
+  const isClearDisabled = disabled || readOnly
+  const resolvedTextAlign =
+    textInputProps.textAlign ?? (align === 'center' && !readOnly ? 'center' : undefined)
   const setValue = useCallback(
     (nextValue: string) => {
       currentValueRef.current = nextValue
@@ -84,6 +93,10 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
     setValue('')
     onClear?.()
   }, [onClear, setValue])
+  const handleClearPress = useCallback(() => {
+    if (isClearDisabled) return
+    handleClear()
+  }, [handleClear, isClearDisabled])
   const handleChangeText = useCallback(
     (nextValue: string) => {
       if (!isEditable) return
@@ -132,33 +145,69 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
     shape === 'round' ? 'rounded-full' : 'rounded-tsuki-input',
     'bg-tsuki-fill',
   ])
-  const contentClassName = semanticClassName(
-    classNames,
-    'content',
+  const contentClassName = semanticClassName(classNames, 'content', [
     'min-w-0 flex-1 flex-row items-center',
-  )
+    isCenteredReadOnly ? 'justify-center' : undefined,
+  ])
   const inputClassName = semanticClassName(
     classNames,
     'input',
     'min-w-0 flex-1 h-full text-tsuki-foreground placeholder:text-tsuki-muted',
   )
+  const centeredReadOnlyInputClassName = semanticClassName(
+    classNames,
+    'input',
+    'min-w-0 shrink text-tsuki-foreground',
+  )
   const prefixClassName = semanticClassName(classNames, 'prefix', 'flex-row items-center')
   const suffixClassName = semanticClassName(classNames, 'suffix', 'flex-row items-center')
   const clearClassName = semanticClassName(classNames, 'clear', 'items-center justify-center')
   const cancelClassName = semanticClassName(classNames, 'cancel', 'items-center justify-center')
-  const cancelTextClassName = semanticClassName(classNames, 'cancelText', 'text-sm font-medium')
-  const harmonyInputStyles = isHarmony() ? resolveClassName(inputClassName) : undefined
-  const inputStyle = getSingleLineTextInputStyle(
-    harmonyInputStyles
-      ? [
-          { ...harmonyInputStyles.text, ...harmonyInputStyles.view },
-          resolvedStyles.input,
-          styles?.input,
-        ]
-      : [resolvedStyles.input, styles?.input],
+  const cancelTextClassName = semanticClassName(
+    classNames,
+    'cancelText',
+    'text-tsuki-searchbar-cancel-font-size font-medium',
   )
-  const input = createElement(TextInput, {
-    ...textInputProps,
+  const harmonyInputStyles = isHarmony() ? resolveClassName(inputClassName) : undefined
+  const customAdapter = theme.singleLineTextInput
+  const usesNativeSingleLineAdapter =
+    customAdapter?.mode === 'native-single-line' && Platform.OS === 'ios'
+  const usesReactNativeTextInput = !usesNativeSingleLineAdapter
+  const {
+    cursorColor,
+    selectionHandleColor,
+    textAlignVertical,
+    includeFontPadding,
+    ...safeTextInputProps
+  } = textInputProps as typeof textInputProps & { includeFontPadding?: boolean }
+  const inputBaseStyle = harmonyInputStyles
+    ? [
+        { ...harmonyInputStyles.text, ...harmonyInputStyles.view },
+        {
+          flex: 1,
+          minWidth: 0,
+          height: '100%' as const,
+          ...(resolvedTextAlign ? { textAlign: resolvedTextAlign } : undefined),
+        },
+        resolvedStyles.input,
+        styles?.input,
+      ]
+    : [
+        {
+          flex: 1,
+          minWidth: 0,
+          height: '100%' as const,
+          ...(resolvedTextAlign ? { textAlign: resolvedTextAlign } : undefined),
+        },
+        resolvedStyles.input,
+        styles?.input,
+      ]
+  const inputStyle = usesNativeSingleLineAdapter
+    ? getNativeSingleLineTextInputStyle(inputBaseStyle, theme.components.SearchBar.fontSize, 36)
+    : getSingleLineTextInputStyle(inputBaseStyle, theme.components.SearchBar.fontSize, 36)
+  const NativeTextInput = (customAdapter?.Component ?? TextInput) as typeof TextInput
+  const input = createElement(NativeTextInput, {
+    ...safeTextInputProps,
     ref: inputRef,
     testID,
     value: currentValue,
@@ -167,46 +216,89 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
     onChangeText: handleChangeText,
     onSubmitEditing: handleSubmitEditing,
     accessibilityRole: readOnly ? undefined : (textInputProps.accessibilityRole ?? 'search'),
-    cursorColor: textInputProps.cursorColor ?? theme.semantic.colorPrimary,
-    selectionColor: textInputProps.selectionColor ?? theme.semantic.colorPrimary,
+    ...(usesReactNativeTextInput && Platform.OS === 'android'
+      ? {
+          cursorColor: cursorColor ?? theme.semantic.colorPrimary,
+          selectionColor:
+            textInputProps.selectionColor ??
+            getTextSelectionColor(theme.semantic.colorPrimary, 0.25),
+          selectionHandleColor: selectionHandleColor ?? theme.semantic.colorPrimary,
+        }
+      : {
+          selectionColor: textInputProps.selectionColor ?? theme.semantic.colorPrimary,
+        }),
     accessibilityState: {
       ...textInputProps.accessibilityState,
       disabled: disabled || textInputProps.accessibilityState?.disabled || false,
     },
     pointerEvents: readOnly ? 'none' : undefined,
     accessible: readOnly ? false : textInputProps.accessible,
-    textAlignVertical: textInputProps.textAlignVertical ?? 'center',
+    ...(usesReactNativeTextInput && Platform.OS === 'android'
+      ? { textAlignVertical: textAlignVertical ?? 'center' }
+      : {}),
     // AndroidTextInputNativeComponent supports this prop although RN's public
     // TextInputProps type does not declare it.
-    ...(Platform.OS !== 'web' ? { includeFontPadding: false } : {}),
+    ...(usesReactNativeTextInput && Platform.OS === 'android'
+      ? { includeFontPadding: includeFontPadding ?? false }
+      : {}),
     placeholderTextColor: textInputProps.placeholderTextColor ?? theme.semantic.colorMuted,
+    ...(resolvedTextAlign ? { textAlign: resolvedTextAlign } : undefined),
     ...(harmonyInputStyles
       ? { style: inputStyle }
-      : { className: inputClassName, style: inputStyle }),
+      : {
+          className: usesNativeSingleLineAdapter ? undefined : inputClassName,
+          style: inputStyle,
+        }),
   } as TextInputProps & RefAttributes<ComponentRef<typeof TextInput>>)
-  const contentChildren = (
+  const prefixNode =
+    renderedPrefix != null && renderedPrefix !== false
+      ? createElement(
+          View,
+          {
+            testID: testID === undefined ? undefined : testID + '-prefix',
+            ...viewClassProps(prefixClassName, [resolvedStyles.prefix, styles?.prefix]),
+          } as ViewProps,
+          renderTextContent(renderedPrefix),
+        )
+      : null
+  const suffixNode =
+    suffix != null && suffix !== false
+      ? createElement(
+          View,
+          {
+            testID: testID === undefined ? undefined : testID + '-suffix',
+            ...viewClassProps(suffixClassName, [resolvedStyles.suffix, styles?.suffix]),
+          } as ViewProps,
+          renderTextContent(suffix),
+        )
+      : null
+  const hasValue = currentValue.length > 0
+  const centeredReadOnlyDisplay = hasValue ? currentValue : (textInputProps.placeholder ?? '')
+  const centeredReadOnlyText = renderTextContent(centeredReadOnlyDisplay, {
+    testID: testID === undefined ? undefined : testID + '-text',
+    numberOfLines: 1,
+    ellipsizeMode: 'tail',
+    ...textClassProps(centeredReadOnlyInputClassName, [
+      resolvedStyles.input,
+      {
+        color: hasValue ? theme.semantic.colorForeground : theme.semantic.colorMuted,
+        flexShrink: 1,
+        textAlign: 'center',
+      },
+      styles?.input,
+    ]),
+  })
+  const contentChildren = isCenteredReadOnly ? (
     <>
-      {renderedPrefix != null && renderedPrefix !== false
-        ? createElement(
-            View,
-            {
-              testID: testID === undefined ? undefined : testID + '-prefix',
-              ...viewClassProps(prefixClassName, [resolvedStyles.prefix, styles?.prefix]),
-            } as ViewProps,
-            renderTextContent(renderedPrefix),
-          )
-        : null}
+      {prefixNode}
+      {centeredReadOnlyText}
+      {suffixNode}
+    </>
+  ) : (
+    <>
+      {prefixNode}
       {input}
-      {suffix != null && suffix !== false
-        ? createElement(
-            View,
-            {
-              testID: testID === undefined ? undefined : testID + '-suffix',
-              ...viewClassProps(suffixClassName, [resolvedStyles.suffix, styles?.suffix]),
-            } as ViewProps,
-            renderTextContent(suffix),
-          )
-        : null}
+      {suffixNode}
     </>
   )
   const content = readOnly
@@ -214,7 +306,11 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
         Pressable,
         {
           testID: testID === undefined ? undefined : testID + '-content',
-          ...viewClassProps(contentClassName, [resolvedStyles.content, styles?.content]),
+          ...viewClassProps(contentClassName, [
+            resolvedStyles.content,
+            isCenteredReadOnly ? { justifyContent: 'center' } : undefined,
+            styles?.content,
+          ]),
           onPress,
           disabled,
           accessible: textInputProps.accessible ?? true,
@@ -235,7 +331,11 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
         View,
         {
           testID: testID === undefined ? undefined : testID + '-content',
-          ...viewClassProps(contentClassName, [resolvedStyles.content, styles?.content]),
+          ...viewClassProps(contentClassName, [
+            resolvedStyles.content,
+            isCenteredReadOnly ? { justifyContent: 'center' } : undefined,
+            styles?.content,
+          ]),
         } as ViewProps,
         contentChildren,
       )
@@ -253,18 +353,18 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
         ...viewClassProps(containerClassName, [resolvedStyles.container, styles?.container]),
       } as ViewProps,
       content,
-      clearable && currentValue.length > 0
+      clearable && hasValue && !isCenteredReadOnly
         ? createElement(
             Pressable,
             {
               testID: testID === undefined ? undefined : testID + '-clear',
               ...viewClassProps(clearClassName, [resolvedStyles.clear, styles?.clear]),
-              onPress: handleClear,
-              disabled,
+              onPress: handleClearPress,
+              disabled: isClearDisabled,
               hitSlop: 4,
               accessibilityRole: 'button',
               accessibilityLabel: '清除输入',
-              accessibilityState: { disabled },
+              accessibilityState: { disabled: isClearDisabled },
             } as PressableProps,
             createElement(Icon, {
               name: 'CloseOutlined',

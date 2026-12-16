@@ -10,7 +10,6 @@ import {
 import type { SharedValue } from 'react-native-reanimated'
 import { Loading } from '../loading'
 import { semanticClassName } from '../style/semantic'
-import { useTsukiTheme } from '../theme/theme'
 import type { SwitchGeometry } from './geometry'
 import type { SwitchClassNames, SwitchStyles } from './types'
 
@@ -22,7 +21,9 @@ export interface SwitchTrackProps {
   inactiveColor: ColorValue
   classNames?: SwitchClassNames
   geometry: SwitchGeometry
+  inactiveThumbColor: ColorValue
   loading: boolean
+  loadingColor: ColorValue
   progress: SharedValue<number>
   styles?: SwitchStyles
   thumbColor: ColorValue
@@ -39,13 +40,14 @@ export function SwitchTrack({
   inactiveColor,
   classNames,
   geometry,
+  inactiveThumbColor,
   loading,
+  loadingColor,
   progress,
   styles,
   thumbColor,
   testID,
 }: SwitchTrackProps) {
-  const theme = useTsukiTheme()
   const [layout, setLayout] = useState({ width: 0, height: 0 })
   const trackClassName = semanticClassName(
     classNames,
@@ -58,6 +60,14 @@ export function SwitchTrack({
   const thumbStyle = StyleSheet.flatten(styles?.thumb)
   const customBackground =
     trackStyle?.backgroundColor != null || hasBackgroundClass(classNames?.track)
+  const thumbBackgroundClass = hasBackgroundClass(classNames?.thumb)
+  const customThumbBackground = thumbStyle?.backgroundColor != null || thumbBackgroundClass
+  const canAnimateThumbBackground = !customThumbBackground && typeof thumbColor === 'string'
+  const canInterpolateThumb =
+    !customThumbBackground &&
+    typeof thumbColor === 'string' &&
+    typeof inactiveThumbColor === 'string' &&
+    thumbColor !== inactiveThumbColor
   const canInterpolate =
     !customBackground && typeof activeColor === 'string' && typeof inactiveColor === 'string'
   const measuredHeight = layout.height || geometry.height
@@ -91,10 +101,35 @@ export function SwitchTrack({
   const thumbAnimatedStyle = useAnimatedStyle(() => {
     'worklet'
 
-    return thumbStyle?.transform == null
-      ? { transform: [{ translateX: progress.get() * travelDistance }] }
-      : {}
-  }, [thumbStyle?.transform, travelDistance])
+    const positionStyle =
+      thumbStyle?.transform == null
+        ? { transform: [{ translateX: progress.get() * travelDistance }] }
+        : {}
+    if (canInterpolateThumb) {
+      return {
+        ...positionStyle,
+        backgroundColor: interpolateColor(
+          progress.get(),
+          [0, 1],
+          [inactiveThumbColor as string, thumbColor as string],
+        ),
+      }
+    }
+    if (canAnimateThumbBackground) {
+      return {
+        ...positionStyle,
+        backgroundColor: thumbColor as string,
+      }
+    }
+    return positionStyle
+  }, [
+    canAnimateThumbBackground,
+    canInterpolateThumb,
+    inactiveThumbColor,
+    thumbColor,
+    thumbStyle?.transform,
+    travelDistance,
+  ])
   const resolvedTrackStyle = [
     {
       width: geometry.width,
@@ -130,7 +165,13 @@ export function SwitchTrack({
             width: thumbSize,
             height: thumbSize,
             borderRadius: thumbSize / 2,
-            backgroundColor: thumbColor,
+            backgroundColor: customThumbBackground
+              ? undefined
+              : canInterpolateThumb
+                ? undefined
+                : active
+                  ? thumbColor
+                  : inactiveThumbColor,
           },
           styles?.thumb,
           thumbAnimatedStyle,
@@ -142,9 +183,10 @@ export function SwitchTrack({
             accessible: false,
             importantForAccessibility: 'no-hide-descendants',
             size: Math.max(10, Math.round(thumbSize * 0.6)),
-            color: theme.semantic.colorPrimaryForeground,
+            color: loadingColor,
             className: loadingClassName,
             style: styles?.loading,
+            testID: testID ? `${testID}-loading` : undefined,
           })
         : null,
     ),

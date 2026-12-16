@@ -25,6 +25,8 @@ export type CalendarSemanticSlot =
   | 'disabledDayLabel'
   | 'dayExtra'
   | 'mark'
+  | 'handle'
+  | 'handleBar'
 
 export type CalendarClassNames = ClassNames<CalendarSemanticSlot>
 
@@ -54,10 +56,15 @@ export interface CalendarStyles {
   disabledDayLabel?: StyleProp<TextStyle>
   dayExtra?: StyleProp<ViewStyle>
   mark?: StyleProp<ViewStyle>
+  handle?: StyleProp<ViewStyle>
+  handleBar?: StyleProp<ViewStyle>
 }
 
 export interface CalendarProps extends Omit<ViewProps, 'children' | 'style' | 'className'> {
   mode?: CalendarMode
+  defaultMode?: CalendarMode
+  onModeChange?: (mode: CalendarMode) => void
+  collapsible?: boolean
   value?: Date
   defaultValue?: Date
   currentDate?: Date

@@ -4,6 +4,7 @@ import type { Pressable } from 'react-native'
 import { PressableRuntime } from '../pressable/pressable'
 import type { PressableRuntimeProps } from '../pressable/types'
 import { semanticClassName } from '../style/semantic'
+import { getDefaultTheme } from '../theme/defaults'
 import { useTsukiTheme } from '../theme/theme'
 import { useMotionValue } from '../motion/useMotionValue'
 import { getSwitchGeometry } from './geometry'
@@ -21,6 +22,9 @@ function SwitchComponent<ActiveValueT = boolean, InactiveValueT = boolean>(
     loading = false,
     activeColor,
     inactiveColor,
+    thumbColor,
+    inactiveThumbColor,
+    loadingColor,
     beforeChange,
     onChange,
     onPress,
@@ -49,24 +53,47 @@ function SwitchComponent<ActiveValueT = boolean, InactiveValueT = boolean>(
   const active = Object.is(currentValue, resolvedActiveValue)
   const isDisabled = disabled || loading
   const requestIdRef = useRef(0)
+  const isControlledRef = useRef(isControlled)
+  isControlledRef.current = isControlled
+  const onChangeRef = useRef(onChange)
+  onChangeRef.current = onChange
   const { value: motionValue, animateTo } = useMotionValue(active ? 1 : 0)
   const geometry = getSwitchGeometry(size, theme.components.Switch)
+  const switchTokens = theme.components.Switch
+  const defaultSwitchTokens = getDefaultTheme(theme.scheme).components.Switch
   const resolvedActiveColor = activeColor ?? theme.semantic.colorPrimary
-  const inactiveColorToken = theme.components.Switch.inactiveColor
+  const inactiveColorToken = switchTokens.inactiveColor
   const resolvedInactiveColor =
     inactiveColor ??
     (inactiveColorToken === '#E5E6EB' || inactiveColorToken === '#3D3D40'
       ? theme.semantic.colorFillStrong
       : inactiveColorToken)
+  const resolvedThumbColor = thumbColor ?? switchTokens.thumbColor
+  const inactiveThumbColorOverridden =
+    switchTokens.inactiveThumbColor !== defaultSwitchTokens.inactiveThumbColor
+  const thumbColorOverridden = switchTokens.thumbColor !== defaultSwitchTokens.thumbColor
+  const resolvedInactiveThumbColor =
+    inactiveThumbColor ??
+    thumbColor ??
+    (inactiveThumbColorOverridden
+      ? switchTokens.inactiveThumbColor
+      : thumbColorOverridden
+        ? switchTokens.thumbColor
+        : switchTokens.inactiveThumbColor)
+  const resolvedLoadingColor =
+    loadingColor ?? (active ? resolvedActiveColor : switchTokens.loadingColor)
   const rootClassName = semanticClassName(
     classNames,
     'root',
     [
       'items-center justify-center self-start',
-      isDisabled ? 'opacity-tsuki-switch-disabled-opacity' : undefined,
+      disabled ? 'opacity-tsuki-switch-disabled-opacity' : undefined,
     ],
     className,
   )
+  const rootStyle = disabled
+    ? [{ opacity: theme.components.Switch.disabledOpacity }, styles?.root, style]
+    : [styles?.root, style]
 
   useEffect(() => {
     animateTo(active ? 1 : 0, {
@@ -77,7 +104,7 @@ function SwitchComponent<ActiveValueT = boolean, InactiveValueT = boolean>(
 
   useEffect(() => {
     requestIdRef.current += 1
-  }, [value, activeValue, inactiveValue, disabled, loading, beforeChange])
+  }, [value, activeValue, inactiveValue, disabled])
 
   useEffect(
     () => () => {
@@ -97,8 +124,8 @@ function SwitchComponent<ActiveValueT = boolean, InactiveValueT = boolean>(
         ActiveValueT | InactiveValueT
       const requestId = ++requestIdRef.current
       const commit = () => {
-        if (!isControlled) setInternalValue(nextValue)
-        onChange?.(nextValue)
+        if (!isControlledRef.current) setInternalValue(nextValue)
+        onChangeRef.current?.(nextValue)
       }
 
       let result: boolean | Promise<boolean> | undefined
@@ -119,16 +146,7 @@ function SwitchComponent<ActiveValueT = boolean, InactiveValueT = boolean>(
 
       if (result !== false && requestIdRef.current === requestId) commit()
     },
-    [
-      active,
-      beforeChange,
-      isControlled,
-      isDisabled,
-      onChange,
-      onPress,
-      resolvedActiveValue,
-      resolvedInactiveValue,
-    ],
+    [active, beforeChange, isDisabled, onPress, resolvedActiveValue, resolvedInactiveValue],
   )
 
   return createElement(
@@ -138,9 +156,9 @@ function SwitchComponent<ActiveValueT = boolean, InactiveValueT = boolean>(
       ref,
       disabled: isDisabled,
       onPress: handlePress,
-      feedback: { mode: 'opacity' },
+      feedback: isDisabled ? { mode: 'none' } : { mode: 'opacity' },
       className: rootClassName,
-      style: [styles?.root, style],
+      style: rootStyle,
       accessibilityRole: accessibilityRole ?? 'switch',
       accessibilityState: {
         ...accessibilityState,
@@ -155,10 +173,12 @@ function SwitchComponent<ActiveValueT = boolean, InactiveValueT = boolean>(
       inactiveColor: resolvedInactiveColor,
       classNames,
       geometry,
+      inactiveThumbColor: resolvedInactiveThumbColor,
       loading,
+      loadingColor: resolvedLoadingColor,
       progress: motionValue,
       styles,
-      thumbColor: theme.components.Switch.thumbColor,
+      thumbColor: resolvedThumbColor,
       testID: pressableProps.testID,
     }),
   )

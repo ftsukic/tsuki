@@ -1,6 +1,6 @@
 /**
- * @title Theme and NativeWind
- * @description Overrides semantic theme colors and a content slot for the Tooltip bubble.
+ * @title 主题与 NativeWind
+ * @description 覆盖语义主题颜色和 Tooltip 气泡的内容插槽。
  */
 import { Button, ConfigProvider, Tooltip } from '@ftsukic/tsuki'
 
@@ -11,11 +11,11 @@ export default function TooltipTheme() {
     >
       <Tooltip
         classNames={{ content: 'border border-blue-300', text: 'font-semibold' }}
-        content="Theme tokens and NativeWind classes apply to the bubble."
+        content="主题令牌和 NativeWind 类名会应用到气泡。"
         trigger="press"
         asChild
       >
-        <Button variant="outlined">Open themed hint</Button>
+        <Button variant="outlined">打开主题提示</Button>
       </Tooltip>
     </ConfigProvider>
   )

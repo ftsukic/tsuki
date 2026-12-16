@@ -146,7 +146,7 @@ export function Dropdown({
               option.disabled || disabled ? 'opacity-50' : undefined,
             ])
             const labelClassName = semanticClassName(classNames, 'label', [
-              'text-sm',
+              'text-tsuki-dropdown-label-font-size',
               option.danger
                 ? 'text-tsuki-danger'
                 : selected
@@ -175,7 +175,7 @@ export function Dropdown({
                     className: semanticClassName(
                       classNames,
                       'description',
-                      'text-xs text-tsuki-muted',
+                      'text-tsuki-dropdown-description-font-size text-tsuki-muted',
                     ),
                     style: styles?.description,
                   })
@@ -234,7 +234,7 @@ export function Dropdown({
             className: semanticClassName(
               classNames,
               'empty',
-              'px-3 py-4 text-center text-sm text-tsuki-muted',
+              'px-3 py-4 text-center text-tsuki-dropdown-empty-font-size text-tsuki-muted',
             ),
             style: styles?.empty,
           })

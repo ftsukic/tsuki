@@ -1,32 +1,32 @@
 /**
- * @title Custom content and footer
- * @description Replace the message with composed content and provide a custom footer.
+ * @title 自定义内容与页脚
+ * @description 使用组合内容替换提示消息，并自定义页脚。
  */
 import { Button, Dialog, Text } from '@ftsukic/tsuki'
 import { useState } from 'react'
 
 const paragraphs = [
-  'Custom body content can include any React Native view. This example uses a long, scrollable body while the title and footer stay in place.',
-  'Use the same layout for supporting details, review notes, or other content that needs more room than a short message.',
-  'The body is hosted in a native ScrollView. It can contain text, buttons, forms, images, and other composed views.',
-  'A fixed footer keeps the primary action available while readers move through longer content on a small screen.',
-  'Custom body content can include any React Native view. This example uses a long, scrollable body while the title and footer stay in place.',
-  'Use the same layout for supporting details, review notes, or other content that needs more room than a short message.',
-  'The body is hosted in a native ScrollView. It can contain text, buttons, forms, images, and other composed views.',
-  'More details continue below. This final paragraph lets you scroll the Dialog body while the title and footer stay fixed.',
+  '自定义正文可以包含任意 React Native 视图。本示例使用较长且可滚动的正文，同时固定标题和页脚。',
+  '这种布局适合展示补充信息、审核备注，或需要比简短消息更多空间的内容。',
+  '正文由原生 ScrollView 承载，可组合文本、按钮、表单、图片和其他视图。',
+  '固定页脚可让主要操作始终可用，方便用户在小屏幕上浏览长内容。',
+  '自定义正文可以包含任意 React Native 视图。本示例使用较长且可滚动的正文，同时固定标题和页脚。',
+  '这种布局适合展示补充信息、审核备注，或需要比简短消息更多空间的内容。',
+  '正文由原生 ScrollView 承载，可组合文本、按钮、表单、图片和其他视图。',
+  '更多内容位于下方。最后一段用于演示滚动对话框正文，同时保持标题和页脚固定。',
 ]
 
 export default function DialogCustomContentExample() {
   const [visible, setVisible] = useState(false)
   return (
     <>
-      <Button onPress={() => setVisible(true)}>Show custom content</Button>
+      <Button onPress={() => setVisible(true)}>显示自定义内容</Button>
       <Dialog
         visible={visible}
         onVisibleChange={setVisible}
-        title="Account details"
-        message="This text is replaced by children."
-        footer={<Button onPress={() => setVisible(false)}>Done</Button>}
+        title="账户详情"
+        message="此文本会被子节点替换。"
+        footer={<Button onPress={() => setVisible(false)}>完成</Button>}
       >
         {paragraphs.map((paragraph, index) => (
           <Text key={`${paragraph}-${index}`} style={{ marginBottom: 12 }}>

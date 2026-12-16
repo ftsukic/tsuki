@@ -67,7 +67,11 @@ export const RadioGroup = forwardRef<View, RadioGroupProps>(function RadioGroup(
     classNames,
     'root',
     [
-      direction === 'horizontal' ? 'flex-row flex-wrap' : 'flex-col',
+      buttonLayout === 'equal'
+        ? 'flex-col w-full'
+        : direction === 'horizontal'
+          ? 'flex-row flex-wrap'
+          : 'flex-col',
       gap === undefined ? 'gap-tsuki-radio-group-gap' : undefined,
     ],
     className,
@@ -105,14 +109,21 @@ export const RadioGroup = forwardRef<View, RadioGroupProps>(function RadioGroup(
           View,
           {
             key: `row-${rowIndex}`,
-            className: 'flex-row gap-tsuki-radio-group-gap',
-            style: gap === undefined ? undefined : { gap },
+            className: 'w-full flex-row gap-tsuki-radio-group-gap',
+            style: [
+              { width: '100%', flexDirection: 'row' },
+              gap === undefined ? undefined : { gap },
+            ],
           } as ViewProps & { className?: string },
           ...row.map((item, itemIndex) =>
-            createElement(View, { key: `item-${itemIndex}`, style: { flex: 1 } }, item),
+            createElement(
+              View,
+              { key: `item-${itemIndex}`, style: { flex: 1, minWidth: 0 } },
+              item,
+            ),
           ),
           ...Array.from({ length: Math.max(0, columns - row.length) }, (_, index) =>
-            createElement(View, { key: `spacer-${index}`, style: { flex: 1 } }),
+            createElement(View, { key: `spacer-${index}`, style: { flex: 1, minWidth: 0 } }),
           ),
         ),
       )

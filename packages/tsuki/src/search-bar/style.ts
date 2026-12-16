@@ -33,6 +33,8 @@ export function getSearchBarStyles(
     },
     input: {
       color: theme.semantic.colorForeground,
+      fontFamily: theme.typography.fontFamily,
+      fontSize: theme.components.SearchBar.fontSize,
     },
     prefix: {
       marginRight: 8,
@@ -55,7 +57,7 @@ export function getSearchBarStyles(
     },
     cancelText: {
       color: disabled ? theme.semantic.colorMuted : theme.semantic.colorPrimary,
-      fontSize: 14,
+      fontSize: theme.components.SearchBar.cancelFontSize,
     },
   }
 }

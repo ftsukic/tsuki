@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { Text } from '@ftsukic/tsuki'
 import { ConfigProvider, TsukiProvider } from '@tsuki-v2/theme'
 import { useTsukiTheme } from '@tsuki-v2/theme/theme'
 import { useOverlayRuntime } from '@tsuki-v2/overlay/use-overlay-runtime'
@@ -41,36 +42,36 @@ export function OverlayThemeLab() {
   return (
     <>
       <LabSection
-        title="Root Theme"
-        description="This entry is tagged with the application Root scope, even though this page has its own Motion provider."
+        title="应用根主题"
+        description="此条目使用应用根节点主题，即使当前页面也配置了局部动效策略。"
       >
-        <Text selectable>Resolved scheme: {rootTheme.scheme}</Text>
-        <Text selectable>Primary: {rootTheme.semantic.colorPrimary}</Text>
+        <Text selectable>解析后的外观模式：{rootTheme.scheme}</Text>
+        <Text selectable>主色：{rootTheme.semantic.colorPrimary}</Text>
         <View style={styles.actions}>
           <Action
-            label={`Set app Light (mode: ${mode})`}
+            label={`设置应用浅色主题（当前模式：${mode}）`}
             onPress={() => setMode('light')}
             testID="overlay-theme-light"
           />
           <Action
-            label="Set app Dark"
+            label="设置应用深色模式"
             onPress={() => setMode('dark')}
             testID="overlay-theme-dark"
           />
           <Action
-            label="Follow system"
+            label="跟随系统"
             onPress={() => setMode('system')}
             testID="overlay-theme-system"
           />
           {rootId === null ? (
             <Action
-              label="Open root theme overlay"
+              label="打开根主题浮层"
               onPress={openRootTheme}
               testID="overlay-theme-open-root"
             />
           ) : (
             <Action
-              label="Close root theme overlay"
+              label="关闭根主题浮层"
               onPress={closeRootTheme}
               testID="overlay-theme-close-root"
             />
@@ -92,20 +93,20 @@ function ConfigThemeSection() {
 
   return (
     <LabSection
-      title="Nested ConfigProvider"
-      description="Change this provider after opening its Entry; the bridged content should follow the committed theme."
+      title="嵌套配置提供器"
+      description="打开条目后更改此配置提供器，浮层内容应同步采用新主题。"
     >
       <ConfigProvider theme={config}>
-        <ThemeScopeActions scope="ConfigProvider theme" testID="overlay-theme-config" />
+        <ThemeScopeActions scope="配置提供器主题" testID="overlay-theme-config" />
       </ConfigProvider>
       <View style={styles.actions}>
         <Action
-          label="Config Primary: blue"
+          label="配置主色：蓝色"
           onPress={() => setTone('blue')}
           testID="overlay-theme-config-blue"
         />
         <Action
-          label="Config Primary: rose"
+          label="配置主色：玫红"
           onPress={() => setTone('rose')}
           testID="overlay-theme-config-rose"
         />
@@ -117,12 +118,12 @@ function ConfigThemeSection() {
 function ProviderThemeSection({ scheme }: { scheme: 'light' | 'dark' }) {
   return (
     <LabSection
-      title={`Nested TsukiProvider: ${scheme}`}
-      description="Light and Dark scopes use separate Root Registry entries and retain their own resolved theme."
+      title={`嵌套主题作用域：${scheme === 'light' ? '浅色' : '深色'}`}
+      description="浅色和深色作用域分别使用根节点浮层条目，并保留各自解析后的主题。"
     >
       <TsukiProvider scheme={scheme}>
         <ThemeScopeActions
-          scope={`Nested ${scheme} provider`}
+          scope={`${scheme === 'light' ? '浅色' : '深色'}嵌套主题`}
           testID={`overlay-theme-${scheme}-provider`}
         />
       </TsukiProvider>
@@ -158,13 +159,13 @@ function ThemeScopeActions({ scope, testID }: { scope: string; testID: string })
   return (
     <View style={styles.actions}>
       <Action
-        label={id === null ? `Open ${scope} overlay` : `Overlay entry ${id} mounted`}
+        label={id === null ? `打开${scope}浮层` : `浮层条目 ${id} 已挂载`}
         onPress={open}
         testID={testID + '-open'}
       />
       {id !== null ? (
         <Action
-          label="Close overlay"
+          label="关闭浮层"
           onPress={() => {
             unmount(id)
             setId(null)
@@ -192,15 +193,15 @@ function ThemeCard({ scope, onClose }: { scope: string; onClose: () => void }) {
       >
         <Text style={[styles.cardTitle, { color: theme.semantic.colorForeground }]}>{scope}</Text>
         <Text selectable style={{ color: theme.semantic.colorForeground }}>
-          scheme: {theme.scheme}
+          外观模式：{theme.scheme}
         </Text>
         <Text selectable style={{ color: theme.semantic.colorForeground }}>
-          primary: {theme.semantic.colorPrimary}
+          主色：{theme.semantic.colorPrimary}
         </Text>
         <Text selectable style={{ color: theme.semantic.colorForeground }}>
-          background: {theme.semantic.colorBackground}
+          背景色：{theme.semantic.colorBackground}
         </Text>
-        <Action label="Close" onPress={onClose} testID="overlay-theme-card-close" />
+        <Action label="关闭" onPress={onClose} testID="overlay-theme-card-close" />
       </View>
     </View>
   )

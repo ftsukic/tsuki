@@ -7,6 +7,11 @@ export interface DatePickerBounds {
   maxDate?: Date
 }
 
+export interface DatePickerYearRange {
+  minYear: number
+  maxYear: number
+}
+
 const FIELD_ORDER: Record<DatePickerMode, readonly DatePickerField[]> = {
   date: ['year', 'month', 'day'],
   time: ['hour', 'minute'],
@@ -99,29 +104,91 @@ function valuesForField(
   bounds: DatePickerBounds,
   minuteStep: number,
 ): number[] {
-  let values: number[]
+  let min: number
+  let max: number
   if (field === 'year') {
     const year = date.getFullYear()
-    const minYear = bounds.minDate?.getFullYear() ?? Math.max(1, year - 100)
-    const maxYear = bounds.maxDate?.getFullYear() ?? Math.min(9999, year + 100)
-    values = Array.from({ length: maxYear - minYear + 1 }, (_, index) => minYear + index)
-  } else if (field === 'month') values = Array.from({ length: 12 }, (_, index) => index + 1)
-  else if (field === 'day')
-    values = Array.from(
-      { length: daysInMonth(date.getFullYear(), date.getMonth() + 1) },
-      (_, index) => index + 1,
-    )
-  else if (field === 'hour') values = Array.from({ length: 24 }, (_, index) => index)
-  else
-    values = Array.from(
-      { length: Math.ceil(60 / minuteStep) },
-      (_, index) => index * minuteStep,
-    ).filter((minute) => minute < 60)
+    min = bounds.minDate?.getFullYear() ?? Math.max(1, year - 10)
+    max = bounds.maxDate?.getFullYear() ?? Math.min(9999, year + 10)
+  } else if (field === 'month') {
+    min = bounds.minDate?.getFullYear() === date.getFullYear() ? bounds.minDate.getMonth() + 1 : 1
+    max = bounds.maxDate?.getFullYear() === date.getFullYear() ? bounds.maxDate.getMonth() + 1 : 12
+  } else if (field === 'day') {
+    const year = date.getFullYear()
+    const month = date.getMonth()
+    min =
+      bounds.minDate?.getFullYear() === year && bounds.minDate.getMonth() === month
+        ? bounds.minDate.getDate()
+        : 1
+    max =
+      bounds.maxDate?.getFullYear() === year && bounds.maxDate.getMonth() === month
+        ? bounds.maxDate.getDate()
+        : daysInMonth(year, month + 1)
+  } else if (mode === 'time') {
+    const minTime = bounds.minDate ? minuteOfDay(bounds.minDate) : undefined
+    const maxTime = bounds.maxDate ? minuteOfDay(bounds.maxDate) : undefined
+    if (field === 'hour') {
+      const minHour = minTime === undefined ? 0 : Math.floor(minTime / 60)
+      const maxHour = maxTime === undefined ? 23 : Math.floor(maxTime / 60)
+      if (minTime !== undefined && maxTime !== undefined && minTime > maxTime) {
+        const values = Array.from({ length: 24 }, (_, value) => value).filter(
+          (value) => value >= minHour || value <= maxHour,
+        )
+        return values.length > 0 ? values : [fieldValue(date, field)]
+      }
+      min = Math.max(0, minHour)
+      max = Math.min(23, maxHour)
+    } else {
+      min = minTime !== undefined && Math.floor(minTime / 60) === date.getHours() ? minTime % 60 : 0
+      max =
+        maxTime !== undefined && Math.floor(maxTime / 60) === date.getHours() ? maxTime % 60 : 59
+    }
+  } else if (field === 'hour') {
+    const sameMinDate =
+      bounds.minDate &&
+      bounds.minDate.getFullYear() === date.getFullYear() &&
+      bounds.minDate.getMonth() === date.getMonth() &&
+      bounds.minDate.getDate() === date.getDate()
+    const sameMaxDate =
+      bounds.maxDate &&
+      bounds.maxDate.getFullYear() === date.getFullYear() &&
+      bounds.maxDate.getMonth() === date.getMonth() &&
+      bounds.maxDate.getDate() === date.getDate()
+    min = sameMinDate ? (bounds.minDate?.getHours() ?? 0) : 0
+    max = sameMaxDate ? (bounds.maxDate?.getHours() ?? 23) : 23
+  } else {
+    const sameMinHour =
+      bounds.minDate &&
+      bounds.minDate.getFullYear() === date.getFullYear() &&
+      bounds.minDate.getMonth() === date.getMonth() &&
+      bounds.minDate.getDate() === date.getDate() &&
+      bounds.minDate.getHours() === date.getHours()
+    const sameMaxHour =
+      bounds.maxDate &&
+      bounds.maxDate.getFullYear() === date.getFullYear() &&
+      bounds.maxDate.getMonth() === date.getMonth() &&
+      bounds.maxDate.getDate() === date.getDate() &&
+      bounds.maxDate.getHours() === date.getHours()
+    min = sameMinHour ? (bounds.minDate?.getMinutes() ?? 0) : 0
+    max = sameMaxHour ? (bounds.maxDate?.getMinutes() ?? 59) : 59
+  }
 
-  const withinBounds = values.filter((value) =>
-    isWithinBounds(withField(date, field, value), mode, bounds),
-  )
-  if (withinBounds.length > 0) return withinBounds
+  if (min <= max) {
+    const values =
+      field === 'minute'
+        ? Array.from(
+            {
+              length: Math.max(
+                0,
+                Math.floor((max - Math.ceil(min / minuteStep) * minuteStep) / minuteStep) + 1,
+              ),
+            },
+            (_, index) => Math.ceil(min / minuteStep) * minuteStep + index * minuteStep,
+          )
+        : Array.from({ length: max - min + 1 }, (_, index) => min + index)
+    const withinBounds = values.filter((value) => value <= max)
+    if (withinBounds.length > 0) return withinBounds
+  }
   const current = fieldValue(date, field)
   return isWithinBounds(date, mode, bounds) ? [current] : []
 }
@@ -171,9 +238,17 @@ export function createDatePickerColumns(
   mode: DatePickerMode,
   bounds: DatePickerBounds,
   minuteStep: number,
+  yearRange?: DatePickerYearRange,
 ) {
-  return getDatePickerFields(mode).map((field) =>
-    valuesForField(field, date, mode, bounds, minuteStep).map((value) => ({
+  return getDatePickerFields(mode).map((field) => {
+    const values =
+      field === 'year' && yearRange
+        ? Array.from(
+            { length: yearRange.maxYear - yearRange.minYear + 1 },
+            (_, index) => yearRange.minYear + index,
+          )
+        : valuesForField(field, date, mode, bounds, minuteStep)
+    return values.map((value) => ({
       value,
       label:
         field === 'year'
@@ -185,8 +260,8 @@ export function createDatePickerColumns(
               : field === 'hour'
                 ? `${String(value).padStart(2, '0')}时`
                 : `${String(value).padStart(2, '0')}分`,
-    })),
-  )
+    }))
+  })
 }
 
 export function datePickerValuesToDate(

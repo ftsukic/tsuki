@@ -180,3 +180,30 @@ it('supports button variants, equal layout, theme tokens, slots, and root ref fo
   expect(screen.getByRole('radio', { name: 'Two' }).props.accessibilityState.selected).toBe(true)
   expect(screen.getByRole('radiogroup').props.accessibilityState.disabled).toBe(false)
 })
+
+it('keeps horizontal equal radio columns inside full-width rows', async () => {
+  await render(
+    <RadioGroup
+      direction="horizontal"
+      buttonLayout="equal"
+      buttonColumns={3}
+      variant="button"
+      options={[
+        { value: 'one', label: 'One' },
+        { value: 'two', label: 'Two' },
+        { value: 'three', label: 'Three' },
+      ]}
+      testID="horizontal-equal-radio-group"
+    />,
+  )
+
+  const root = screen.getByTestId('horizontal-equal-radio-group')
+  expect(root.props.className).toContain('flex-col')
+  expect(root.props.className).toContain('w-full')
+  const row = root.props.children[0]
+  expect(row.props.className).toContain('w-full')
+  expect(StyleSheet.flatten(row.props.style)).toMatchObject({ width: '100%', flexDirection: 'row' })
+  for (const item of row.props.children) {
+    expect(StyleSheet.flatten(item.props.style)).toMatchObject({ flex: 1, minWidth: 0 })
+  }
+})

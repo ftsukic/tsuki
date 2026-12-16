@@ -1,15 +1,14 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { ConfigProvider } from '@tsuki-v2/theme/config-provider'
-import { useTsukiTheme } from '@tsuki-v2/theme/theme'
 import { OverlayPortal } from '@tsuki-v2/overlay/overlay-portal'
 import { OverlayThemeScopeContext } from '@tsuki-v2/overlay/context'
 import type { OverlayController, OverlayHandle } from '@tsuki-v2/overlay/controller'
 import type { OverlayPhase } from '@tsuki-v2/overlay/types'
 import type { OverlayTransitionConfig } from '@tsuki-v2/overlay/transition/types'
-import { useOverlayController } from '@tsuki-v2/overlay/useOverlayController'
+import { useOverlayController } from "@tsuki-v2/overlay/useOverlayController"
 import { useOverlayRuntime } from '@tsuki-v2/overlay/use-overlay-runtime'
-import { useToken } from '@ftsukic/tsuki'
+import { useTsukiTheme, Text } from '@ftsukic/tsuki'
 import { useDemoTheme } from '../../demo-provider'
 import { LabSection } from '../common/lab-screen'
 
@@ -39,7 +38,7 @@ function ImperativeLabContent({
   const [animationType, setAnimationType] = useState<AnimationType>('timing')
   const [duration, setDuration] = useState(260)
   const [revision, setRevision] = useState(0)
-  const [status, setStatus] = useState('Ready')
+  const [status, setStatus] = useState('就绪')
   const [handles, setHandles] = useState<OverlayHandle[]>([])
   const handlesRef = useRef(handles)
   const controllersRef = useRef<{
@@ -95,7 +94,7 @@ function ImperativeLabContent({
   const openEntry = (scope: 'current' | 'root' | 'other' = 'current', closeImmediately = false) => {
     const controller = controllersRef.current?.[scope]
     if (!controller) {
-      setStatus('Controller owner is unmounted')
+    setStatus('控制器所有者已卸载')
       return
     }
 
@@ -117,17 +116,17 @@ function ImperativeLabContent({
         onBack: () => handle.close(),
       })
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : 'Open failed')
+      setStatus(error instanceof Error ? error.message : '打开失败')
       return
     }
 
     handlesRef.current = [...handlesRef.current, handle]
     orderByIdRef.current.set(handle.id, order)
     setHandles(handlesRef.current)
-    const ownerLabel = scope === 'root' ? 'Root' : scope === 'other' ? 'Other owner' : 'Current'
-    setStatus(`${ownerLabel} controller opened Entry ${handle.id}`)
+    const ownerLabel = scope === 'root' ? '根节点' : scope === 'other' ? '其他所有者' : '当前'
+    setStatus(`${ownerLabel}控制器已打开条目 ${handle.id}`)
     if (closeImmediately) {
-      setStatus(`Entry ${handle.id}: close during enter returned ${String(handle.close())}`)
+      setStatus(`条目 ${handle.id} 进入时关闭，结果：${String(handle.close())}`)
     }
   }
 
@@ -140,33 +139,33 @@ function ImperativeLabContent({
   }
   const updateFromCard = (handle: OverlayHandle) => {
     const nextRevision = incrementRevision()
-    setStatus(`Update returned ${String(updateHandle(handle, nextRevision))}`)
+    setStatus(`更新结果：${String(updateHandle(handle, nextRevision))}`)
   }
   const closeLatest = () => {
     const handle = latestHandle()
-    setStatus(handle ? `Close returned ${String(handle.close())}` : 'No handle to close')
+    setStatus(handle ? `关闭结果：${String(handle.close())}` : '没有可关闭的条目')
   }
   const updateLatest = () => {
     const handle = latestHandle()
     if (!handle) {
-      setStatus('No handle to update')
+      setStatus('没有可更新的条目')
       return
     }
     const nextRevision = incrementRevision()
-    setStatus(`Update returned ${String(updateHandle(handle, nextRevision))}`)
+    setStatus(`更新结果：${String(updateHandle(handle, nextRevision))}`)
   }
   const updateClosing = () => {
     const handle = latestHandle()
     if (!handle) {
-      setStatus('No handle to update')
+      setStatus('没有可更新的条目')
       return
     }
     const nextRevision = incrementRevision()
-    setStatus(`Update while closing returned ${String(updateHandle(handle, nextRevision))}`)
+    setStatus(`关闭过程中的更新结果：${String(updateHandle(handle, nextRevision))}`)
   }
   const closeAll = () => {
     const results = handlesRef.current.map((handle) => handle.close())
-    setStatus(`Close all: ${results.filter(Boolean).length} Entry(s) started exiting`)
+    setStatus(`已关闭 ${results.filter(Boolean).length} 个条目，开始退出动画`)
   }
 
   const toggleMask = () => {
@@ -179,7 +178,7 @@ function ImperativeLabContent({
         transition: nextTransition,
       }),
     ).length
-    setStatus(`Mask ${nextMaskEnabled ? 'enabled' : 'removed'} on ${updated} Entry(s)`)
+    setStatus(`${updated} 个条目已${nextMaskEnabled ? '开启' : '移除'}遮罩`)
   }
 
   const toggleAnimation = () => {
@@ -189,7 +188,7 @@ function ImperativeLabContent({
     const updated = handlesRef.current.filter((handle) =>
       handle.update({ transition: nextTransition }),
     ).length
-    setStatus(`${nextType} transition applied to ${updated} Entry(s)`)
+    setStatus(`${updated} 个条目已应用 ${nextType} 过渡动画`)
   }
 
   const adjustDuration = () => {
@@ -198,86 +197,86 @@ function ImperativeLabContent({
     const updated = handlesRef.current.filter((handle) =>
       handle.update({ transition: createTransition(animationType, nextDuration, maskEnabled) }),
     ).length
-    setStatus(`${nextDuration} ms transition applied to ${updated} Entry(s)`)
+    setStatus(`${updated} 个条目已应用 ${nextDuration} ms 过渡动画`)
   }
 
   return (
     <>
       <LabSection
-        title="Imperative Controller"
-        description="Every handle owns an Entry in this Root Registry. Updates keep its ID and order; close waits for the shared Mask / Content transitions."
+        title="命令式控制器"
+        description="每个控制器句柄都在根节点注册表中拥有条目。更新时会保留 ID 和顺序；关闭时会等待遮罩与内容过渡完成。"
       >
         <View style={styles.actions}>
           <Action
-            label="Open current Theme"
+            label="打开当前主题"
             onPress={() => openEntry()}
             testID="overlay-imperative-open"
           />
           <Action
-            label="Open Root Theme"
+            label="打开根节点主题"
             onPress={() => openEntry('root')}
             testID="overlay-imperative-open-root"
           />
           <Action
-            label="Open other owner Entry"
+            label="打开其他所有者的条目"
             onPress={() => openEntry('other')}
             testID="overlay-imperative-open-other-owner"
           />
           <Action
-            label="Open another Entry"
+            label="再打开一个条目"
             onPress={() => openEntry()}
             testID="overlay-imperative-open-second"
           />
           <Action
-            label="Open + close during enter"
+            label="进入时打开并关闭"
             onPress={() => openEntry('current', true)}
             testID="overlay-imperative-enter-close"
           />
-          <Action label="Update newest" onPress={updateLatest} testID="overlay-imperative-update" />
-          <Action label="Close newest" onPress={closeLatest} testID="overlay-imperative-close" />
+          <Action label="更新最新条目" onPress={updateLatest} testID="overlay-imperative-update" />
+          <Action label="关闭最新条目" onPress={closeLatest} testID="overlay-imperative-close" />
           <Action
-            label="Close newest again"
+            label="再次关闭最新条目"
             onPress={closeLatest}
             testID="overlay-imperative-close-again"
           />
           <Action
-            label="Update while closing"
+            label="关闭时更新"
             onPress={updateClosing}
             testID="overlay-imperative-update-closing"
           />
-          <Action label="Close all" onPress={closeAll} testID="overlay-imperative-close-all" />
+          <Action label="全部关闭" onPress={closeAll} testID="overlay-imperative-close-all" />
           <Action
-            label={maskEnabled ? 'Remove mask' : 'Add mask'}
+            label={maskEnabled ? '移除遮罩' : '添加遮罩'}
             onPress={toggleMask}
             testID="overlay-imperative-mask"
           />
           <Action
-            label={`Animation: ${animationType}`}
+            label={`动画：${animationType}`}
             onPress={toggleAnimation}
             testID="overlay-imperative-animation"
           />
           <Action
-            label={`Duration: ${duration} ms`}
+            label={`时长：${duration} ms`}
             onPress={adjustDuration}
             testID="overlay-imperative-duration"
           />
           <Action
-            label={tone === 'blue' ? 'Nested Theme: blue → rose' : 'Nested Theme: rose → blue'}
+            label={tone === 'blue' ? '嵌套主题：蓝色 → 玫红' : '嵌套主题：玫红 → 蓝色'}
             onPress={() => setTone(tone === 'blue' ? 'rose' : 'blue')}
             testID="overlay-imperative-nested-theme"
           />
           <Action
-            label={`Root Theme: ${dark ? 'dark' : 'light'} → ${dark ? 'light' : 'dark'}`}
+            label={`根主题：${dark ? '深色' : '浅色'} → ${dark ? '浅色' : '深色'}`}
             onPress={() => setMode(dark ? 'light' : 'dark')}
             testID="overlay-imperative-root-theme"
           />
           <Action
-            label={declarativeVisible ? 'Hide Declarative Portal' : 'Show Declarative Portal'}
+            label={declarativeVisible ? '隐藏声明式 Portal' : '显示声明式 Portal'}
             onPress={() => setDeclarativeVisible((current) => !current)}
             testID="overlay-imperative-declarative-toggle"
           />
           <Action
-            label={ownerMounted ? 'Unmount Controller owner' : 'Mount Controller owner'}
+            label={ownerMounted ? '卸载控制器所有者' : '挂载控制器所有者'}
             onPress={() => setOwnerMounted((current) => !current)}
             testID="overlay-imperative-owner-toggle"
           />
@@ -288,7 +287,7 @@ function ImperativeLabContent({
           {status}
         </Text>
         <Text selectable testID="overlay-imperative-handle-count">
-          Owned handles: {handles.length}
+          已拥有的控制器句柄：{handles.length}
         </Text>
         <OverlayPortal
           backBehavior="dismiss"
@@ -304,7 +303,7 @@ function ImperativeLabContent({
           <ImperativeCard
             order={0}
             revision={0}
-            title="Declarative Portal"
+            title="声明式 Portal"
             onClose={() => setDeclarativeVisible(false)}
           />
         </OverlayPortal>
@@ -364,7 +363,7 @@ function ImperativeRuntimePanel({
   maskEnabled: boolean
   status: string
 }) {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const theme = useTsukiTheme()
   const rootTheme = useContextRootTheme()
   const { entries, hostEnabled } = useOverlayRuntime()
@@ -379,25 +378,33 @@ function ImperativeRuntimePanel({
 
   return (
     <LabSection
-      title="Imperative Runtime"
-      description="Live state from the shared Root Registry and Host."
+      title="命令式运行时"
+      description="共享根节点浮层注册表和视图宿主的实时状态。"
     >
       <View style={[styles.debug, { borderColor: token.colorBorder }]}>
-        <DebugRow label="Entry IDs" value={entries.map((entry) => entry.id).join(', ') || '—'} />
-        <DebugRow label="Registry Entry Count" value={String(entries.length)} />
-        <DebugRow label="Phase / Generation / Theme" value={details} />
+        <DebugRow label="条目 ID" value={entries.map((entry) => entry.id).join(', ') || '—'} />
         <DebugRow
-          label="Current Theme"
+          label="浮层条目数"
+          testID="overlay-imperative-debug-registry-entry-count"
+          value={String(entries.length)}
+        />
+        <DebugRow
+          label="阶段 / 代数 / 主题"
+          testID="overlay-imperative-debug-phase-/-generation-/-theme"
+          value={details}
+        />
+        <DebugRow
+          label="当前主题"
           value={`${theme.scheme} / ${theme.semantic.colorPrimary}`}
         />
         <DebugRow
-          label="Root Theme"
+          label="根节点主题"
           value={`${rootTheme.scheme} / ${rootTheme.semantic.colorPrimary}`}
         />
-        <DebugRow label="Transition" value={`${animationType} / ${duration} ms`} />
-        <DebugRow label="Mask" value={maskEnabled ? 'enabled' : 'off'} />
-        <DebugRow label="Host Count" value={hostEnabled ? '1' : '0'} />
-        <DebugRow label="Last Action" value={status} />
+        <DebugRow label="过渡动画" value={`${animationType} / ${duration} ms`} />
+        <DebugRow label="遮罩" value={maskEnabled ? '已开启' : '已关闭'} />
+        <DebugRow label="视图宿主数量" value={hostEnabled ? '1' : '0'} />
+        <DebugRow label="最近操作" value={status} />
       </View>
     </LabSection>
   )
@@ -406,7 +413,7 @@ function ImperativeRuntimePanel({
 function useContextRootTheme() {
   const themeContext = useContext(OverlayThemeScopeContext)
   if (!themeContext) {
-    throw new Error('OverlayImperativeLab must be used inside a root TsukiProvider.')
+    throw new Error('浮层命令式实验必须在根 TsukiProvider 内使用。')
   }
   return themeContext.rootTheme
 }
@@ -433,21 +440,21 @@ function ImperativeCard({
     >
       <View style={[styles.card, { backgroundColor: theme.semantic.colorSurface }]}>
         <Text style={[styles.cardTitle, { color: theme.semantic.colorForeground }]}>
-          {title ?? `Imperative Entry ${order}`}
+          {title ?? `命令式条目 ${order}`}
         </Text>
-        <Text style={{ color: theme.semantic.colorForeground }}>Content revision: {revision}</Text>
+        <Text style={{ color: theme.semantic.colorForeground }}>内容版本：{revision}</Text>
         <Text style={{ color: theme.semantic.colorForeground }}>
-          Theme: {theme.scheme} / {theme.semantic.colorPrimary}
+          主题：{theme.scheme} / {theme.semantic.colorPrimary}
         </Text>
         {onUpdate ? (
           <Action
-            label="Update this Entry"
+            label="更新此条目"
             onPress={onUpdate}
             testID={`overlay-imperative-card-update-${order}`}
           />
         ) : null}
         <Action
-          label="Close this Entry"
+          label="关闭此条目"
           onPress={onClose}
           testID={`overlay-imperative-card-close-${order}`}
         />
@@ -459,7 +466,7 @@ function ImperativeCard({
 function ImperativeMask({ onPress }: { onPress: () => void }) {
   return (
     <Pressable
-      accessibilityLabel="Close imperative overlay"
+      accessibilityLabel="关闭命令式浮层"
       accessibilityRole="button"
       onPress={onPress}
       style={styles.mask}
@@ -468,14 +475,22 @@ function ImperativeMask({ onPress }: { onPress: () => void }) {
   )
 }
 
-function DebugRow({ label, value }: { label: string; value: OverlayPhase | string }) {
+function DebugRow({
+  label,
+  value,
+  testID,
+}: {
+  label: string
+  value: OverlayPhase | string
+  testID?: string
+}) {
   return (
     <View style={styles.debugRow}>
       <Text style={styles.debugLabel}>{label}</Text>
       <Text
         selectable
         style={styles.debugValue}
-        testID={`overlay-imperative-debug-${label.toLowerCase().replaceAll(' ', '-')}`}
+        testID={testID ?? `overlay-imperative-debug-${label.toLowerCase().replaceAll(' ', '-')}`}
       >
         {value}
       </Text>
@@ -492,7 +507,7 @@ function Action({
   onPress: () => void
   testID: string
 }) {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   return (
     <Pressable
       accessibilityRole="button"
@@ -500,7 +515,7 @@ function Action({
       style={[styles.action, { backgroundColor: token.colorPrimary }]}
       testID={testID}
     >
-      <Text style={[styles.actionLabel, { color: token.colorTextLightSolid }]}>{label}</Text>
+      <Text style={[styles.actionLabel, { color: token.colorPrimaryForeground }]}>{label}</Text>
     </Pressable>
   )
 }

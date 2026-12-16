@@ -26,6 +26,7 @@ export function ActionSheet({
   closeOnSelect = true,
   closeOnPressOverlay = true,
   safeAreaInsetBottom = true,
+  safeAreaPlacement = 'content',
   className,
   classNames,
   style,
@@ -105,6 +106,7 @@ export function ActionSheet({
         position="bottom"
         round
         safeAreaInsetBottom={safeAreaInsetBottom}
+        safeAreaPlacement={safeAreaPlacement}
         safeAreaInsetTop={false}
         scrollable={false}
         style={style}

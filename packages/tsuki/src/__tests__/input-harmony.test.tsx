@@ -28,7 +28,7 @@ it('resolves className into style on HarmonyOS and keeps className elsewhere', a
 
   const harmonyInput = screen.getByTestId('harmony-input')
   expect(harmonyInput.props.className).toBeUndefined()
-  expect(StyleSheet.flatten(harmonyInput.props.style)).toMatchObject({ color: '#1d2129' })
+  expect(StyleSheet.flatten(harmonyInput.props.style)).toMatchObject({ color: '#1D2129' })
 
   setPlatform('ios')
   await render(<Input testID="ios-input" accessibilityLabel="Native input" />)

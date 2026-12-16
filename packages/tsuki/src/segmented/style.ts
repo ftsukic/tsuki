@@ -3,9 +3,9 @@ import type { SegmentedSize } from './types'
 export const SEGMENTED_ROOT_INSET = 2
 
 const SIZE_CLASSES: Record<SegmentedSize, { option: string; label: string }> = {
-  small: { option: 'h-[28px] px-2', label: 'text-xs' },
-  medium: { option: 'h-[34px] px-3', label: 'text-sm' },
-  large: { option: 'h-10 px-4', label: 'text-sm' },
+  small: { option: 'h-[28px] px-2', label: 'text-tsuki-segmented-small-font-size' },
+  medium: { option: 'h-[34px] px-3', label: 'text-tsuki-segmented-font-size' },
+  large: { option: 'h-10 px-4', label: 'text-tsuki-segmented-large-font-size' },
 }
 
 export function getSegmentedSizeClasses(size: SegmentedSize): {

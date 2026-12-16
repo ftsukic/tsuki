@@ -1,59 +1,75 @@
-# SearchBar
+# SearchBar 搜索栏
 
-## Overview
+## 概述
 
-SearchBar is a native text search control with a search icon, optional clear and cancel actions, and a read-only mode for navigation entry points.
+`SearchBar` 是基于原生输入框的搜索控件，支持搜索图标、清除与取消操作、只读入口模式、平方/圆角外形以及语义样式插槽。
 
-- [Preview: basic, controlled, read-only, shape, and slot examples.](../../../../packages/tsuki/src/search-bar/__fixtures__/overview.tsx)
+- [查看预览：基础、受控、只读入口、外形与插槽示例](../../../../packages/tsuki/src/search-bar/__fixtures__/overview.tsx)
 
-## Import
+## 示例
 
-    import { SearchBar } from '@ftsukic/tsuki'
+```tsx
+import { SearchBar } from '@ftsukic/tsuki'
 
-## Examples
+export function SearchField() {
+  return <SearchBar placeholder="Search" />
+}
+```
 
-- [Basic search: default search icon, clear button, and cancel action.](../../../../packages/tsuki/src/search-bar/__fixtures__/examples/basic.tsx)
-- [Controlled search: application-owned value and submit handling.](../../../../packages/tsuki/src/search-bar/__fixtures__/examples/controlled.tsx)
-- [Read-only search entry: disable keyboard input and respond to a press.](../../../../packages/tsuki/src/search-bar/__fixtures__/examples/read-only.tsx)
-- [Shape and custom slots: square and round shapes with custom prefix and suffix content.](../../../../packages/tsuki/src/search-bar/__fixtures__/examples/shape-and-slots.tsx)
+## 典型示例
+
+- [基础搜索：默认搜索图标、清除按钮与取消操作](../../../../packages/tsuki/src/search-bar/__fixtures__/examples/basic.tsx)
+- [受控搜索：由应用维护输入值与提交回调](../../../../packages/tsuki/src/search-bar/__fixtures__/examples/controlled.tsx)
+- [只读搜索入口：禁用键盘输入并响应点击，包含居中搜索入口胶囊](../../../../packages/tsuki/src/search-bar/__fixtures__/examples/read-only.tsx)
+- [外形与自定义插槽：square/round 外形与自定义前后缀](../../../../packages/tsuki/src/search-bar/__fixtures__/examples/shape-and-slots.tsx)
 
 ## API
 
 ### SearchBar
 
-| Prop | Type | Default | Description |
+| 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| value | string | — | Controlled query text. When provided, the owner updates it from onChange. |
-| defaultValue | string | empty string | Initial text for uncontrolled use. |
-| onChange | (value: string) => void | — | Called with each text change. |
-| placeholder | string | — | Placeholder forwarded to TextInput. |
-| shape | SearchBarShape | square | square uses the Input theme radius; round uses half the input height. |
-| clearable | boolean | true | Show a clear button when the query is non-empty. Clearing calls onChange with an empty string, forwards onChangeText with an empty string, then calls onClear. |
-| onClear | () => void | — | Called after the clear action updates the uncontrolled value and sends change callbacks. |
-| showCancel | boolean | false | Render the cancel action. |
-| cancelText | string | 取消 | Cancel button label. |
-| onCancel | () => void | — | Called when the cancel action is pressed. |
-| onSubmit | (value: string) => void | — | Called with the latest query when the keyboard submits. |
-| onSubmitEditing | TextInputProps callback | — | Preserved and called after onSubmit. The default returnKeyType is search. |
-| readOnly | boolean | false | Prevent editing and keyboard input. When onPress is provided, the query content acts as a button. |
-| onPress | Pressable callback | — | Handles presses on the read-only query content. |
-| prefix | ReactNode or false | Search icon | Custom leading content. Pass null or false to hide the default icon. |
-| suffix | ReactNode or false | — | Custom trailing content. |
-| disabled | boolean | false | Disables editing, clear and cancel actions, and read-only presses; announces the disabled accessibility state. |
-| ref | SearchBarRef | — | Exposes focus(), blur(), and clear(). |
+| `value` | `string` | 无 | 受控搜索文本；变化后由调用方通过 `onChange` 回写。 |
+| `defaultValue` | `string` | `''` | 非受控初始文本。 |
+| `onChange` | `(value: string) => void` | 无 | 文本或清除变化时触发。 |
+| `placeholder` | `string` | 无 | 占位文本；只读居中胶囊在无当前值时展示该文本。 |
+| `shape` | `'square' \| 'round'` | `'square'` | `square` 使用 Input 主题圆角，`round` 使用输入高度一半的胶囊圆角。 |
+| `align` | `'left' \| 'center'` | `'left'` | 居中模式：`readOnly` 时渲染轻量只读展示视图（图标 + 居中文案）并保持整条胶囊可点击；可编辑模式下透传 `textAlign` 为 `'center'`（可由 `textAlign` 覆盖）。 |
+| `clearable` | `boolean` | `true` | 有值时显示清除按钮；清除会依次触发 `onChange('')`、`onChangeText('')` 与 `onClear`。`readOnly` 时清除按钮禁用并阻断点击，居中只读胶囊不显示清除按钮。 |
+| `onClear` | `() => void` | 无 | 清除动作后触发。 |
+| `showCancel` | `boolean` | `false` | 显示取消操作。 |
+| `cancelText` | `string` | `'取消'` | 取消按钮文案。 |
+| `onCancel` | `() => void` | 无 | 点击取消时触发。 |
+| `onSubmit` | `(value: string) => void` | 无 | 键盘提交时以最新文本触发。 |
+| `onSubmitEditing` | `TextInputProps` 回调 | 无 | 保留并在 `onSubmit` 之后调用；默认 `returnKeyType="search"`。 |
+| `readOnly` | `boolean` | `false` | 阻止编辑与键盘输入；提供 `onPress` 时内容区作为按钮响应点击。 |
+| `onPress` | `Pressable` 回调 | 无 | 只读内容点击回调（含居中只读胶囊）。 |
+| `prefix` | `ReactNode \| false` | 搜索图标 | 自定义前置内容；传 `null` 或 `false` 隐藏默认图标。 |
+| `suffix` | `ReactNode \| false` | 无 | 自定义后置内容。 |
+| `disabled` | `boolean` | `false` | 禁用编辑、清除、取消与只读点击，并同步无障碍禁用状态。 |
+| `ref` | `SearchBarRef` | 无 | 暴露 `focus()`、`blur()`、`clear()`。 |
+| `className` / `classNames` | `string` / `SearchBarClassNames` | 无 | 根节点与 `root`、`container`、`content`、`prefix`、`input`、`suffix`、`clear`、`cancel`、`cancelText` 插槽类名。 |
+| `style` / `styles` | `StyleProp<ViewStyle>` / `SearchBarStyles` | 无 | `style` 作用于外层且优先于 `styles.root`。 |
 
-SearchBar inherits React Native TextInput props such as keyboardType, autoFocus, selection, onFocus, onBlur, and accessibilityLabel. Its value, defaultValue, onChange, style, and className have SearchBar-specific meanings; onChangeText remains available and receives the native text string.
+SearchBar 继承 React Native `TextInput` 属性，如 `keyboardType`、`autoFocus`、`selection`、`onFocus`、`onBlur`、`accessibilityLabel`。`value`、`defaultValue`、`onChange`、`style`、`className` 使用 SearchBar 自身语义；`onChangeText` 仍然可用并接收原生文本字符串。
 
-The TextInput has accessibilityRole="search" by default and preserves the supplied TextInput accessibility props. A read-only field exposes one accessible press target and uses the supplied label and hint; its default role is button when onPress is set. The clear and cancel actions use button roles, and the clear button has the label 清除输入.
+输入框默认 `accessibilityRole="search"` 并保留传入的 TextInput 无障碍属性。只读字段以一个可访问点击目标呈现，存在 `onPress` 时默认角色为 `button`。清除与取消按钮使用按钮角色；清除按钮禁用状态下保持 `accessibilityState.disabled`。
 
-## Styles and theme
+## 样式与主题
 
-style applies to the outer row and takes precedence over styles.root. styles provides semantic slots for root, container, content, prefix, input, suffix, clear, cancel, and cancelText. className styles the outer row; classNames accepts those same slot names.
+`styles` 提供 `root`、`container`、`content`、`prefix`、`input`、`suffix`、`clear`、`cancel`、`cancelText` 语义插槽；`className` 作用于外层，`classNames` 接受同名插槽。
 
-SearchBar uses the existing Input theme values for field height, square radius, and disabled opacity. Its background, text, muted icon, and cancel colors use semantic theme colors, so ConfigProvider and TsukiProvider light and dark themes apply without a separate SearchBar token.
+SearchBar 复用 Input 主题的高度、方形圆角与禁用透明度，并拥有独立的 `fontSize` 与 `cancelFontSize` Token。背景、文本、弱化图标与取消颜色均使用主题语义色，自动适配 Light/Dark；同时支持 `theme.singleLineTextInput` 单行输入适配器。
 
-    import { ConfigProvider, SearchBar } from '@ftsukic/tsuki'
+| Token                      | 默认值 | 说明             |
+| -------------------------- | ------ | ---------------- |
+| `SearchBar.fontSize`       | `16`   | 搜索输入文本字号 |
+| `SearchBar.cancelFontSize` | `14`   | 取消操作字号     |
 
-    <ConfigProvider theme={{ components: { Input: { height: 48, borderRadius: 6 } } }}>
-      <SearchBar shape="round" placeholder="Search" />
-    </ConfigProvider>
+```tsx
+import { ConfigProvider, SearchBar } from '@ftsukic/tsuki'
+
+;<ConfigProvider theme={{ components: { Input: { height: 48, borderRadius: 6 } } }}>
+  <SearchBar shape="round" placeholder="Search" />
+</ConfigProvider>
+```

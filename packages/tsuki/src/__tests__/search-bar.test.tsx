@@ -4,6 +4,12 @@ import { StyleSheet, Text } from 'react-native'
 import { ConfigProvider, SearchBar, TsukiProvider } from '..'
 import type { SearchBarRef } from '..'
 
+async function press(target: Parameters<typeof fireEvent.press>[0]) {
+  // RNTL v14 returns a Promise here; await it so event-driven state has committed before assertions.
+  // eslint-disable-next-line testing-library/no-await-sync-events
+  await fireEvent.press(target)
+}
+
 it('renders the native search field and default search prefix', async () => {
   await render(<SearchBar testID="search" placeholder="Search contacts" />)
 
@@ -80,7 +86,7 @@ it('clears the value and calls onChange, onChangeText, and onClear', async () =>
     />,
   )
 
-  fireEvent.press(screen.getByTestId('search-clear'))
+  await press(screen.getByTestId('search-clear'))
 
   await waitFor(() => expect(screen.getByTestId('search').props.value).toBe(''))
   expect(onChange).toHaveBeenLastCalledWith('')
@@ -94,7 +100,7 @@ it('renders a cancel action and calls onCancel', async () => {
   await render(<SearchBar testID="search" showCancel cancelText="Back" onCancel={onCancel} />)
 
   expect(screen.getByText('Back')).toBeTruthy()
-  fireEvent.press(screen.getByTestId('search-cancel'))
+  await press(screen.getByTestId('search-cancel'))
 
   expect(onCancel).toHaveBeenCalledTimes(1)
 })
@@ -133,7 +139,7 @@ it('keeps readOnly fields non-editable and sends presses to onPress', async () =
   expect(input.props.accessible).toBe(false)
   expect(content.props.accessibilityRole).toBe('button')
   expect(content.props.accessibilityLabel).toBe('Open search')
-  fireEvent.press(content)
+  await press(content)
 
   expect(onPress).toHaveBeenCalledTimes(1)
 })
@@ -158,8 +164,8 @@ it('marks disabled fields and actions as disabled', async () => {
   expect(screen.getByTestId('search-content').props.accessibilityState.disabled).toBe(true)
   expect(screen.getByTestId('search-clear').props.accessibilityState.disabled).toBe(true)
   expect(screen.getByTestId('search-cancel').props.accessibilityState.disabled).toBe(true)
-  fireEvent.press(screen.getByTestId('search-content'))
-  fireEvent.press(screen.getByTestId('search-cancel'))
+  await press(screen.getByTestId('search-content'))
+  await press(screen.getByTestId('search-cancel'))
 
   expect(onPress).not.toHaveBeenCalled()
   expect(onCancel).not.toHaveBeenCalled()
@@ -263,4 +269,103 @@ it('preserves accessibility labels and reports search, clear, and disabled seman
     accessibilityLabel: '清除输入',
   })
   expect(screen.getByTestId('disabled').props.accessibilityState.disabled).toBe(true)
+})
+
+it('renders a lightweight centered read-only capsule without a text input or clear action', async () => {
+  const onPress = jest.fn()
+  const view = await render(
+    <SearchBar
+      testID="pill"
+      shape="round"
+      readOnly
+      align="center"
+      placeholder="搜索联系人、群聊或消息"
+      onPress={onPress}
+    />,
+  )
+  expect(screen.queryByTestId('pill')).toBeNull()
+  expect(screen.queryByTestId('pill-clear')).toBeNull()
+  const content = screen.getByTestId('pill-content')
+  expect(content.props.accessibilityRole).toBe('button')
+  expect(content.props.className).toContain('justify-center')
+  expect(StyleSheet.flatten(content.props.style)).toMatchObject({
+    justifyContent: 'center',
+  })
+  expect(screen.getByText('搜索联系人、群聊或消息')).toBeOnTheScreen()
+  await press(content)
+  expect(onPress).toHaveBeenCalledTimes(1)
+
+  const text = screen.getByTestId('pill-text')
+  expect(text.props.className).not.toContain('flex-1')
+  expect(text.props.className).not.toContain('h-full')
+  expect(text.props.className).toContain('shrink')
+  expect(text.props.numberOfLines).toBe(1)
+  expect(text.props.ellipsizeMode).toBe('tail')
+  expect(StyleSheet.flatten(text.props.style)).toMatchObject({
+    flexShrink: 1,
+    textAlign: 'center',
+    color: '#4E5969',
+  })
+  expect(screen.getByTestId('pill-prefix')).toBeTruthy()
+
+  await view.rerender(
+    <SearchBar
+      testID="pill"
+      shape="round"
+      readOnly
+      align="center"
+      value="Saved query"
+      placeholder="搜索联系人、群聊或消息"
+      classNames={{ input: 'custom-pill-input' }}
+      onPress={onPress}
+    />,
+  )
+  expect(screen.getByText('Saved query')).toBeOnTheScreen()
+  expect(screen.queryByText('搜索联系人、群聊或消息')).toBeNull()
+  expect(StyleSheet.flatten(screen.getByTestId('pill-text').props.style)).toMatchObject({
+    color: '#1D2129',
+    flexShrink: 1,
+    textAlign: 'center',
+  })
+  expect(screen.getByTestId('pill-text').props.className).toContain('custom-pill-input')
+  expect(screen.getByTestId('pill-text').props.className).not.toContain('flex-1')
+  expect(screen.getByTestId('pill-text').props.className).not.toContain('h-full')
+})
+
+it('centers editable input text for align=center unless textAlign is explicitly provided', async () => {
+  await render(
+    <>
+      <SearchBar testID="centered" align="center" placeholder="Search" />
+      <SearchBar testID="left" align="center" textAlign="left" placeholder="Search" />
+      <SearchBar testID="default" placeholder="Search" />
+    </>,
+  )
+  const centered = screen.getByTestId('centered')
+  expect(centered.props.textAlign).toBe('center')
+  expect(StyleSheet.flatten(centered.props.style)).toMatchObject({ textAlign: 'center' })
+  expect(screen.getByTestId('left').props.textAlign).toBe('left')
+  expect(StyleSheet.flatten(screen.getByTestId('left').props.style)).toMatchObject({
+    textAlign: 'left',
+  })
+  expect(screen.getByTestId('default').props.textAlign).toBeUndefined()
+  expect(screen.getByTestId('default-content').props.className).not.toContain('justify-center')
+})
+
+it('disables the clear button in read-only mode and blocks clearing', async () => {
+  const onChange = jest.fn()
+  const onClear = jest.fn()
+  await render(
+    <SearchBar
+      testID="readonly"
+      readOnly
+      defaultValue="Saved query"
+      onChange={onChange}
+      onClear={onClear}
+    />,
+  )
+  const clear = screen.getByTestId('readonly-clear')
+  expect(clear.props.accessibilityState).toMatchObject({ disabled: true })
+  await press(clear)
+  expect(onClear).not.toHaveBeenCalled()
+  expect(onChange).not.toHaveBeenCalled()
 })

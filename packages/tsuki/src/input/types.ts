@@ -33,6 +33,10 @@ export interface InputProps extends Omit<TextInputProps, 'style' | 'className'> 
   error?: string
   prefix?: ReactNode
   suffix?: ReactNode
+  /**
+   * Show a clear action while editable and non-empty. Defaults to `true` for single-line inputs
+   * and `false` for multiline inputs.
+   */
   allowClear?: boolean | { clearIcon?: ReactNode }
   onClear?: () => void
   visibilityToggle?: boolean | InputVisibilityToggleOptions

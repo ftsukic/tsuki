@@ -25,6 +25,9 @@ export interface SwitchProps<ActiveValueT = boolean, InactiveValueT = boolean> e
   loading?: boolean
   activeColor?: ColorValue
   inactiveColor?: ColorValue
+  thumbColor?: ColorValue
+  inactiveThumbColor?: ColorValue
+  loadingColor?: ColorValue
   onPress?: PressableProps['onPress']
   onChange?: (value: ActiveValueT | InactiveValueT) => void
   beforeChange?: (value: ActiveValueT | InactiveValueT) => boolean | Promise<boolean>

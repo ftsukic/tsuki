@@ -25,6 +25,8 @@ export type DialogClassNames = ClassNames<
   | 'footer'
   | 'cancelButton'
   | 'confirmButton'
+  | 'cancelButtonText'
+  | 'confirmButtonText'
 >
 
 export interface DialogStyles {
@@ -38,6 +40,8 @@ export interface DialogStyles {
   footer?: StyleProp<ViewStyle>
   cancelButton?: StyleProp<ViewStyle>
   confirmButton?: StyleProp<ViewStyle>
+  cancelButtonText?: StyleProp<TextStyle>
+  confirmButtonText?: StyleProp<TextStyle>
 }
 
 export interface DialogProps extends Omit<ViewProps, 'children' | 'style' | 'className'> {

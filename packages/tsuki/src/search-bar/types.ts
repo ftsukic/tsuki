@@ -51,6 +51,7 @@ export interface SearchBarProps extends Omit<
   showCancel?: boolean
   cancelText?: string
   readOnly?: boolean
+  align?: 'left' | 'center'
   disabled?: boolean
   prefix?: ReactNode | false
   suffix?: ReactNode | false

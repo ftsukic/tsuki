@@ -1,6 +1,6 @@
 /**
- * @title Controlled search
- * @description Keep the query in application state and handle submitted text.
+ * @title 受控搜索
+ * @description 将查询词保存在页面状态中，并处理提交的内容。
  */
 import { SearchBar, Text } from '@ftsukic/tsuki'
 import { useState } from 'react'
@@ -13,13 +13,13 @@ export default function SearchBarControlledExample() {
   return (
     <View style={{ gap: 8 }}>
       <SearchBar
-        accessibilityLabel="Search contacts"
-        placeholder="Name or phone"
+        accessibilityLabel="搜索联系人"
+        placeholder="姓名或手机号"
         value={query}
         onChange={setQuery}
         onSubmit={setSubmitted}
       />
-      <Text>{submitted ? 'Last search: ' + submitted : 'Type and submit a query.'}</Text>
+      <Text>{submitted ? '最近搜索：' + submitted : '输入并提交搜索内容。'}</Text>
     </View>
   )
 }

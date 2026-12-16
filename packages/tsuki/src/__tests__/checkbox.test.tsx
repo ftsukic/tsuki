@@ -227,3 +227,30 @@ it('applies theme tokens, button variants, equal layout, semantic slots, and sty
     false,
   )
 })
+
+it('keeps horizontal equal checkbox columns inside full-width rows', async () => {
+  await render(
+    <CheckboxGroup
+      direction="horizontal"
+      buttonLayout="equal"
+      buttonColumns={3}
+      variant="button"
+      options={[
+        { value: 'one', label: 'One' },
+        { value: 'two', label: 'Two' },
+        { value: 'three', label: 'Three' },
+      ]}
+      testID="horizontal-equal-checkbox-group"
+    />,
+  )
+
+  const root = screen.getByTestId('horizontal-equal-checkbox-group')
+  expect(root.props.className).toContain('flex-col')
+  expect(root.props.className).toContain('w-full')
+  const row = root.props.children[0]
+  expect(row.props.className).toContain('w-full')
+  expect(StyleSheet.flatten(row.props.style)).toMatchObject({ width: '100%', flexDirection: 'row' })
+  for (const item of row.props.children) {
+    expect(StyleSheet.flatten(item.props.style)).toMatchObject({ flex: 1, minWidth: 0 })
+  }
+})

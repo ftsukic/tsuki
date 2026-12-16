@@ -4,8 +4,8 @@ import type { TokenDetail } from './token-types'
 export function ComponentTokens({ tokens }: { tokens: TokenDetail[] }) {
   return (
     <TokenSection
-      title="Component Tokens"
-      description="Complete component-level theme configuration for Button, Input, Checkbox, Radio, Switch, Divider, Surface, Card, Cell, Dialog, ActionSheet, Loading, Popup, and Toast."
+      title="组件令牌"
+      description="Button、Input、Checkbox、Radio、Switch、Divider、Surface、Card、Cell、Dialog、ActionSheet、Loading、Popup 和 Toast 的完整组件主题配置。"
       tokens={tokens}
       testID="component-tokens"
     />

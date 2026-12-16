@@ -7,6 +7,8 @@ import { cn } from '../style/cn'
 import { isHarmony } from '../style/harmony/is-harmony'
 import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { semanticClassName } from '../style/semantic'
+import { renderTextContent } from '../text/render-text'
+import { useTsukiTheme } from '../theme/theme'
 import type { DialogAction, DialogClassNames, DialogStyles, DialogTheme } from './types'
 
 function slotClassProps(className: string, style?: StyleProp<ViewStyle>) {
@@ -44,6 +46,7 @@ export function DialogActions({
   onConfirm,
   onCancel,
 }: DialogActionsProps) {
+  const themeTokens = useTsukiTheme().components.Dialog
   const roundButtons = theme === 'round-button'
   const hasBothButtons = showConfirmButton && showCancelButton
 
@@ -60,7 +63,16 @@ export function DialogActions({
             ? 'flex-row gap-2 min-h-tsuki-dialog-button px-tsuki-dialog-content pb-tsuki-dialog-content'
             : 'flex-row min-h-tsuki-dialog-button border-t border-tsuki-border',
         ),
-        styles?.footer,
+        roundButtons
+          ? [
+              {
+                gap: themeTokens.footerGap,
+                paddingHorizontal: themeTokens.footerPadding,
+                paddingBottom: themeTokens.footerPadding,
+              },
+              styles?.footer,
+            ]
+          : styles?.footer,
       ),
       testID: 'dialog-footer',
     } as ViewProps,
@@ -69,20 +81,35 @@ export function DialogActions({
         {...slotClassProps(
           cn(
             'flex-1 min-w-0 h-tsuki-dialog-button',
-            roundButtons ? 'rounded-full' : 'rounded-none',
+            roundButtons ? undefined : 'rounded-none',
             hasBothButtons && !roundButtons ? 'border-r border-tsuki-border' : undefined,
             classNames?.cancelButton,
           ),
-          styles?.cancelButton,
+          [
+            {
+              height: themeTokens.buttonHeight,
+              borderRadius: roundButtons ? themeTokens.buttonBorderRadius : 0,
+              borderWidth: roundButtons ? themeTokens.cancelButtonBorderWidth : undefined,
+              borderColor: themeTokens.cancelButtonBorderColor,
+              backgroundColor: roundButtons ? themeTokens.cancelButtonColor : undefined,
+            },
+            styles?.cancelButton,
+          ],
         )}
         disabled={cancelButtonDisabled || busy}
         loading={pendingAction === 'cancel'}
         onPress={onCancel}
         size="medium"
         testID="dialog-cancel-button"
-        variant={roundButtons ? 'outlined' : 'ghost'}
+        variant="ghost"
       >
-        {cancelButtonText}
+        {renderTextContent(cancelButtonText, {
+          className: classNames?.cancelButtonText,
+          style: [
+            { color: roundButtons ? themeTokens.cancelButtonTextColor : undefined },
+            styles?.cancelButtonText,
+          ],
+        })}
       </Button>
     ) : null,
     showConfirmButton ? (
@@ -90,10 +117,18 @@ export function DialogActions({
         {...slotClassProps(
           cn(
             'flex-1 min-w-0 h-tsuki-dialog-button',
-            roundButtons ? 'rounded-full' : 'rounded-none',
+            roundButtons ? undefined : 'rounded-none',
             classNames?.confirmButton,
           ),
-          styles?.confirmButton,
+          [
+            {
+              height: themeTokens.buttonHeight,
+              borderRadius: roundButtons ? themeTokens.buttonBorderRadius : 0,
+              borderWidth: roundButtons ? 0 : undefined,
+              backgroundColor: roundButtons ? themeTokens.confirmButtonColor : undefined,
+            },
+            styles?.confirmButton,
+          ],
         )}
         disabled={confirmButtonDisabled || busy}
         loading={pendingAction === 'confirm'}
@@ -102,7 +137,10 @@ export function DialogActions({
         testID="dialog-confirm-button"
         variant={roundButtons ? 'solid' : 'ghost'}
       >
-        {confirmButtonText}
+        {renderTextContent(confirmButtonText, {
+          className: classNames?.confirmButtonText,
+          style: styles?.confirmButtonText,
+        })}
       </Button>
     ) : null,
   )

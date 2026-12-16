@@ -254,6 +254,70 @@ it('uses NativeWind theme classes so className and classNames override default D
   expect(screen.queryByTestId('dialog-confirm-button')).toBeNull()
 })
 
+it('renders configurable round-button capsules and their text style slots', async () => {
+  await render(
+    <TsukiProvider
+      theme={{
+        components: {
+          Dialog: {
+            buttonHeight: 52,
+            buttonBorderRadius: 26,
+            cancelButtonColor: '#eeeeee',
+            cancelButtonTextColor: '#333333',
+            cancelButtonBorderColor: '#999999',
+            cancelButtonBorderWidth: 1,
+            confirmButtonColor: '#123456',
+            footerGap: 12,
+            footerPadding: 24,
+          },
+        },
+      }}
+    >
+      <Dialog
+        defaultVisible
+        theme="round-button"
+        showCancelButton
+        cancelButtonText="Cancel"
+        confirmButtonText="Confirm"
+        classNames={{ cancelButtonText: 'cancel-label', confirmButtonText: 'confirm-label' }}
+        styles={{
+          cancelButtonText: { fontWeight: '600' },
+          confirmButtonText: { letterSpacing: 1 },
+        }}
+      />
+    </TsukiProvider>,
+  )
+
+  expect(StyleSheet.flatten(screen.getByTestId('dialog-footer').props.style)).toMatchObject({
+    gap: 12,
+    paddingHorizontal: 24,
+    paddingBottom: 24,
+  })
+  expect(StyleSheet.flatten(screen.getByTestId('dialog-cancel-button').props.style)).toMatchObject({
+    height: 52,
+    borderRadius: 26,
+    borderWidth: 1,
+    borderColor: '#999999',
+    backgroundColor: '#eeeeee',
+  })
+  expect(StyleSheet.flatten(screen.getByTestId('dialog-confirm-button').props.style)).toMatchObject(
+    {
+      height: 52,
+      borderRadius: 26,
+      backgroundColor: '#123456',
+    },
+  )
+  expect(screen.getByText('Cancel').props.className).toContain('cancel-label')
+  expect(screen.getByText('Confirm').props.className).toContain('confirm-label')
+  expect(StyleSheet.flatten(screen.getByText('Cancel').props.style)).toMatchObject({
+    color: '#333333',
+    fontWeight: '600',
+  })
+  expect(StyleSheet.flatten(screen.getByText('Confirm').props.style)).toMatchObject({
+    letterSpacing: 1,
+  })
+})
+
 it('uses semantic Button text classes for default action labels', async () => {
   await render(
     <TsukiProvider scheme="dark">

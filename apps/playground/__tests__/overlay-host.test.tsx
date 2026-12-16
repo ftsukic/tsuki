@@ -17,38 +17,13 @@ import { OverlayTransitionLab } from '../components/interaction-lab/overlay/over
 import { OverlayThemeLab } from '../components/interaction-lab/overlay/overlay-theme-lab'
 import { V2Preview } from '../components/v2-preview'
 
-jest.mock('@ftsukic/tsuki', () => {
-  const { Text } = jest.requireActual('react-native')
-  return {
-    ImagePreview: { Provider: ({ children }: { children: ReactNode }) => children },
-    Text,
-    TsukiProvider: ({ children }: { children: ReactNode }) => children,
-    darkAlgorithm: {},
-    defaultAlgorithm: {},
-    useToken: () => ({
-      token: {
-        colorBgContainer: '#ffffff',
-        colorBgLayout: '#f8fafc',
-        colorBorder: '#d1d5db',
-        colorPrimary: '#2563eb',
-        colorText: '#111827',
-        colorTextLightSolid: '#ffffff',
-        colorTextSecondary: '#6b7280',
-      },
-    }),
-  }
-})
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }), { virtual: true })
 jest.mock('react-native-keyboard-controller', () => ({
   KeyboardProvider: ({ children }: { children: ReactNode }) => children,
 }))
 jest.mock('../components/v2-preview', () => {
-  const React = jest.requireActual('react')
-  const { TsukiProvider } = jest.requireActual('../../../packages/tsuki/src/theme/tsuki-provider')
-
   return {
-    V2Preview: ({ children }: { children: ReactNode }) =>
-      React.createElement(TsukiProvider, { scheme: 'light' }, children),
+    V2Preview: ({ children }: { children: ReactNode }) => children,
   }
 })
 
@@ -133,7 +108,7 @@ it('renders and controls live stack entries through the root Registry and Host',
   expect(screen.getByTestId('overlay-stack-entry-count').props.children).toContain(3)
 
   await fireEvent.press(screen.getByTestId('overlay-stack-update'))
-  expect(screen.getByText('Current revision: 1')).toBeTruthy()
+  expect(screen.getByText('当前版本：1')).toBeTruthy()
   await fireEvent.press(screen.getByTestId('overlay-stack-remove-middle'))
   expect(screen.getAllByTestId(/^tsuki-overlay-layer-/)).toHaveLength(2)
 
@@ -158,16 +133,16 @@ it('previews Overlay transitions, Reduced Motion, and Back order through the rea
   expect(screen.getByTestId('overlay-transition-debug-registry-entry-count').props.children).toBe(
     '1',
   )
-  expect(screen.getByText('Overlay 1')).toBeTruthy()
+  expect(screen.getByText('浮层 1')).toBeTruthy()
   expect(screen.getByTestId('overlay-transition-mask-layer')).toBeTruthy()
   expect(screen.getByTestId('overlay-transition-debug-presentation-phase').props.children).toBe(
     'entered',
   )
 
   await fireEvent.press(screen.getByTestId('overlay-transition-preset-slide-right'))
-  expect(screen.getByText('Content preset: slide-right')).toBeTruthy()
+  expect(screen.getByText('内容动效预设：slide-right')).toBeTruthy()
   await fireEvent.press(screen.getByTestId('overlay-transition-preset-overlay-asymmetric-test'))
-  expect(screen.getByText('Content preset: overlay-asymmetric-test')).toBeTruthy()
+  expect(screen.getByText('内容动效预设：overlay-asymmetric-test')).toBeTruthy()
   await fireEvent.press(screen.getByTestId('overlay-transition-add-layer'))
   expect(screen.getByTestId('overlay-transition-debug-registry-entry-count').props.children).toBe(
     '2',
@@ -204,10 +179,10 @@ it('completes a mask-free transition through the Content channel alone', async (
     'entered',
   )
   expect(screen.getByTestId('overlay-transition-debug-mask-progress').props.children).toBe(
-    'not mounted',
+    '未挂载',
   )
   expect(screen.queryByTestId('overlay-transition-mask-layer')).toBeNull()
-  expect(screen.getByText('Overlay 1')).toBeTruthy()
+  expect(screen.getByText('浮层 1')).toBeTruthy()
 
   await fireEvent.press(screen.getByTestId('overlay-transition-close'))
   await waitFor(() =>
@@ -228,11 +203,11 @@ it('bridges live Root and ConfigProvider theme updates into mounted Theme Lab en
 
   await fireEvent.press(screen.getByTestId('overlay-theme-open-root'))
   await fireEvent.press(screen.getByTestId('overlay-theme-dark'))
-  expect(screen.getByText('scheme: dark')).toBeTruthy()
+  expect(screen.getByText('外观模式：dark')).toBeTruthy()
 
   await fireEvent.press(screen.getByTestId('overlay-theme-config-open'))
   await fireEvent.press(screen.getByTestId('overlay-theme-config-rose'))
-  expect(screen.getByText('primary: #e11d48')).toBeTruthy()
+  expect(screen.getByText('主色：#e11d48')).toBeTruthy()
 })
 
 it('runs the Declarative Lab through OverlayPortal and the Root Registry', async () => {
@@ -251,12 +226,12 @@ it('runs the Declarative Lab through OverlayPortal and the Root Registry', async
   expect(screen.getByTestId('overlay-declarative-debug-registry-entry-count').props.children).toBe(
     '1',
   )
-  expect(screen.getByText('Content revision: 0')).toBeTruthy()
+  expect(screen.getByText('内容版本：0')).toBeTruthy()
 
   await fireEvent.press(screen.getByTestId('overlay-declarative-card-content-update'))
-  expect(screen.getByText('Content revision: 1')).toBeTruthy()
+  expect(screen.getByText('内容版本：1')).toBeTruthy()
   await fireEvent.press(screen.getByTestId('overlay-declarative-card-context-update'))
-  expect(screen.getAllByText('Dialog context: B').length).toBeGreaterThan(0)
+  expect(screen.getAllByText('对话框上下文：B').length).toBeGreaterThan(0)
   await fireEvent.press(screen.getByTestId('overlay-declarative-card-theme-update'))
   expect(screen.getAllByText('light / #e11d48').length).toBeGreaterThan(0)
   await fireEvent.press(screen.getByTestId('overlay-declarative-card-mask-update'))
@@ -297,11 +272,11 @@ it('runs the Imperative Lab through root-bound controllers and the shared Regist
   await fireEvent.press(screen.getByTestId('overlay-imperative-nested-theme'))
   await fireEvent.press(screen.getByTestId('overlay-imperative-open'))
   expect(entryCount()).toBe('1')
-  expect(screen.getByText('Imperative Entry 1')).toBeTruthy()
-  expect(screen.getByText('Theme: light / #e11d48')).toBeTruthy()
+  expect(screen.getByText('命令式条目 1')).toBeTruthy()
+  expect(screen.getByText('主题：light / #e11d48')).toBeTruthy()
 
   await fireEvent.press(screen.getByTestId('overlay-imperative-card-update-1'))
-  expect(screen.getByText('Content revision: 1')).toBeTruthy()
+  expect(screen.getByText('内容版本：1')).toBeTruthy()
 
   await fireEvent.press(screen.getByTestId('overlay-imperative-open-root'))
   await fireEvent.press(screen.getByTestId('overlay-imperative-open-second'))
@@ -309,21 +284,21 @@ it('runs the Imperative Lab through root-bound controllers and the shared Regist
   expect(screen.getAllByTestId(/^tsuki-overlay-layer-/)).toHaveLength(3)
 
   await fireEvent.press(screen.getByTestId('overlay-imperative-root-theme'))
-  expect(screen.getAllByText('Theme: dark / #3C7EFF').length).toBeGreaterThan(0)
+  expect(screen.getAllByText('主题：dark / #3C7EFF').length).toBeGreaterThan(0)
 
   await fireEvent.press(screen.getByTestId('overlay-imperative-declarative-toggle'))
   expect(entryCount()).toBe('4')
-  expect(screen.getByText('Declarative Portal')).toBeTruthy()
+  expect(screen.getByText('声明式 Portal')).toBeTruthy()
 
   await fireEvent.press(screen.getByTestId('overlay-imperative-close'))
-  expect(screen.getByTestId('overlay-imperative-status').props.children).toBe('Close returned true')
+  expect(screen.getByTestId('overlay-imperative-status').props.children).toBe('关闭结果：true')
   await fireEvent.press(screen.getByTestId('overlay-imperative-close-again'))
   expect(screen.getByTestId('overlay-imperative-status').props.children).toBe(
-    'Close returned false',
+    '关闭结果：false',
   )
   await fireEvent.press(screen.getByTestId('overlay-imperative-update-closing'))
   expect(screen.getByTestId('overlay-imperative-status').props.children).toBe(
-    'Update while closing returned true',
+    '关闭过程中的更新结果：true',
   )
 
   await fireEvent.press(screen.getByTestId('overlay-imperative-mask'))
@@ -359,7 +334,7 @@ it('keeps another same-Root controller owner Entry when the Imperative owner unm
     .children as string
   expect(phases).toMatch(/^1:/)
   expect(screen.getByTestId('overlay-imperative-entry-1')).toBeTruthy()
-  expect(screen.getByText('Imperative Entry 1')).toBeTruthy()
+  expect(screen.getByText('命令式条目 1')).toBeTruthy()
 })
 
 it('isolates page accessibility only for modal Portal and Controller entries', async () => {

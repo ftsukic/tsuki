@@ -1,4 +1,4 @@
-import { forwardRef, useMemo, useState } from 'react'
+import { forwardRef, useMemo, useRef, useState } from 'react'
 import { Picker } from '../picker'
 import type { PickerValue } from '../picker'
 import {
@@ -31,30 +31,67 @@ export const DatePicker = forwardRef<DatePickerRef, DatePickerProps>(function Da
   },
   ref,
 ) {
-  const bounds = useMemo(() => getDatePickerBounds(minDate, maxDate), [maxDate, minDate])
+  const minTimestamp = minDate?.getTime()
+  const maxTimestamp = maxDate?.getTime()
+  const bounds = useMemo(
+    () =>
+      getDatePickerBounds(
+        minTimestamp === undefined ? undefined : new Date(minTimestamp),
+        maxTimestamp === undefined ? undefined : new Date(maxTimestamp),
+      ),
+    [maxTimestamp, minTimestamp],
+  )
   const step =
     Number.isFinite(minuteStep) && minuteStep > 0 ? Math.max(1, Math.trunc(minuteStep)) : 1
+  const anchorYearRef = useRef<number | null>(null)
+  if (anchorYearRef.current === null) {
+    const initialDate = value ?? defaultValue ?? new Date()
+    const initialYear = initialDate.getFullYear()
+    anchorYearRef.current = Number.isInteger(initialYear) ? initialYear : new Date().getFullYear()
+  }
+  const controlledTimestamp = value?.getTime()
+  const controlledYear = Number.isFinite(controlledTimestamp) ? value?.getFullYear() : undefined
+  const yearRange = useMemo(() => {
+    if (bounds.minDate && bounds.maxDate) return undefined
+    const anchorYear = anchorYearRef.current!
+    const minYear =
+      bounds.minDate?.getFullYear() ??
+      Math.max(1, Math.min(anchorYear - 10, controlledYear ?? anchorYear - 10))
+    const maxYear =
+      bounds.maxDate?.getFullYear() ??
+      Math.min(9999, Math.max(anchorYear + 10, controlledYear ?? anchorYear + 10))
+    return {
+      minYear: bounds.maxDate ? Math.min(minYear, maxYear) : minYear,
+      maxYear: bounds.minDate ? Math.max(maxYear, minYear) : maxYear,
+    }
+  }, [bounds.maxDate, bounds.minDate, controlledYear])
   const [uncontrolledValue, setUncontrolledValue] = useState(() =>
     normalizeDatePickerValue(defaultValue ?? new Date(), mode, bounds, step),
   )
-  const selectedDate = normalizeDatePickerValue(value ?? uncontrolledValue, mode, bounds, step)
-  const columns = useMemo(
-    () => createDatePickerColumns(selectedDate, mode, bounds, step),
-    [bounds, mode, selectedDate, step],
+  const valueTimestamp = (value ?? uncontrolledValue).getTime()
+  const selectedDate = useMemo(
+    () => normalizeDatePickerValue(new Date(valueTimestamp), mode, bounds, step),
+    [bounds, mode, step, valueTimestamp],
   )
-  const fieldValues = selectedDate
-    ? mode === 'date'
-      ? [selectedDate.getFullYear(), selectedDate.getMonth() + 1, selectedDate.getDate()]
+  const selectedTimestamp = selectedDate.getTime()
+  const columns = useMemo(
+    () => createDatePickerColumns(new Date(selectedTimestamp), mode, bounds, step, yearRange),
+    [bounds, mode, selectedTimestamp, step, yearRange],
+  )
+  const fieldValues = useMemo(() => {
+    const date = new Date(selectedTimestamp)
+    return mode === 'date'
+      ? [date.getFullYear(), date.getMonth() + 1, date.getDate()]
       : mode === 'time'
-        ? [selectedDate.getHours(), selectedDate.getMinutes()]
+        ? [date.getHours(), date.getMinutes()]
         : [
-            selectedDate.getFullYear(),
-            selectedDate.getMonth() + 1,
-            selectedDate.getDate(),
-            selectedDate.getHours(),
-            selectedDate.getMinutes(),
+            date.getFullYear(),
+            date.getMonth() + 1,
+            date.getDate(),
+            date.getHours(),
+            date.getMinutes(),
           ]
-    : []
+  }, [mode, selectedTimestamp])
 
   const resolveValue = (values: readonly PickerValue[]) =>
     normalizeDatePickerValue(datePickerValuesToDate(selectedDate, values, mode), mode, bounds, step)

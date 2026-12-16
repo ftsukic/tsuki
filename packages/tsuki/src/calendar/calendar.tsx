@@ -1,17 +1,21 @@
-import { forwardRef, useCallback, useMemo, useState } from 'react'
+import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ComponentRef } from 'react'
-import { Gesture, GestureDetector, Pressable } from 'react-native-gesture-handler'
+import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { scheduleOnRN } from 'react-native-worklets'
-import { View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { semanticClassName } from '../style/semantic'
 import { renderTextContent } from '../text/render-text'
+import { useTsukiTheme } from '../theme/theme'
 import type { CalendarMode, CalendarProps } from './types'
 
 const WEEKDAY_LABELS = ['日', '一', '二', '三', '四', '五', '六']
-const SWIPE_THRESHOLD = 48
 
 function classNameProps(className: string) {
   return { className } as Record<string, string>
+}
+
+function normalizeCalendarMode(mode: CalendarMode | undefined): CalendarMode {
+  return mode === 'week' ? 'week' : 'month'
 }
 
 function startOfDay(date: Date): Date {
@@ -52,7 +56,10 @@ function getVisibleDays(date: Date, mode: CalendarMode, weekStartsOn: number): D
 
 export const Calendar = forwardRef<ComponentRef<typeof View>, CalendarProps>(function Calendar(
   {
-    mode = 'month',
+    mode,
+    defaultMode = 'month',
+    onModeChange,
+    collapsible = false,
     value,
     defaultValue,
     currentDate,
@@ -72,6 +79,12 @@ export const Calendar = forwardRef<ComponentRef<typeof View>, CalendarProps>(fun
   },
   ref,
 ) {
+  const theme = useTsukiTheme()
+  const isModeControlled = mode !== undefined
+  const [uncontrolledMode, setUncontrolledMode] = useState<CalendarMode>(() =>
+    normalizeCalendarMode(defaultMode),
+  )
+  const currentMode = isModeControlled ? normalizeCalendarMode(mode) : uncontrolledMode
   const isValueControlled = value !== undefined
   const [uncontrolledValue, setUncontrolledValue] = useState<Date | undefined>(
     defaultValue ? startOfDay(defaultValue) : undefined,
@@ -82,12 +95,12 @@ export const Calendar = forwardRef<ComponentRef<typeof View>, CalendarProps>(fun
   )
   const visibleDate = startOfDay(currentDate ?? uncontrolledCurrentDate)
   const days = useMemo(
-    () => getVisibleDays(visibleDate, mode, weekStartsOn),
-    [mode, visibleDate, weekStartsOn],
+    () => getVisibleDays(visibleDate, currentMode, weekStartsOn),
+    [currentMode, visibleDate, weekStartsOn],
   )
   const selectedKey = selectedValue ? dateKey(selectedValue) : undefined
   const todayKey = dateKey(new Date())
-  const titleDate = mode === 'week' ? (days[0] ?? visibleDate) : visibleDate
+  const titleDate = currentMode === 'week' ? (days[0] ?? visibleDate) : visibleDate
   const title = `${titleDate.getFullYear()}年${String(titleDate.getMonth() + 1).padStart(2, '0')}月`
   const weekLabels = Array.from(
     { length: 7 },
@@ -102,31 +115,59 @@ export const Calendar = forwardRef<ComponentRef<typeof View>, CalendarProps>(fun
     },
     [currentDate, onCurrentDateChange],
   )
+  const previousModeRef = useRef(currentMode)
+  useEffect(() => {
+    const previousMode = previousModeRef.current
+    previousModeRef.current = currentMode
+    if (previousMode === 'week' || currentMode !== 'week' || !selectedValue) return
+    const sameMonth =
+      selectedValue.getFullYear() === visibleDate.getFullYear() &&
+      selectedValue.getMonth() === visibleDate.getMonth()
+    if (sameMonth) emitCurrentDate(selectedValue)
+  }, [currentMode, emitCurrentDate, selectedValue, visibleDate])
+  const changeMode = useCallback(
+    (nextMode: CalendarMode) => {
+      const normalized = normalizeCalendarMode(nextMode)
+      if (normalized === currentMode) return
+      if (!isModeControlled) setUncontrolledMode(normalized)
+      onModeChange?.(normalized)
+    },
+    [currentMode, isModeControlled, onModeChange],
+  )
+  const toggleMode = useCallback(() => {
+    changeMode(currentMode === 'month' ? 'week' : 'month')
+  }, [changeMode, currentMode])
   const navigate = useCallback(
     (direction: -1 | 1) => {
       emitCurrentDate(
-        mode === 'month' ? addMonths(visibleDate, direction) : addDays(visibleDate, direction * 7),
+        currentMode === 'month'
+          ? addMonths(visibleDate, direction)
+          : addDays(visibleDate, direction * 7),
       )
     },
-    [emitCurrentDate, mode, visibleDate],
+    [currentMode, emitCurrentDate, visibleDate],
   )
-  const pan = useMemo(
-    () =>
-      Gesture.Pan()
-        .withTestId('calendar-swipe')
-        .activeOffsetX([-12, 12])
-        .failOffsetY([-12, 12])
-        .onEnd((event) => {
-          const deltaX = event.translationX
-          if (
-            Math.abs(deltaX) >= SWIPE_THRESHOLD &&
-            Math.abs(deltaX) > Math.abs(event.translationY) * 1.4
-          ) {
-            scheduleOnRN(navigate, deltaX < 0 ? 1 : -1)
-          }
-        }),
-    [navigate],
-  )
+  const pan = useMemo(() => {
+    const isCollapsible = collapsible
+    const gesture = Gesture.Pan().withTestId('calendar-swipe')
+    if (isCollapsible) {
+      gesture.minDistance(12)
+    } else {
+      gesture.activeOffsetX([-12, 12]).failOffsetY([-12, 12])
+    }
+    return gesture.onEnd((event) => {
+      'worklet'
+      const deltaX = event.translationX
+      const deltaY = event.translationY
+      if (isCollapsible && Math.abs(deltaY) >= 32 && Math.abs(deltaY) > Math.abs(deltaX) * 1.2) {
+        scheduleOnRN(changeMode, deltaY < 0 ? 'week' : 'month')
+        return
+      }
+      if (Math.abs(deltaX) >= 48 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
+        scheduleOnRN(navigate, deltaX < 0 ? 1 : -1)
+      }
+    })
+  }, [changeMode, collapsible, navigate])
   const selectDate = (date: Date) => {
     if (disabledDate?.(date)) return
     const next = startOfDay(date)
@@ -161,7 +202,7 @@ export const Calendar = forwardRef<ComponentRef<typeof View>, CalendarProps>(fun
             className: semanticClassName(
               classNames,
               'heading',
-              'text-base font-semibold text-tsuki-foreground',
+              'text-tsuki-calendar-heading-font-size font-semibold text-tsuki-foreground',
             ),
             style: styles?.heading,
             testID: 'calendar-heading',
@@ -174,23 +215,25 @@ export const Calendar = forwardRef<ComponentRef<typeof View>, CalendarProps>(fun
           >
             {([-1, 1] as const).map((direction) => (
               <Pressable
-                accessibilityLabel={`${direction < 0 ? '上一个' : '下一个'}${mode === 'month' ? '月' : '周'}`}
+                accessibilityLabel={`${direction < 0 ? '上一' : '下一'}${currentMode === 'month' ? '月' : '周'}`}
                 accessibilityRole="button"
                 {...classNameProps(
                   semanticClassName(
                     classNames,
                     'navigationButton',
-                    'h-11 w-11 items-center justify-center rounded-md',
+                    'h-8 w-8 items-center justify-center rounded-md',
                   ),
                 )}
                 key={direction}
                 onPress={() => navigate(direction)}
-                style={styles?.navigationButton}
+                style={[
+                  { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+                  styles?.navigationButton,
+                ]}
                 testID={direction < 0 ? 'calendar-previous' : 'calendar-next'}
               >
                 {renderTextContent(direction < 0 ? '‹' : '›', {
-                  className: 'text-2xl text-tsuki-foreground',
-                  style: { fontSize: 22 },
+                  className: 'text-tsuki-calendar-navigation-font-size text-tsuki-foreground',
                 })}
               </Pressable>
             ))}
@@ -205,7 +248,7 @@ export const Calendar = forwardRef<ComponentRef<typeof View>, CalendarProps>(fun
               className: semanticClassName(
                 classNames,
                 'weekday',
-                'flex-1 text-center text-xs text-tsuki-muted',
+                'flex-1 text-center text-tsuki-calendar-weekday-font-size text-tsuki-muted',
               ),
               key: `${index}-${label}`,
               style: styles?.weekday,
@@ -218,7 +261,7 @@ export const Calendar = forwardRef<ComponentRef<typeof View>, CalendarProps>(fun
           style={styles?.grid}
           testID="calendar-grid"
         >
-          {Array.from({ length: mode === 'month' ? 6 : 1 }, (_, rowIndex) => (
+          {Array.from({ length: currentMode === 'month' ? 6 : 1 }, (_, rowIndex) => (
             <View
               {...classNameProps(semanticClassName(classNames, 'week', 'flex-row'))}
               key={rowIndex}
@@ -229,7 +272,7 @@ export const Calendar = forwardRef<ComponentRef<typeof View>, CalendarProps>(fun
                 const selected = key === selectedKey
                 const today = key === todayKey
                 const outsideMonth = date.getMonth() !== visibleDate.getMonth()
-                const outside = outsideMonth && mode === 'month' && !selected
+                const outside = outsideMonth && currentMode === 'month' && !selected
                 const disabled = disabledDate?.(date) ?? false
                 const marks = markedDates?.[key] ?? []
                 const extra = renderDayExtra?.(date)
@@ -253,7 +296,7 @@ export const Calendar = forwardRef<ComponentRef<typeof View>, CalendarProps>(fun
                   classNames,
                   'dayLabel',
                   [
-                    'text-center text-sm',
+                    'text-center text-tsuki-calendar-day-font-size',
                     selected
                       ? 'text-tsuki-primary-foreground'
                       : today
@@ -280,6 +323,17 @@ export const Calendar = forwardRef<ComponentRef<typeof View>, CalendarProps>(fun
                     key={key}
                     onPress={() => selectDate(date)}
                     style={[
+                      {
+                        flex: 1,
+                        minHeight: 44,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: 6,
+                        ...(selected ? { backgroundColor: theme.semantic.colorPrimary } : {}),
+                        ...(!selected && today
+                          ? { borderWidth: 1, borderColor: theme.semantic.colorPrimary }
+                          : {}),
+                      },
                       styles?.day,
                       selected ? styles?.selectedDay : undefined,
                       !selected && today ? styles?.todayDay : undefined,
@@ -335,6 +389,36 @@ export const Calendar = forwardRef<ComponentRef<typeof View>, CalendarProps>(fun
             </View>
           ))}
         </View>
+        {collapsible ? (
+          <Pressable
+            accessibilityLabel={currentMode === 'month' ? '收起为周视图' : '展开为月视图'}
+            accessibilityRole="button"
+            onPress={toggleMode}
+            testID="calendar-handle"
+            {...classNameProps(
+              semanticClassName(classNames, 'handle', 'items-center justify-center py-1'),
+            )}
+            style={[
+              { alignItems: 'center', justifyContent: 'center', paddingVertical: 4 },
+              styles?.handle,
+            ]}
+          >
+            <View
+              pointerEvents="none"
+              testID="calendar-handle-bar"
+              {...classNameProps(semanticClassName(classNames, 'handleBar', 'rounded-full'))}
+              style={[
+                {
+                  width: 36,
+                  height: 4,
+                  borderRadius: 2,
+                  backgroundColor: theme.semantic.colorMuted,
+                },
+                styles?.handleBar,
+              ]}
+            />
+          </Pressable>
+        ) : null}
       </View>
     </GestureDetector>
   )

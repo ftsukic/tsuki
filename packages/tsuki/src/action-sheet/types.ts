@@ -58,6 +58,11 @@ export interface ActionSheetStyles {
   cancelDivider?: StyleProp<ViewStyle>
   cancel?: StyleProp<ViewStyle>
   cancelText?: StyleProp<TextStyle>
+  /** Compatibility style slots retained for older beta consumers. */
+  item?: StyleProp<ViewStyle>
+  label?: StyleProp<TextStyle>
+  footer?: StyleProp<ViewStyle>
+  cancelLabel?: StyleProp<TextStyle>
 }
 
 export interface ActionSheetProps extends Omit<ViewProps, 'children' | 'style' | 'className'> {
@@ -77,6 +82,7 @@ export interface ActionSheetProps extends Omit<ViewProps, 'children' | 'style' |
   closeOnSelect?: boolean
   closeOnPressOverlay?: boolean
   safeAreaInsetBottom?: boolean
+  safeAreaPlacement?: 'content' | 'wrapper'
   className?: string
   classNames?: ActionSheetClassNames
   style?: StyleProp<ViewStyle>

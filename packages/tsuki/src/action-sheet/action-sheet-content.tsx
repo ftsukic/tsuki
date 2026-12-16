@@ -60,7 +60,7 @@ export function ActionSheetContent({
             className: semanticClassName(
               classNames,
               'title',
-              'text-base font-semibold text-tsuki-foreground',
+              'text-tsuki-actionsheet-title-font-size font-semibold text-tsuki-foreground',
             ),
             style: styles?.title,
           })
@@ -70,7 +70,7 @@ export function ActionSheetContent({
             className: semanticClassName(
               classNames,
               'description',
-              'mt-1 text-sm text-tsuki-muted',
+              'mt-1 text-tsuki-actionsheet-description-font-size text-tsuki-muted',
             ),
             style: styles?.description,
           })
@@ -90,15 +90,19 @@ export function ActionSheetContent({
           action.color ??
           (action.destructive ? theme.semantic.colorDanger : theme.semantic.colorForeground)
         const name = renderTextContent(action.name, {
-          className: semanticClassName(classNames, 'actionName', 'text-base'),
-          style: [{ color: actionColor }, styles?.actionName],
+          className: semanticClassName(
+            classNames,
+            'actionName',
+            'text-tsuki-actionsheet-action-font-size',
+          ),
+          style: [{ color: actionColor }, styles?.label, styles?.actionName],
         })
         const descriptionContent = hasContent(action.description)
           ? renderTextContent(action.description, {
               className: semanticClassName(
                 classNames,
                 'actionDescription',
-                'mt-1 text-sm text-tsuki-muted',
+                'mt-1 text-tsuki-actionsheet-description-font-size text-tsuki-muted',
               ),
               style: styles?.actionDescription,
             })
@@ -123,13 +127,18 @@ export function ActionSheetContent({
             style: [
               { minHeight: theme.components.ActionSheet.itemMinHeight },
               disabled ? { opacity: 0.5 } : undefined,
+              styles?.item,
               styles?.action,
             ],
             testID: testID ? `${testID}-action-${index}` : `action-sheet-action-${index}`,
           } as PressableRuntimeProps,
           <StyledView className="flex-1 items-center">
             <TextClassContext.Provider
-              value={semanticClassName(classNames, 'actionName', 'text-base')}
+              value={semanticClassName(
+                classNames,
+                'actionName',
+                'text-tsuki-actionsheet-action-font-size',
+              )}
             >
               {name}
             </TextClassContext.Provider>
@@ -167,14 +176,16 @@ export function ActionSheetContent({
       style={styles?.customContent}
       testID={testID ? `${testID}-custom-content` : 'action-sheet-custom-content'}
     >
-      {renderTextContent(children, { className: 'text-base text-tsuki-foreground' })}
+      {renderTextContent(children, {
+        className: 'text-tsuki-actionsheet-content-font-size text-tsuki-foreground',
+      })}
     </StyledView>
   ) : null
 
   const cancel = hasContent(cancelText) ? (
     <StyledView
       className={semanticClassName(classNames, 'cancelGap', 'mt-tsuki-actionsheet-cancel-gap')}
-      style={styles?.cancelGap}
+      style={[styles?.footer, styles?.cancelGap]}
     >
       <Divider
         className={semanticClassName(classNames, 'cancelDivider', 'bg-tsuki-border')}
@@ -200,9 +211,9 @@ export function ActionSheetContent({
           className: semanticClassName(
             classNames,
             'cancelText',
-            'text-base font-semibold text-tsuki-foreground',
+            'text-tsuki-actionsheet-action-font-size font-semibold text-tsuki-foreground',
           ),
-          style: styles?.cancelText,
+          style: [styles?.cancelLabel, styles?.cancelText],
         })}
       </PressableRuntime>
     </StyledView>

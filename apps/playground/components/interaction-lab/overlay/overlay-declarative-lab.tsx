@@ -1,13 +1,12 @@
 import { StrictMode, createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { ConfigProvider } from '@tsuki-v2/theme'
-import { useTsukiTheme } from '@tsuki-v2/theme/theme'
 import { OverlayPortal } from '@tsuki-v2/overlay/overlay-portal'
 import type { OverlayTransitionConfig } from '@tsuki-v2/overlay/transition/types'
 import type { OverlayPhase } from '@tsuki-v2/overlay/types'
 import { useOverlayRuntime } from '@tsuki-v2/overlay/use-overlay-runtime'
-import { useToken } from '@ftsukic/tsuki'
+import { useTsukiTheme, Text } from '@ftsukic/tsuki'
 import { LabSection } from '../common/lab-screen'
 
 type ThemeTone = 'blue' | 'rose'
@@ -37,7 +36,7 @@ function DeclarativeLabContent({
   const [strictPortalMounted, setStrictPortalMounted] = useState(false)
   const [maskEnabled, setMaskEnabled] = useState(true)
   const [revision, setRevision] = useState(0)
-  const [contextValue, setContextValue] = useState('Dialog context: A')
+  const [contextValue, setContextValue] = useState('对话框上下文：A')
   const [preset, setPreset] = useState<ContentPreset>('scale-fade')
   const reopenFrame = useRef<number | null>(null)
   const transition = useMemo<OverlayTransitionConfig>(
@@ -67,64 +66,64 @@ function DeclarativeLabContent({
     })
   }
   const close = () => setVisible(false)
-  const nextContext = contextValue.endsWith('A') ? 'Dialog context: B' : 'Dialog context: A'
+  const nextContext = contextValue.endsWith('A') ? '对话框上下文：B' : '对话框上下文：A'
 
   return (
     <>
       <LabSection
-        title="Declarative Portal"
-        description="These controlled Portals use the real Root Registry and Host. Business Context is bridged explicitly by the owner."
+        title="声明式 Portal"
+        description="这些受控 Portal 使用真实的根节点注册表和视图宿主。业务上下文由所有者显式传递。"
       >
         <View style={styles.actions}>
           <Action
-            label={visible ? 'Hide Portal' : 'Show Portal'}
+            label={visible ? '隐藏 Portal' : '显示 Portal'}
             onPress={toggleVisible}
             testID="overlay-declarative-toggle"
           />
           <Action
-            label="Update content"
+            label="更新内容"
             onPress={() => setRevision((current) => current + 1)}
             testID="overlay-declarative-content-update"
           />
           <Action
-            label={maskEnabled ? 'Remove mask' : 'Add mask'}
+            label={maskEnabled ? '移除遮罩' : '添加遮罩'}
             onPress={() => setMaskEnabled((current) => !current)}
             testID="overlay-declarative-mask-update"
           />
           <Action
-            label={`Transition: ${preset}`}
+            label={`过渡动画：${preset}`}
             onPress={() =>
               setPreset((current) => (current === 'scale-fade' ? 'slide-up' : 'scale-fade'))
             }
             testID="overlay-declarative-transition-update"
           />
           <Action
-            label="Close / reopen"
+            label="关闭并重新打开"
             onPress={closeThenReopen}
             testID="overlay-declarative-reopen"
           />
           <Action
-            label={tone === 'blue' ? 'Theme: blue → rose' : 'Theme: rose → blue'}
+            label={tone === 'blue' ? '主题：蓝色 → 玫红' : '主题：玫红 → 蓝色'}
             onPress={() => setTone(tone === 'blue' ? 'rose' : 'blue')}
             testID="overlay-declarative-theme-update"
           />
           <Action
-            label={contextValue.endsWith('A') ? 'Context: A → B' : 'Context: B → A'}
+            label={contextValue.endsWith('A') ? '上下文：A → B' : '上下文：B → A'}
             onPress={() => setContextValue(nextContext)}
             testID="overlay-declarative-context-update"
           />
           <Action
-            label={secondaryVisible ? 'Hide second Portal' : 'Show second Portal'}
+            label={secondaryVisible ? '隐藏第二个 Portal' : '显示第二个 Portal'}
             onPress={() => setSecondaryVisible((current) => !current)}
             testID="overlay-declarative-multiple"
           />
           <Action
-            label={nestedProviderMounted ? 'Unmount nested Provider' : 'Mount nested Provider'}
+            label={nestedProviderMounted ? '卸载嵌套配置提供器' : '挂载嵌套配置提供器'}
             onPress={() => setNestedProviderMounted((current) => !current)}
             testID="overlay-declarative-provider-unmount"
           />
           <Action
-            label={strictPortalMounted ? 'Unmount StrictMode Portal' : 'Mount StrictMode Portal'}
+            label={strictPortalMounted ? '卸载严格模式 Portal' : '挂载严格模式 Portal'}
             onPress={() => setStrictPortalMounted((current) => !current)}
             testID="overlay-declarative-strict-mode"
           />
@@ -141,49 +140,49 @@ function DeclarativeLabContent({
             actions={
               <>
                 <Action
-                  label="Update"
+                  label="更新"
                   onPress={() => setRevision((current) => current + 1)}
                   testID="overlay-declarative-card-content-update"
                 />
                 <Action
-                  label={maskEnabled ? 'Mask off' : 'Mask on'}
+                  label={maskEnabled ? '关闭遮罩' : '开启遮罩'}
                   onPress={() => setMaskEnabled((current) => !current)}
                   testID="overlay-declarative-card-mask-update"
                 />
                 <Action
-                  label={tone === 'blue' ? 'Theme rose' : 'Theme blue'}
+                  label={tone === 'blue' ? '切换为玫红主题' : '切换为蓝色主题'}
                   onPress={() => setTone(tone === 'blue' ? 'rose' : 'blue')}
                   testID="overlay-declarative-card-theme-update"
                 />
                 <Action
-                  label={contextValue.endsWith('A') ? 'Context B' : 'Context A'}
+                  label={contextValue.endsWith('A') ? '切换到上下文 B' : '切换到上下文 A'}
                   onPress={() => setContextValue(nextContext)}
                   testID="overlay-declarative-card-context-update"
                 />
                 <Action
-                  label={preset === 'scale-fade' ? 'Slide up' : 'Scale fade'}
+                  label={preset === 'scale-fade' ? '向上滑入' : '缩放淡入'}
                   onPress={() =>
                     setPreset((current) => (current === 'scale-fade' ? 'slide-up' : 'scale-fade'))
                   }
                   testID="overlay-declarative-card-transition-update"
                 />
                 <Action
-                  label="Close / reopen"
+                  label="关闭并重新打开"
                   onPress={closeThenReopen}
                   testID="overlay-declarative-card-reopen"
                 />
                 <Action
-                  label="Second Portal"
+                  label="第二个 Portal"
                   onPress={() => setSecondaryVisible((current) => !current)}
                   testID="overlay-declarative-card-multiple"
                 />
                 <Action
-                  label="Nested Provider"
+                  label="嵌套 Provider"
                   onPress={() => setNestedProviderMounted((current) => !current)}
                   testID="overlay-declarative-card-provider-unmount"
                 />
                 <Action
-                  label="StrictMode"
+                  label="严格模式"
                   onPress={() => setStrictPortalMounted((current) => !current)}
                   testID="overlay-declarative-card-strict-mode"
                 />
@@ -199,7 +198,7 @@ function DeclarativeLabContent({
           visible={secondaryVisible}
         >
           <DeclarativeCard
-            label="Second Portal"
+            label="第二个 Portal"
             revision={0}
             onClose={() => setSecondaryVisible(false)}
           />
@@ -209,7 +208,7 @@ function DeclarativeLabContent({
           <ConfigProvider theme={{ semantic: { colorPrimary: '#16a34a' } }}>
             <OverlayPortal backBehavior="consume" visible>
               <DeclarativeCard
-                label="Nested Provider Portal"
+                label="嵌套 Provider Portal"
                 revision={0}
                 onClose={() => setNestedProviderMounted(false)}
               />
@@ -221,7 +220,7 @@ function DeclarativeLabContent({
           <StrictMode>
             <OverlayPortal backBehavior="consume" transition={transition} visible>
               <DeclarativeCard
-                label="StrictMode Portal"
+                label="严格模式 Portal"
                 revision={0}
                 onClose={() => setStrictPortalMounted(false)}
               />
@@ -236,29 +235,37 @@ function DeclarativeLabContent({
 }
 
 function DeclarativeRuntimePanel({ contextValue }: { contextValue: string }) {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const theme = useTsukiTheme()
   const { entries, hostEnabled } = useOverlayRuntime()
   const entryList = entries.length
     ? entries.map((entry) => `${entry.id}:${entry.phase}`).join(', ')
-    : 'none'
+    : '无'
   const generations = entries.length
     ? entries.map((entry) => `${entry.id}:${entry.generation}`).join(', ')
-    : 'none'
+    : '无'
 
   return (
-    <LabSection title="Declarative Runtime" description="Current Registry state for this Root.">
+    <LabSection title="声明式运行时" description="当前根节点的浮层注册表状态。">
       <View style={[styles.debug, { borderColor: token.colorBorder }]}>
-        <DebugRow label="Entry IDs" value={entries.map((entry) => entry.id).join(', ') || '—'} />
-        <DebugRow label="Registry Entry Count" value={String(entries.length)} />
-        <DebugRow label="Presentation Phase" value={entryList} />
-        <DebugRow label="Generation" value={generations} />
+        <DebugRow label="条目 ID" value={entries.map((entry) => entry.id).join(', ') || '—'} />
         <DebugRow
-          label="Current Theme"
+          label="浮层条目数"
+          testID="overlay-declarative-debug-registry-entry-count"
+          value={String(entries.length)}
+        />
+        <DebugRow label="呈现阶段" value={entryList} />
+        <DebugRow label="代数" value={generations} />
+        <DebugRow
+          label="当前主题"
           value={`${theme.scheme} / ${theme.semantic.colorPrimary}`}
         />
-        <DebugRow label="Context Value" value={contextValue} />
-        <DebugRow label="Host Count" value={hostEnabled ? '1' : '0'} />
+        <DebugRow label="业务上下文值" value={contextValue} />
+          <DebugRow
+            label="视图宿主数量"
+            testID="overlay-declarative-debug-host-count"
+            value={hostEnabled ? '1' : '0'}
+          />
       </View>
     </LabSection>
   )
@@ -292,7 +299,7 @@ function ContextBridgePortal({
     >
       <DialogContext.Provider value={contextValue}>
         <DeclarativeCard
-          label="Declarative Portal"
+          label="声明式 Portal"
           revision={revision}
           onClose={onClose}
           actions={actions}
@@ -319,13 +326,13 @@ function DeclarativeCard({
     <View pointerEvents="box-none" style={styles.contentLayer}>
       <View style={[styles.card, { backgroundColor: theme.semantic.colorSurface }]}>
         <Text style={[styles.title, { color: theme.semantic.colorForeground }]}>{label}</Text>
-        <Text style={{ color: theme.semantic.colorForeground }}>Content revision: {revision}</Text>
+        <Text style={{ color: theme.semantic.colorForeground }}>内容版本：{revision}</Text>
         <Text style={{ color: theme.semantic.colorForeground }}>{contextValue}</Text>
         <Text style={{ color: theme.semantic.colorForeground }}>
           {theme.scheme} / {theme.semantic.colorPrimary}
         </Text>
         {actions ? <View style={styles.cardActions}>{actions}</View> : null}
-        <Action label="Close" onPress={onClose} testID="overlay-declarative-card-close" />
+        <Action label="关闭" onPress={onClose} testID="overlay-declarative-card-close" />
       </View>
     </View>
   )
@@ -335,7 +342,7 @@ function DeclarativeMask({ onPress }: { onPress: () => void }) {
   const theme = useTsukiTheme()
   return (
     <Pressable
-      accessibilityLabel="Close declarative overlay"
+      accessibilityLabel="关闭声明式浮层"
       accessibilityRole="button"
       onPress={onPress}
       style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(15, 23, 42, 0.52)' }]}
@@ -346,14 +353,22 @@ function DeclarativeMask({ onPress }: { onPress: () => void }) {
   )
 }
 
-function DebugRow({ label, value }: { label: string; value: OverlayPhase | string }) {
+function DebugRow({
+  label,
+  value,
+  testID,
+}: {
+  label: string
+  value: OverlayPhase | string
+  testID?: string
+}) {
   return (
     <View style={styles.debugRow}>
       <Text style={styles.debugLabel}>{label}</Text>
       <Text
         selectable
         style={styles.debugValue}
-        testID={`overlay-declarative-debug-${label.toLowerCase().replaceAll(' ', '-')}`}
+        testID={testID ?? `overlay-declarative-debug-${label.toLowerCase().replaceAll(' ', '-')}`}
       >
         {value}
       </Text>
@@ -370,7 +385,7 @@ function Action({
   onPress: () => void
   testID: string
 }) {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   return (
     <Pressable
       accessibilityRole="button"
@@ -378,7 +393,7 @@ function Action({
       style={[styles.action, { backgroundColor: token.colorPrimary }]}
       testID={testID}
     >
-      <Text style={[styles.actionLabel, { color: token.colorTextLightSolid }]}>{label}</Text>
+      <Text style={[styles.actionLabel, { color: token.colorPrimaryForeground }]}>{label}</Text>
     </Pressable>
   )
 }

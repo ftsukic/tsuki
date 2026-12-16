@@ -333,6 +333,7 @@ function ImperativeActionSheetContent({ request }: { request: ActionSheetRequest
     initialFocusRef: _initialFocusRef,
     returnFocusRef: _returnFocusRef,
     safeAreaInsetBottom = true,
+    safeAreaPlacement = 'content',
     className,
     classNames,
     style,
@@ -372,6 +373,7 @@ function ImperativeActionSheetContent({ request }: { request: ActionSheetRequest
       keyboardAvoiding={false}
       safeAreaInsetTop={false}
       safeAreaInsetBottom={safeAreaInsetBottom}
+      safeAreaPlacement={safeAreaPlacement}
       topSafeAreaInset={safeAreaInsets?.top ?? 0}
       testID={testID}
       style={style}

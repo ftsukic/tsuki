@@ -43,14 +43,14 @@ function Screen() {
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `name` | `string` | 必填 | 当前 Tsuki 根节点内唯一的 Host 名称。`root` 为保留名称。 |
+| `name` | `string` | 必填 | 当前 Tsuki 根节点内的 Host 名称。`root` 为保留名称；同名 Host 采用后挂载实例接管。 |
 | `style` | `StyleProp<ViewStyle>` | 填满父视图 | 设置承载该 Host 的原生 View 布局。 |
 | `testID` | `string` | `tsuki-portal-host-${name}` | Host 的测试标识。 |
 | 其他 View 属性 | `ViewProps` | — | 支持 React Native View 属性，但不接受 `children` 和 `pointerEvents`；后者固定为 `box-none`。 |
 
 挂载 `Portal` 时会创建条目，children 或 `host` 变化时更新该条目，所有者卸载时移除。更新不会改变同一 Host 中的堆叠顺序；后挂载的条目显示在先挂载条目上方。条目切换 Host 时，其 React 子节点可能重新挂载，子节点状态不保证保留。
 
-命名 Host 使用独立于根 Overlay Host 的注册表。同一根内不能同时注册两个同名 Host；不同根可以使用相同名称。Host 尚未挂载或暂时卸载时，条目会等待并在 Host 恢复后显示，不会自动回退到根 Host。
+命名 Host 使用独立于根 Overlay Host 的注册表。同一根内可短暂存在多个同名 Host，最近挂载实例负责渲染；实例卸载后按注册身份移除并恢复到仍挂载的上一个实例。不同根可以使用相同名称。Host 尚未挂载时，条目会等待并在 Host 恢复后显示，不会自动回退到根 Host。
 
 ## 样式与主题
 

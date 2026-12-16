@@ -79,7 +79,9 @@ describe('Segmented', () => {
     )
 
     expect(screen.getByText('✓')).toBeTruthy()
-    expect(screen.getByText('All').props.className).toContain('text-sm')
+    expect(screen.getByText('All').props.className).toContain(
+      'text-tsuki-segmented-large-font-size',
+    )
     expect(screen.getAllByRole('radio')[0].props.className).toContain('h-10')
   })
 
@@ -134,7 +136,7 @@ describe('Segmented', () => {
 
     expect(withTiming).toHaveBeenNthCalledWith(
       1,
-      50,
+      52,
       expect.objectContaining({ duration: 180 }),
       expect.any(Function),
     )

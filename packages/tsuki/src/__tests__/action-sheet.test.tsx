@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native'
 import { StyleSheet } from 'react-native'
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import { ConfigProvider, ActionSheet, TsukiProvider } from '..'
 import type { ActionSheetAction, ThemeScopeKind } from '..'
 import { useOverlayRuntime } from '../overlay/use-overlay-runtime'
@@ -65,6 +66,78 @@ it('renders titled actions with accessibility state and selects an enabled row',
     phase: 'exiting',
   })
 })
+
+it('keeps the bottom safe-area spacer inside the attached ActionSheet panel by default', async () => {
+  const view = await render(
+    <TsukiProvider scheme="light">
+      <SafeAreaInsetsContext.Provider value={{ top: 0, right: 0, bottom: 24, left: 0 }}>
+        <ActionSheet defaultVisible testID="safe-sheet" title="Safe area" />
+      </SafeAreaInsetsContext.Provider>
+    </TsukiProvider>,
+  )
+
+  const tree = view.toJSON()
+  expect(findRenderedNode(tree, 'safe-sheet-container')?.children).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        props: expect.objectContaining({ testID: 'safe-sheet-safe-area' }),
+      }),
+    ]),
+  )
+  expect(findRenderedNode(tree, 'safe-sheet-safe-area')?.props?.style).toEqual(
+    expect.arrayContaining([expect.objectContaining({ height: 24 })]),
+  )
+})
+
+it('places the bottom safe-area spacer outside an explicitly floating ActionSheet card', async () => {
+  const view = await render(
+    <TsukiProvider scheme="light">
+      <SafeAreaInsetsContext.Provider value={{ top: 0, right: 0, bottom: 24, left: 0 }}>
+        <ActionSheet
+          defaultVisible
+          safeAreaPlacement="wrapper"
+          testID="floating-safe-sheet"
+          title="Floating safe area"
+        />
+      </SafeAreaInsetsContext.Provider>
+    </TsukiProvider>,
+  )
+
+  const tree = view.toJSON()
+  expect(
+    findRenderedNode(
+      findRenderedNode(tree, 'floating-safe-sheet-container'),
+      'floating-safe-sheet-safe-area',
+    ),
+  ).toBeUndefined()
+  expect(findRenderedNode(tree, 'floating-safe-sheet-wrapper')?.children).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        props: expect.objectContaining({ testID: 'floating-safe-sheet-safe-area' }),
+      }),
+    ]),
+  )
+  expect(findRenderedNode(tree, 'floating-safe-sheet-safe-area')?.props?.style).toEqual(
+    expect.arrayContaining([expect.objectContaining({ height: 24 })]),
+  )
+})
+
+function findRenderedNode(
+  value: unknown,
+  testID: string,
+): { props?: Record<string, unknown>; children?: unknown[] } | undefined {
+  if (Array.isArray(value)) {
+    for (const child of value) {
+      const utils = findRenderedNode(child, testID)
+      if (utils) return utils
+    }
+    return undefined
+  }
+  if (!value || typeof value !== 'object') return undefined
+  const node = value as { props?: Record<string, unknown>; children?: unknown[] }
+  if (node.props?.testID === testID) return node
+  return findRenderedNode(node.children, testID)
+}
 
 it('honors closeOnSelect=false and cancels from the separated Cancel section', async () => {
   const store: RegistryStore = {}
@@ -213,6 +286,38 @@ it('separates cancel container and cancelText slots and avoids injecting a Confi
   expect(cancelLabel.props.className).toContain('text-rose-600')
   expect(cancelLabel.props.className).not.toContain('bg-rose-50')
   expect(StyleSheet.flatten(cancelLabel.props.style)).toMatchObject({ letterSpacing: 1 })
+})
+
+it('continues to consume the legacy item, label, footer, and cancelLabel style slots', async () => {
+  await render(
+    <TsukiProvider scheme="light">
+      <ActionSheet
+        defaultVisible
+        actions={[{ name: 'Legacy action' }]}
+        cancelText="Legacy cancel"
+        styles={{
+          item: { borderTopWidth: 1 },
+          label: { letterSpacing: 2 },
+          footer: { paddingTop: 3 },
+          cancelLabel: { fontWeight: 'bold' },
+        }}
+        testID="legacy-styles-sheet"
+      />
+    </TsukiProvider>,
+  )
+
+  expect(
+    StyleSheet.flatten(screen.getByTestId('legacy-styles-sheet-action-0').props.style),
+  ).toMatchObject({ borderTopWidth: 1 })
+  expect(StyleSheet.flatten(screen.getByText('Legacy action').props.style)).toMatchObject({
+    letterSpacing: 2,
+  })
+  expect(
+    StyleSheet.flatten(screen.getByText('Legacy cancel').parent?.parent?.props.style),
+  ).toMatchObject({ paddingTop: 3 })
+  expect(StyleSheet.flatten(screen.getByText('Legacy cancel').props.style)).toMatchObject({
+    fontWeight: 'bold',
+  })
 })
 
 function RegistryCapture({ store }: { store: RegistryStore }) {

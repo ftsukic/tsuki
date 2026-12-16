@@ -82,7 +82,7 @@ export const Segmented = forwardRef<ComponentRef<typeof View>, SegmentedProps>(f
   useLayoutEffect(() => {
     if (!activeLayout) return
 
-    const x = activeLayout.x - SEGMENTED_ROOT_INSET
+    const x = activeLayout.x
     if (!hasInitializedIndicator.current) {
       animateIndicatorX(x, { duration: 0 })
       animateIndicatorWidth(activeLayout.width, { duration: 0 })
@@ -143,6 +143,10 @@ export const Segmented = forwardRef<ComponentRef<typeof View>, SegmentedProps>(f
           className: semanticClassName(classNames, 'indicator', segmentedIndicatorClassName),
           style: [
             {
+              position: 'absolute',
+              left: 0,
+              top: SEGMENTED_ROOT_INSET,
+              bottom: SEGMENTED_ROOT_INSET,
               backgroundColor: theme.semantic.colorSurfaceElevated,
               shadowColor: '#000000',
               shadowOffset: { width: 0, height: 1 },
