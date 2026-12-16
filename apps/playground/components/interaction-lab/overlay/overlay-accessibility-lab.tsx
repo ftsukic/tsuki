@@ -1,13 +1,13 @@
 import { createRef, useMemo, useRef, useState } from 'react'
 import type { RefObject } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import type { OverlayController, OverlayHandle } from '@tsuki-v2/overlay/controller'
 import { OverlayPortal } from '@tsuki-v2/overlay/overlay-portal'
 import type { OverlayAccessibilityMode } from '@tsuki-v2/overlay/types'
 import { getOverlayAccessibilityBoundaryIndex } from '@tsuki-v2/overlay/accessibility/isolation'
-import { useOverlayController } from '@tsuki-v2/overlay/useOverlayController'
+import { useOverlayController } from "@tsuki-v2/overlay/useOverlayController"
 import { useOverlayRuntime } from '@tsuki-v2/overlay/use-overlay-runtime'
-import { useToken } from '@ftsukic/tsuki'
+import { useTsukiTheme, Text } from '@ftsukic/tsuki'
 import { LabSection } from '../common/lab-screen'
 
 type EntryTargets = {
@@ -35,7 +35,7 @@ export function OverlayAccessibilityLab() {
     { initial: portalInitialTargetTwo },
   ]
   const returnFocusRef = useRef<View>(null)
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const transition = useMemo(
     () => ({
       mask: { preset: 'fade' as const, animation: { type: 'timing' as const, duration: 220 } },
@@ -60,22 +60,22 @@ export function OverlayAccessibilityLab() {
 
   return (
     <LabSection
-      title="Accessibility Runtime"
-      description="Modal isolation and focus requests are driven by the same Root Registry for Portal and Controller entries."
+      title="无障碍运行时"
+      description="Portal 和 Controller 条目的模态隔离与焦点请求由同一个根节点浮层注册表管理。"
     >
       <View style={styles.actions}>
         <Action
-          label={mode === 'modal' ? 'Mode: modal' : 'Mode: non-modal'}
+          label={mode === 'modal' ? '模式：模态' : '模式：非模态'}
           onPress={() => setMode((current) => (current === 'modal' ? 'non-modal' : 'modal'))}
           testID="overlay-accessibility-mode"
         />
         <Action
-          label={initialTargetEnabled ? 'Initial target: enabled' : 'Initial target: fallback'}
+          label={initialTargetEnabled ? '初始焦点：指定目标' : '初始焦点：容器兜底'}
           onPress={() => setInitialTargetEnabled((current) => !current)}
           testID="overlay-accessibility-initial-target"
         />
         <Action
-          label={instantTransitions ? 'Transitions: instant' : 'Transitions: animated'}
+          label={instantTransitions ? '过渡动画：立即完成' : '过渡动画：播放动画'}
           onPress={() => setInstantTransitions((current) => !current)}
           testID="overlay-accessibility-reduced-motion"
         />
@@ -86,22 +86,22 @@ export function OverlayAccessibilityLab() {
           style={[styles.action, { backgroundColor: token.colorPrimary }]}
           testID="overlay-accessibility-open-declarative"
         >
-          <Text style={[styles.actionLabel, { color: token.colorTextLightSolid }]}>
-            {declarativeDepth === 0 ? 'Open Declarative' : 'Close Declarative'}
+          <Text style={[styles.actionLabel, { color: token.colorPrimaryForeground }]}>
+            {declarativeDepth === 0 ? '已打开 声明式' : '关闭 声明式'}
           </Text>
         </Pressable>
         <Action
-          label="Open second Portal"
+          label="打开第二个 Portal"
           onPress={() => setDeclarativeDepth(2)}
           testID="overlay-accessibility-open-second-portal"
         />
         <Action
-          label="Portal close / reopen"
+          label="关闭并重新打开 Portal"
           onPress={reopenPortalDuringExit}
           testID="overlay-accessibility-portal-reopen"
         />
         <Action
-          label={imperativeOwnerMounted ? 'Unmount Controller owner' : 'Mount Controller owner'}
+          label={imperativeOwnerMounted ? '卸载控制器所有者' : '挂载控制器所有者'}
           onPress={() => setImperativeOwnerMounted((current) => !current)}
           testID="overlay-accessibility-owner-toggle"
         />
@@ -109,14 +109,14 @@ export function OverlayAccessibilityLab() {
       </View>
 
       <Pressable
-        accessibilityLabel="Page action behind the overlay"
+        accessibilityLabel="浮层后方的页面操作按钮"
         accessibilityRole="button"
         onPress={() => setBackgroundActivationCount((count) => count + 1)}
         style={[styles.pageAction, { borderColor: token.colorBorder }]}
         testID="overlay-accessibility-page-action"
       >
-        <Text style={{ color: token.colorText }}>
-          Background activation count: {backgroundActivationCount}
+        <Text style={{ color: token.colorForeground }}>
+          页面背景操作次数：{backgroundActivationCount}
         </Text>
       </Pressable>
 
@@ -242,27 +242,27 @@ function ImperativeAccessibilityOwner({
   return (
     <View style={styles.actions}>
       <Action
-        label="Open Imperative"
+        label="打开命令式浮层"
         onPress={() => openEntry()}
         testID="overlay-accessibility-open-imperative"
       />
       <Action
-        label="Open then close"
+        label="打开后关闭"
         onPress={() => openEntry(true)}
         testID="overlay-accessibility-close-during-enter"
       />
       <Action
-        label="Update latest accessibility"
+        label="更新最新无障碍条目"
         onPress={updateAccessibility}
         testID="overlay-accessibility-update"
       />
       <Action
-        label="Close latest"
+        label="关闭最新条目"
         onPress={() => latestHandle?.close()}
         testID="overlay-accessibility-close-imperative"
       />
       <Action
-        label={`Imperative handles: ${handles.length}`}
+        label={`命令式控制器数量：${handles.length}`}
         onPress={() => undefined}
         testID="overlay-accessibility-handle-count"
       />
@@ -285,51 +285,51 @@ function AccessibilityCard({
   onClose: () => void
   onOpenNext?: () => void
 }) {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   return (
     <View style={styles.contentLayer}>
-      <View style={[styles.card, { backgroundColor: token.colorBgContainer }]}>
-        <Text accessibilityRole="header" style={[styles.title, { color: token.colorText }]}>
-          Accessibility modal {layer}
+      <View style={[styles.card, { backgroundColor: token.colorSurface }]}>
+        <Text accessibilityRole="header" style={[styles.title, { color: token.colorForeground }]}>
+          无障碍模态层 {layer}
         </Text>
         <Pressable
-          accessibilityLabel={`Initial focus target layer ${layer}`}
+          accessibilityLabel={`第 ${layer} 层的初始焦点目标`}
           accessibilityRole="button"
           onPress={() => undefined}
           ref={initialRef}
           style={[styles.cardAction, { backgroundColor: token.colorPrimary }]}
           testID={`overlay-accessibility-initial-${layer}`}
         >
-          <Text style={[styles.actionLabel, { color: token.colorTextLightSolid }]}>
-            Initial focus target
+          <Text style={[styles.actionLabel, { color: token.colorPrimaryForeground }]}>
+            初始焦点目标
           </Text>
         </Pressable>
         <Pressable
-          accessibilityLabel="Modal activation test button"
+          accessibilityLabel="模态层操作测试按钮"
           accessibilityRole="button"
           onPress={onModalActivate}
           style={[styles.cardAction, { backgroundColor: token.colorPrimary }]}
           testID={`overlay-accessibility-action-${layer}`}
         >
-          <Text style={[styles.actionLabel, { color: token.colorTextLightSolid }]}>
-            Modal activation test button
+          <Text style={[styles.actionLabel, { color: token.colorPrimaryForeground }]}>
+            模态层操作测试按钮
           </Text>
         </Pressable>
         <Text
           accessibilityLiveRegion="polite"
-          style={[styles.activationCount, { color: token.colorText }]}
+          style={[styles.activationCount, { color: token.colorForeground }]}
         >
-          Modal activation count: {modalActivationCount}
+          模态层操作次数：{modalActivationCount}
         </Text>
         {onOpenNext ? (
           <Action
-            label="Open nested modal"
+            label="打开嵌套模态层"
             onPress={onOpenNext}
             testID={`overlay-accessibility-nested-${layer}`}
           />
         ) : null}
         <Action
-          label="Close modal"
+          label="关闭模态层"
           onPress={onClose}
           testID={`overlay-accessibility-close-${layer}`}
         />
@@ -364,36 +364,36 @@ function AccessibilityDiagnostics({
 
   return (
     <View style={styles.diagnostics} testID="overlay-accessibility-diagnostics">
-      <DiagnosticRow label="Registry entries" value={String(entries.length)} />
+      <DiagnosticRow label="浮层条目数" value={String(entries.length)} />
       <DiagnosticRow
-        label="Background activation count"
+        label="页面背景操作次数"
         value={String(backgroundActivationCount)}
       />
-      <DiagnosticRow label="Modal activation count" value={String(modalActivationCount)} />
+      <DiagnosticRow label="模态层操作次数" value={String(modalActivationCount)} />
       <DiagnosticRow
-        label="Current modal ID"
+        label="当前模态层 ID"
         value={activeModal ? String(activeModal.id) : 'none'}
       />
-      <DiagnosticRow label="Page isolation" value={activeModal ? 'active' : 'inactive'} />
+      <DiagnosticRow label="页面隔离" value={activeModal ? '已启用' : '未启用'} />
       <DiagnosticRow
-        label="Initial focus target"
+        label="初始焦点目标"
         value={
           !activeModal
-            ? 'none'
+            ? '无'
             : initialTargetEnabled && activeModal.accessibility.initialFocusRef?.current
-              ? 'configured ref attached'
-              : 'container fallback'
+              ? '已关联指定目标'
+              : '回退到容器'
         }
       />
       <DiagnosticRow
-        label="Return focus target"
-        value={activeModal?.accessibility.returnFocusRef?.current ? 'trigger attached' : 'none'}
+        label="返回焦点目标"
+        value={activeModal?.accessibility.returnFocusRef?.current ? '已关联触发按钮' : '无'}
       />
       {entries.map((entry) => (
         <DiagnosticRow
           key={entry.id}
-          label={`Entry ${entry.id}`}
-          value={`${entry.accessibility.mode} · ${entry.phase} · gen ${entry.generation}`}
+          label={`条目 ${entry.id}`}
+          value={`${entry.accessibility.mode} · ${entry.phase} · 第 ${entry.generation} 代`}
         />
       ))}
     </View>
@@ -404,7 +404,7 @@ function DispatchBackAction() {
   const { registry } = useOverlayRuntime()
   return (
     <Action
-      label="Dispatch Back"
+      label="分发返回键"
       onPress={() => registry.dispatchBack()}
       testID="overlay-accessibility-dispatch-back"
     />
@@ -420,7 +420,7 @@ function Action({
   onPress: () => void
   testID: string
 }) {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   return (
     <Pressable
       accessibilityRole="button"
@@ -428,7 +428,7 @@ function Action({
       style={[styles.action, { backgroundColor: token.colorPrimary }]}
       testID={testID}
     >
-      <Text style={[styles.actionLabel, { color: token.colorTextLightSolid }]}>{label}</Text>
+      <Text style={[styles.actionLabel, { color: token.colorPrimaryForeground }]}>{label}</Text>
     </Pressable>
   )
 }

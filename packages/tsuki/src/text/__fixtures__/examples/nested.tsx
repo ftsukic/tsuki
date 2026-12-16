@@ -1,6 +1,6 @@
 /**
- * @title Nested
- * @description Applies bold styling to one nested segment while keeping a single text flow.
+ * @title 嵌套文本
+ * @description 保持文本连续排版，同时将其中一段文字加粗。
  */
 
 import { Text } from '@ftsukic/tsuki'

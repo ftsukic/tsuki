@@ -1,6 +1,6 @@
 /**
- * @title Override
- * @description Overrides an inherited primary color with the semantic danger color.
+ * @title 样式覆盖
+ * @description 用语义危险色覆盖继承的主色。
  */
 
 import { Text, TextClassContext } from '@ftsukic/tsuki'

@@ -1,6 +1,6 @@
 /**
- * @title Theme
- * @description Shows primary foreground text on a surface using the scoped primary color.
+ * @title 主题
+ * @description 在主色表面上显示使用作用域主色的前景文字。
  */
 
 import { ConfigProvider, Surface, Text, useTsukiTheme } from '@ftsukic/tsuki'

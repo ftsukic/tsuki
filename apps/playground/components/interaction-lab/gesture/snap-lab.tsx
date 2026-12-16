@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { GestureDetector } from 'react-native-gesture-handler'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
-import { Text, useToken } from '@ftsukic/tsuki'
+import { Text, useTsukiTheme } from '@ftsukic/tsuki'
 import { ChoiceControl } from '../common/choice-control'
 import { LabSection } from '../common/lab-screen'
 import { ParameterControl } from '../common/parameter-control'
@@ -16,7 +16,7 @@ import type {
 } from '@tsuki-v2/gesture/types'
 
 export function SnapLab() {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const [snapProfile, setSnapProfile] = useState<'single' | 'multiple'>('multiple')
   const [velocityProjection, setVelocityProjection] = useState(0.18)
   const [damping, setDamping] = useState(20)
@@ -51,21 +51,21 @@ export function SnapLab() {
 
   return (
     <LabSection
-      title="Snap"
-      description="Drag between targets, release at different speeds, or grab the tile again while it settles."
+      title="吸附"
+      description="在目标点之间拖动，以不同速度释放，或在方块稳定过程中再次抓取。"
     >
       <ChoiceControl
-        label="Snap points"
+        label="吸附点"
         value={snapProfile}
         options={[
-          { label: 'Single', value: 'single' },
-          { label: 'Multiple', value: 'multiple' },
+          { label: "单个", value: 'single' },
+          { label: "多个", value: 'multiple' },
         ]}
         onChange={setSnapProfile}
         testID="snap-profile"
       />
       <ParameterControl
-        label="Velocity projection"
+        label="速度预估"
         value={velocityProjection}
         onChange={setVelocityProjection}
         min={0}
@@ -74,7 +74,7 @@ export function SnapLab() {
         decimals={2}
       />
       <ParameterControl
-        label="Spring damping"
+        label="弹簧阻尼 damping"
         value={damping}
         onChange={setDamping}
         min={8}
@@ -82,54 +82,54 @@ export function SnapLab() {
         step={2}
       />
       <ParameterControl
-        label="Spring stiffness"
+        label="弹簧刚度 stiffness"
         value={stiffness}
         onChange={setStiffness}
         min={100}
         max={400}
         step={20}
       />
-      <View style={[styles.stage, { backgroundColor: token.colorBgLayout }]}>
+      <View style={[styles.stage, { backgroundColor: token.colorBackground }]}>
         <View pointerEvents="none" style={styles.track} />
         <View pointerEvents="none" style={styles.markers}>
           {snapPoints.map((point) => (
             <View key={point} style={[styles.marker, { left: point + 12 }]}>
-              <View style={[styles.markerLine, { backgroundColor: token.colorTextSecondary }]} />
-              <Text style={[styles.markerLabel, { color: token.colorTextSecondary }]}>{point}</Text>
+              <View style={[styles.markerLine, { backgroundColor: token.colorMuted }]} />
+              <Text style={[styles.markerLabel, { color: token.colorMuted }]}>{point}</Text>
             </View>
           ))}
         </View>
         <GestureDetector gesture={pan.gesture}>
           <Animated.View
-            accessibilityLabel="Drag tile between snap points"
+            accessibilityLabel="在吸附点之间拖动方块"
             style={[styles.tile, { backgroundColor: token.colorPrimary }, tileStyle]}
             testID="snap-lab-tile"
           >
-            <Text style={[styles.tileLabel, { color: token.colorTextLightSolid }]}>Snap</Text>
+            <Text style={[styles.tileLabel, { color: token.colorPrimaryForeground }]}>吸附</Text>
           </Animated.View>
         </GestureDetector>
       </View>
       <View style={styles.values}>
-        <ValueDisplay label="State" value={status} />
-        <ValueDisplay label="Direction" value={direction ?? '—'} />
+        <ValueDisplay label="状态" value={status} />
+        <ValueDisplay label="方向" value={direction ?? '—'} />
         <ValueDisplay
-          label="Final translation"
+          label="最终位移"
           value={result ? `${Math.round(result.translationX)} px` : '—'}
         />
         <ValueDisplay
-          label="Release velocity"
+          label="释放速度"
           value={result ? `${Math.round(result.velocityX)} px/s` : '—'}
         />
         <ValueDisplay
-          label="Snap target"
+          label="吸附目标"
           value={result ? `${Math.round(result.targetX)} px` : '—'}
         />
         <ValueDisplay
-          label="Cancelled / returned"
-          value={result?.state === 'cancelled' ? 'Yes' : result ? 'No' : '—'}
+          label="已取消 / 已回弹"
+          value={result?.state === 'cancelled' ? '是' : result ? '否' : '—'}
         />
       </View>
-      <ResetButton onPress={pan.reset} label="Reset snap" />
+      <ResetButton onPress={pan.reset} label="重置吸附状态" />
     </LabSection>
   )
 }

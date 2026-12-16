@@ -1,8 +1,8 @@
 import { Tabs, Text } from '@ftsukic/tsuki'
 
 /**
- * @title Scrollable tabs
- * @description Scroll the tab bar horizontally and center the selected tab.
+ * @title 可滚动标签页
+ * @description 横向滚动标签栏，并将选中项居中显示。
  */
 export default function ScrollableTabsExample() {
   return (
@@ -11,8 +11,8 @@ export default function ScrollableTabsExample() {
       defaultValue="tab-4"
       items={Array.from({ length: 8 }, (_, index) => ({
         value: `tab-${index + 1}`,
-        label: `Tab ${index + 1}`,
-        children: <Text>Content for tab {index + 1}</Text>,
+        label: `标签 ${index + 1}`,
+        children: <Text>第 {index + 1} 个标签页的内容</Text>,
       }))}
     />
   )

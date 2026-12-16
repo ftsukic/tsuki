@@ -1,6 +1,6 @@
 /**
- * @title Interaction
- * @description Tap tags to update a count and remove a closable tag.
+ * @title 交互
+ * @description 点击标签更新计数，并移除可关闭的标签。
  */
 import { Tag } from '@ftsukic/tsuki'
 import { useState } from 'react'
@@ -12,16 +12,16 @@ export default function Interaction() {
 
   return (
     <View style={{ alignItems: 'flex-start', gap: 8 }}>
-      <Tag onPress={() => setCount((value) => value + 1)}>Pressed {count} times</Tag>
+      <Tag onPress={() => setCount((value) => value + 1)}>已点击 {count} 次</Tag>
       {visible ? (
         <Tag closable onClose={() => setVisible(false)}>
-          Remove me
+          移除我
         </Tag>
       ) : (
-        <Text>Removed</Text>
+        <Text>已移除</Text>
       )}
       <Tag closable disabled onClose={() => setVisible(false)}>
-        Disabled
+        已禁用
       </Tag>
     </View>
   )

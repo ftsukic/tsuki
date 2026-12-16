@@ -1,18 +1,18 @@
 /**
- * @title Placements and rich content
- * @description Tap each trigger to inspect alignment and placement near the fixture edges.
+ * @title 位置与富文本
+ * @description 点击各个触发器，查看 Fixture 边缘附近的对齐方式和定位效果。
  */
 import { Button, Tooltip } from '@ftsukic/tsuki'
 import { View } from 'react-native'
 
 const rows = [
   [
-    { label: 'Top left', placement: 'top-start' },
-    { label: 'Top right', placement: 'top-end' },
+    { label: '左上', placement: 'top-start' },
+    { label: '右上', placement: 'top-end' },
   ],
   [
-    { label: 'Bottom left', placement: 'bottom-start' },
-    { label: 'Bottom right', placement: 'bottom-end' },
+    { label: '左下', placement: 'bottom-start' },
+    { label: '右下', placement: 'bottom-end' },
   ],
 ] as const
 
@@ -26,7 +26,7 @@ export default function TooltipPlacements() {
         >
           {row.map(({ label, placement }) => (
             <Tooltip
-              content={`${label}: the floating bubble flips or shifts to stay within the screen.`}
+              content={`${label}：浮动气泡会翻转或移动，以保持在屏幕范围内。`}
               key={placement}
               placement={placement}
               asChild

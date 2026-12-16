@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { Text } from '@ftsukic/tsuki'
 import { LabSection } from '@/components/interaction-lab/common/lab-screen'
 import { useOverlayRuntime } from '@tsuki-v2/overlay/use-overlay-runtime'
 
@@ -69,23 +70,23 @@ export function OverlayTouchLab() {
   return (
     <>
       <LabSection
-        title="Touch Routing"
-        description="The Host and layer wrappers use box-none; a floating card owns only its visible area, while a mask explicitly owns the full screen."
+        title="触摸事件分发"
+        description="Host 和浮层容器使用 box-none；悬浮卡片只接收可见区域内的触摸，遮罩则接收全屏触摸。"
       >
         <View style={styles.actions}>
           <Action
-            label="Show unmasked card"
+            label="显示无遮罩卡片"
             onPress={addFloating}
             testID="overlay-touch-floating"
           />
-          <Action label="Show full-screen mask" onPress={addMask} testID="overlay-touch-mask" />
+          <Action label="显示全屏遮罩" onPress={addMask} testID="overlay-touch-mask" />
           <Action
-            label="Add two touch layers"
+            label="添加两层浮层"
             onPress={addLayeredTouch}
             testID="overlay-touch-stack"
           />
           <Action
-            label="Clear overlays"
+            label="清空浮层"
             onPress={() => ids.forEach(removeEntry)}
             testID="overlay-touch-clear"
           />
@@ -96,22 +97,22 @@ export function OverlayTouchLab() {
           style={styles.pageTarget}
           testID="overlay-touch-page-target"
         >
-          <Text style={styles.pageTargetLabel}>Underlying page target: {pageTaps} taps</Text>
+          <Text style={styles.pageTargetLabel}>页面背景操作次数：{pageTaps}</Text>
           <Text style={styles.helper}>
-            With the floating card open, tap this area to test pass-through.
+            悬浮卡片打开时，点击此区域可测试事件穿透。
           </Text>
         </Pressable>
         <Text selectable testID="overlay-touch-outside-count">
-          Mask outside taps: {outsideTaps}
+          遮罩外点击次数：{outsideTaps}
         </Text>
         <Text selectable testID="overlay-touch-content-count">
-          Mask content taps: {contentTaps}
+          遮罩内容点击次数：{contentTaps}
         </Text>
         <Text selectable testID="overlay-touch-top-count">
-          Top layer taps: {topTaps}
+          顶层点击次数：{topTaps}
         </Text>
         <Text selectable testID="overlay-touch-bottom-count">
-          Bottom mask taps: {bottomTaps}
+          底层遮罩点击次数：{bottomTaps}
         </Text>
       </LabSection>
     </>
@@ -122,9 +123,9 @@ function FloatingCard({ onClose }: { onClose: () => void }) {
   return (
     <View pointerEvents="box-none" style={styles.layer}>
       <View style={styles.floatingCard} testID="overlay-touch-floating-card">
-        <Text style={styles.title}>No mask</Text>
-        <Text>The space outside this card should reach the page.</Text>
-        <Action label="Close" onPress={onClose} testID="overlay-touch-floating-close" />
+        <Text style={styles.title}>无遮罩</Text>
+        <Text>点击卡片以外区域应由页面接收。</Text>
+        <Action label="关闭" onPress={onClose} testID="overlay-touch-floating-close" />
       </View>
     </View>
   )
@@ -145,7 +146,7 @@ function MaskLayer({
   return (
     <View pointerEvents="box-none" style={styles.layer}>
       <Pressable
-        accessibilityLabel="Overlay mask"
+        accessibilityLabel="浮层遮罩"
         onPress={() => {
           setOutsideTaps((count) => count + 1)
           onOutside()
@@ -154,18 +155,18 @@ function MaskLayer({
         testID="overlay-touch-mask-area"
       />
       <View style={[styles.maskCard, { zIndex: 1 }]} testID="overlay-touch-mask-content">
-        <Text style={styles.title}>Full-screen mask</Text>
-        <Text>Outside taps: {outsideTaps}</Text>
-        <Text>Content taps: {contentTaps}</Text>
+        <Text style={styles.title}>全屏遮罩</Text>
+        <Text>外部点击次数：{outsideTaps}</Text>
+        <Text>内容区点击次数：{contentTaps}</Text>
         <Action
-          label="Content tap"
+          label="点击内容区"
           onPress={() => {
             setContentTaps((count) => count + 1)
             onContent()
           }}
           testID="overlay-touch-content-tap"
         />
-        <Action label="Close" onPress={onClose} testID="overlay-touch-mask-close" />
+        <Action label="关闭" onPress={onClose} testID="overlay-touch-mask-close" />
       </View>
     </View>
   )
@@ -183,11 +184,11 @@ function BottomTouchLayer({ onTap, onClose }: { onTap: () => void; onClose: () =
         style={styles.bottomMask}
         testID="overlay-touch-bottom-mask"
       >
-        <Text style={styles.maskLabel}>Bottom mask taps: {taps}</Text>
+        <Text style={styles.maskLabel}>底部遮罩点击次数：{taps}</Text>
       </Pressable>
       <View style={styles.bottomControls}>
-        <Text style={styles.title}>Bottom overlay</Text>
-        <Action label="Close bottom" onPress={onClose} testID="overlay-touch-bottom-close" />
+        <Text style={styles.title}>底部浮层</Text>
+        <Action label="关闭底部浮层" onPress={onClose} testID="overlay-touch-bottom-close" />
       </View>
     </View>
   )
@@ -198,17 +199,17 @@ function TopTouchLayer({ onTap, onClose }: { onTap: () => void; onClose: () => v
   return (
     <View pointerEvents="box-none" style={styles.layer}>
       <View style={styles.topCard}>
-        <Text style={styles.title}>Top overlay</Text>
-        <Text>Top area taps: {taps}</Text>
+        <Text style={styles.title}>顶部浮层</Text>
+        <Text>顶部区域点击次数：{taps}</Text>
         <Action
-          label="Tap top layer"
+          label="点击顶部浮层"
           onPress={() => {
             setTaps((count) => count + 1)
             onTap()
           }}
           testID="overlay-touch-top-tap"
         />
-        <Action label="Close top" onPress={onClose} testID="overlay-touch-top-close" />
+        <Action label="关闭顶部浮层" onPress={onClose} testID="overlay-touch-top-close" />
       </View>
     </View>
   )

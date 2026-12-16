@@ -1,6 +1,6 @@
 /**
- * @title Positions
- * @description Places the Toast at the top, middle, or bottom of the Root.
+ * @title 提示位置
+ * @description 选择顶部、中间或底部显示提示。
  */
 import { Button, Space, Toast } from '@ftsukic/tsuki'
 import { useState } from 'react'
@@ -8,6 +8,7 @@ import type { ToastPosition } from '@ftsukic/tsuki'
 
 export default function Positions() {
   const [position, setPosition] = useState<ToastPosition>('middle')
+  const labels: Record<ToastPosition, string> = { top: '顶部', middle: '中间', bottom: '底部' }
   const [visible, setVisible] = useState(false)
   return (
     <>
@@ -21,7 +22,7 @@ export default function Positions() {
               setVisible(true)
             }}
           >
-            {nextPosition}
+            {labels[nextPosition]}
           </Button>
         ))}
       </Space>
@@ -29,7 +30,7 @@ export default function Positions() {
         visible={visible}
         onVisibleChange={setVisible}
         position={position}
-        message={`Position: ${position}`}
+        message={`提示位置：${labels[position]}`}
         duration={1600}
       />
     </>

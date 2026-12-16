@@ -1,5 +1,5 @@
 /**
- * @title 主题覆盖
+ * @title 自定义主题
  * @description 使用 ConfigProvider 定制 Toast 背景、文字、圆角、自动关闭和过渡时长。
  */
 import { useState } from 'react'

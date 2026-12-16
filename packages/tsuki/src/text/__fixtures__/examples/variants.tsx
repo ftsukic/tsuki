@@ -1,6 +1,6 @@
 /**
- * @title Variants
- * @description Compares the six exported TextVariant choices and their typography hierarchy.
+ * @title 变体
+ * @description 比较导出的六种 TextVariant 及其排版层级。
  */
 
 import { Text } from '@ftsukic/tsuki'

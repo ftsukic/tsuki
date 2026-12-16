@@ -1,6 +1,6 @@
 /**
- * @title Icon and semantic styles
- * @description Adds a leading icon and customizes root, content, and icon slots.
+ * @title 图标与语义样式
+ * @description 添加前置图标，并自定义根节点、内容和图标样式槽位。
  */
 import { Tag } from '@ftsukic/tsuki'
 import { View } from 'react-native'
@@ -12,7 +12,7 @@ export default function SemanticStyles() {
         icon={<View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#ffffff' }} />}
         classNames={{ root: 'bg-tsuki-success', content: 'font-semibold' }}
       >
-        Synced
+        已同步
       </Tag>
     </View>
   )

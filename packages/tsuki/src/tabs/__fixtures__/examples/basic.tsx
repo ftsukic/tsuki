@@ -2,18 +2,18 @@ import { TabPane, Tabs, Text } from '@ftsukic/tsuki'
 import { View } from 'react-native'
 
 /**
- * @title Basic tabs
- * @description Select a tab and render the content from its TabPane.
+ * @title 基础标签页
+ * @description 选择标签页，并显示对应 TabPane 的内容。
  */
 export default function BasicTabsExample() {
   return (
     <View style={{ gap: 12 }}>
       <Tabs defaultValue="overview">
-        <TabPane value="overview" label="Overview">
-          <Text>Overview content</Text>
+        <TabPane value="overview" label="概览">
+          <Text>概览内容</Text>
         </TabPane>
-        <TabPane value="details" label="Details">
-          <Text>Details content</Text>
+        <TabPane value="details" label="详情">
+          <Text>详情内容</Text>
         </TabPane>
       </Tabs>
     </View>

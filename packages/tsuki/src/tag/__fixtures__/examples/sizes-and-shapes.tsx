@@ -1,6 +1,6 @@
 /**
- * @title Sizes and shapes
- * @description Compares the three sizes and square, round, and fillet shapes.
+ * @title 尺寸与形状
+ * @description 对比三种尺寸，以及方形、圆角和圆形外观。
  */
 import { Tag } from '@ftsukic/tsuki'
 import { View } from 'react-native'
@@ -9,14 +9,14 @@ export default function SizesAndShapes() {
   return (
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Tag size="small">Small</Tag>
-        <Tag size="medium">Medium</Tag>
-        <Tag size="large">Large</Tag>
+        <Tag size="small">小号</Tag>
+        <Tag size="medium">中号</Tag>
+        <Tag size="large">大号</Tag>
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Tag shape="square">Square</Tag>
-        <Tag shape="fillet">Fillet</Tag>
-        <Tag shape="round">Round</Tag>
+        <Tag shape="square">方形</Tag>
+        <Tag shape="fillet">圆角</Tag>
+        <Tag shape="round">圆形</Tag>
       </View>
     </View>
   )

@@ -1,6 +1,6 @@
 /**
- * @title Dark Mode
- * @description Previews foreground and primary text on a padded, bordered dark surface.
+ * @title 深色模式
+ * @description 在带内边距和边框的深色表面上预览前景色与主色文字。
  */
 
 import { Surface, Text, TsukiProvider, useTsukiTheme } from '@ftsukic/tsuki'

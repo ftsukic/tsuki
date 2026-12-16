@@ -1,6 +1,6 @@
 /**
- * @title Cascade
- * @description Provides a semantic primary class to descendant Text through context.
+ * @title 样式继承
+ * @description 通过上下文为后代 Text 提供语义主色类名。
  */
 
 import { Text, TextClassContext } from '@ftsukic/tsuki'

@@ -1,6 +1,6 @@
 /**
- * @title Basic
- * @description Renders a short body string with the current semantic foreground color.
+ * @title 基础用法
+ * @description 使用当前主题的语义前景色显示一段正文。
  */
 
 import { Text } from '@ftsukic/tsuki'
