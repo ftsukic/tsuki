@@ -1,12 +1,12 @@
 import { StyleSheet, View } from 'react-native'
-import { Text, useToken } from '@ftsukic/tsuki'
+import { Text, useTsukiTheme } from '@ftsukic/tsuki'
 
 export function ValueDisplay({ label, value }: { label: string; value: string | number }) {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
 
   return (
     <View style={styles.row}>
-      <Text style={[styles.label, { color: token.colorTextSecondary }]}>{label}</Text>
+      <Text style={[styles.label, { color: token.colorMuted }]}>{label}</Text>
       <Text style={styles.value}>{value}</Text>
     </View>
   )

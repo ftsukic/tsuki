@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
-import { Text, useToken } from '@ftsukic/tsuki'
+import { Text, useTsukiTheme } from '@ftsukic/tsuki'
 import { ChoiceControl } from '../common/choice-control'
 import { LabSection } from '../common/lab-screen'
 import { ResetButton } from '../common/reset-button'
@@ -18,7 +18,7 @@ import type {
 type Coordination = 'requireToFail' | 'simultaneous'
 
 export function NestedScrollLab() {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const [coordination, setCoordination] = useState<Coordination>('requireToFail')
   const [status, setStatus] = useState<GestureLifecycleState>('ended')
   const [direction, setDirection] = useState<GestureDirection>(null)
@@ -69,16 +69,13 @@ export function NestedScrollLab() {
   }))
 
   return (
-    <LabSection
-      title="Nested Scroll"
-      description="Try horizontal drags and vertical scrolling, then compare explicit gesture relationships."
-    >
+    <LabSection title="嵌套滚动" description="尝试水平拖动和纵向滚动，再比较显式手势关系设置。">
       <ChoiceControl
-        label="Pan coordination"
+        label="拖动协调方式"
         value={coordination}
         options={[
-          { label: 'Require scroll to fail', value: 'requireToFail' },
-          { label: 'Simultaneous', value: 'simultaneous' },
+          { label: '等待滚动手势失败', value: 'requireToFail' },
+          { label: '同时识别', value: 'simultaneous' },
         ]}
         onChange={setCoordination}
         testID="nested-coordination"
@@ -88,36 +85,25 @@ export function NestedScrollLab() {
           <ScrollView
             nestedScrollEnabled
             showsVerticalScrollIndicator
-            style={[styles.scrollView, { backgroundColor: token.colorBgLayout }]}
+            style={[styles.scrollView, { backgroundColor: token.colorBackground }]}
             contentContainerStyle={styles.scrollContent}
             testID="nested-scroll-view"
           >
-            <Text style={[styles.hint, { color: token.colorTextSecondary }]}>
-              Swipe vertically here to scroll.
-            </Text>
+            <Text style={[styles.hint, { color: token.colorMuted }]}>在此处上下滑动以滚动。</Text>
             <GestureDetector gesture={rowGesture}>
               <Animated.View
                 style={[styles.panRow, { backgroundColor: token.colorPrimary }, rowStyle]}
                 testID="nested-pan-target"
               >
                 <View style={styles.tapButton} testID="nested-scroll-tap-target">
-                  <Text style={[styles.tapLabel, { color: token.colorTextLightSolid }]}>
-                    Tap or drag horizontally
+                  <Text style={[styles.tapLabel, { color: token.colorPrimaryForeground }]}>
+                    点击或水平拖动
                   </Text>
                 </View>
               </Animated.View>
             </GestureDetector>
-            {[
-              'Scroll item 1',
-              'Scroll item 2',
-              'Scroll item 3',
-              'Scroll item 4',
-              'Scroll item 5',
-            ].map((item) => (
-              <View
-                key={item}
-                style={[styles.scrollItem, { backgroundColor: token.colorBgContainer }]}
-              >
+            {['滚动项 1', '滚动项 2', '滚动项 3', '滚动项 4', '滚动项 5'].map((item) => (
+              <View key={item} style={[styles.scrollItem, { backgroundColor: token.colorSurface }]}>
                 <Text>{item}</Text>
               </View>
             ))}
@@ -125,19 +111,19 @@ export function NestedScrollLab() {
         </GestureDetector>
       </View>
       <View style={styles.values}>
-        <ValueDisplay label="State" value={status} />
-        <ValueDisplay label="Direction" value={direction ?? '—'} />
+        <ValueDisplay label="状态" value={status} />
+        <ValueDisplay label="方向" value={direction ?? '—'} />
         <ValueDisplay
-          label="Last drag"
+          label="上次拖动"
           value={
             result
               ? `${Math.round(result.translationX)} px → ${Math.round(result.targetX)} px`
               : '—'
           }
         />
-        <ValueDisplay label="Tap count" value={tapCount} />
+        <ValueDisplay label="点击次数" value={tapCount} />
       </View>
-      <ResetButton onPress={pan.reset} label="Reset nested pan" />
+      <ResetButton onPress={pan.reset} label="重置嵌套拖动" />
     </LabSection>
   )
 }

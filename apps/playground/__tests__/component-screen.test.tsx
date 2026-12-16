@@ -11,6 +11,7 @@ let mockComponentId = 'floating-bubble'
 jest.mock(
   'expo-router',
   () => ({
+    useRouter: () => ({ back: jest.fn() }),
     useIsFocused: () => mockFocused,
     useLocalSearchParams: () => ({ id: mockComponentId }),
     Link: jest.requireActual('react-native').Text,
@@ -20,7 +21,6 @@ jest.mock(
 jest.mock('../components/v2-preview', () => ({
   V2Preview: jest.requireActual('react-native').View,
 }))
-jest.mock('expo-router/stack', () => ({ Stack: { Screen: () => null } }), { virtual: true })
 jest.mock(
   'react-native-keyboard-controller',
   () => ({ KeyboardToolbar: Object.assign(() => null, { Done: () => null }) }),
@@ -38,15 +38,17 @@ jest.mock('../fixtures/catalog', () => {
   return {
     componentCatalog: [
       {
-        version: 'v1',
-        id: 'floating-bubble',
-        title: 'FloatingBubble',
+        version: 'v2',
+        component: 'floating-bubble',
+        id: 'floating-bubble-v2',
+        title: 'FloatingBubble 悬浮气泡',
         Component: () => React.createElement(FloatingBubble, { testID: 'page-preview' }),
       },
       {
-        version: 'v1',
-        id: 'floating-panel',
-        title: 'FloatingPanel',
+        version: 'v2',
+        component: 'floating-panel',
+        id: 'floating-panel-v2',
+        title: 'FloatingPanel 浮动面板',
         Component: () =>
           React.createElement(
             FloatingPanel,
@@ -56,8 +58,9 @@ jest.mock('../fixtures/catalog', () => {
       },
       {
         version: 'v2',
+        component: 'button',
         id: 'button-v2',
-        title: 'Button',
+        title: 'Button 按钮',
         Component: () => React.createElement(Text, { testID: 'ordinary-preview' }, 'button'),
       },
     ],
@@ -76,7 +79,7 @@ function isInsidePage(node: TestInstance) {
 function App({ showPage = true }: { showPage?: boolean }) {
   return (
     <PortalProvider>
-      <TsukiProvider theme={{ seed: { motion: false } }}>
+      <TsukiProvider theme={{ motion: { enabled: false } }}>
         <View testID="route-boundary" style={{ flex: 1 }}>
           {showPage ? <ComponentScreen /> : null}
         </View>
@@ -91,7 +94,7 @@ afterEach(async () => {
   mockComponentId = 'floating-bubble'
 })
 
-it.each(['floating-bubble', 'floating-panel'])(
+it.each(['floating-bubble-v2', 'floating-panel-v2'])(
   'renders %s through the Teleport provider',
   async (id) => {
     mockComponentId = id

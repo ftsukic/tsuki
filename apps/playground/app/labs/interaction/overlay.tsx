@@ -11,26 +11,23 @@ import { OverlayTouchLab } from '@/components/interaction-lab/overlay/overlay-to
 import { OverlayTransitionLab } from '@/components/interaction-lab/overlay/overlay-transition-lab'
 
 const LABS = [
-  { label: 'Stack', value: 'stack' },
-  { label: 'Back', value: 'back' },
-  { label: 'Theme', value: 'theme' },
-  { label: 'Touch', value: 'touch' },
-  { label: 'Transitions', value: 'transitions' },
-  { label: 'Accessibility', value: 'accessibility' },
-  { label: 'Declarative', value: 'declarative' },
-  { label: 'Imperative', value: 'imperative' },
+  { label: '堆叠', value: 'stack' },
+  { label: '返回键', value: 'back' },
+  { label: '主题', value: 'theme' },
+  { label: '触摸', value: 'touch' },
+  { label: '过渡动画', value: 'transitions' },
+  { label: '无障碍', value: 'accessibility' },
+  { label: '声明式', value: 'declarative' },
+  { label: '命令式', value: 'imperative' },
 ] as const
 
 export default function OverlayLab() {
   const [activeLab, setActiveLab] = useState<(typeof LABS)[number]['value']>('stack')
 
   return (
-    <LabScreen
-      title="Overlay Runtime"
-      description="Live entries rendered by the application root's private Registry and View Host."
-    >
+    <LabScreen title="浮层运行时" description="由应用根节点的浮层注册表和视图宿主实时渲染条目。">
       <ChoiceControl
-        label="Overlay Lab"
+        label="浮层实验室"
         options={LABS}
         onChange={setActiveLab}
         testID="overlay-lab"

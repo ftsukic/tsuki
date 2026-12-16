@@ -22,7 +22,7 @@ it('composes the full gesture page inside the coordinated Lab scroll container',
     </TsukiProvider>,
   )
 
-  expect(screen.getByText('Gesture Runtime')).toBeTruthy()
+  expect(screen.getByText('手势运行时')).toBeTruthy()
   expect(screen.getByTestId('pan-lab-tile')).toBeTruthy()
   expect(screen.getByTestId('swipe-lab-target')).toBeTruthy()
   expect(screen.getByTestId('resistance-adjustable-tile')).toBeTruthy()
@@ -39,7 +39,7 @@ it('renders Pan against the v2 runtime and applies changed gesture parameters', 
 
   expect(screen.getByTestId('pan-lab-tile')).toBeTruthy()
   expect(screen.getByTestId('pan-axis-auto').props.accessibilityState.selected).toBe(true)
-  await fireEvent.press(screen.getByLabelText('Increase Min distance'))
+  await fireEvent.press(screen.getByLabelText('增大最小距离'))
   expect(screen.getByText('6 px')).toBeTruthy()
   await fireEvent.press(screen.getByTestId('pan-axis-vertical'))
   expect(screen.getByTestId('pan-axis-vertical').props.accessibilityState.selected).toBe(true)
@@ -56,7 +56,7 @@ it('renders Swipe controls for threshold, snap points, and release motion', asyn
   expect(screen.getByTestId('swipe-snap-profile-three').props.accessibilityState.selected).toBe(
     true,
   )
-  await fireEvent.press(screen.getByLabelText('Increase Threshold'))
+  await fireEvent.press(screen.getByLabelText('增大阈值'))
   expect(screen.getByText('0.6')).toBeTruthy()
   await fireEvent.press(screen.getByTestId('swipe-settle-mode-decay'))
   expect(screen.getByTestId('swipe-settle-mode-decay').props.accessibilityState.selected).toBe(true)
@@ -71,7 +71,7 @@ it('compares fixed and adjustable resistance using draggable runtime targets', a
 
   expect(screen.getByTestId('resistance-fixed-tile')).toBeTruthy()
   expect(screen.getByTestId('resistance-adjustable-tile')).toBeTruthy()
-  await fireEvent.press(screen.getByLabelText('Increase Adjustable resistance'))
+  await fireEvent.press(screen.getByLabelText('增大可调阻尼'))
   expect(screen.getByText('0.5')).toBeTruthy()
 })
 
@@ -108,6 +108,6 @@ it('uses an explicit native scroll relationship and keeps taps observable', asyn
   expect(
     screen.getByTestId('nested-coordination-requireToFail').props.accessibilityState.selected,
   ).toBe(true)
-  expect(screen.getByText('Tap count')).toBeTruthy()
-  expect(screen.getByText('Tap or drag horizontally')).toBeTruthy()
+  expect(screen.getByText('点击次数')).toBeTruthy()
+  expect(screen.getByText('点击或水平拖动')).toBeTruthy()
 })

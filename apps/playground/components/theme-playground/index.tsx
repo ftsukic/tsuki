@@ -8,13 +8,17 @@ import { AppearanceSection } from './appearance-section'
 import { ComponentTokenSection } from './component-section'
 import { NestedScopeSection } from './nested-scope-section'
 import { SemanticSection } from './semantic-section'
+import { TypographySection } from './typography-section'
+import { PlaygroundScreen } from '../playground-screen'
 import { ScrollView, StyleSheet, View } from 'react-native'
 
 export default function ThemePlayground() {
   return (
-    <V2Preview>
-      <ThemePlaygroundContent />
-    </V2Preview>
+    <PlaygroundScreen title="主题演练场">
+      <V2Preview>
+        <ThemePlaygroundContent />
+      </V2Preview>
+    </PlaygroundScreen>
   )
 }
 
@@ -27,19 +31,22 @@ function ThemePlaygroundContent() {
   const scheme = dark ? 'dark' : 'light'
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.semantic.colorBackground }]}>
+    <SafeAreaView
+      edges={['left', 'right', 'bottom']}
+      style={[styles.safeArea, { backgroundColor: theme.semantic.colorBackground }]}
+    >
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         testID="theme-playground-scroll"
       >
         <View style={styles.intro}>
-          <Text style={styles.title}>Theme Playground</Text>
           <Text style={styles.description}>
-            Explore the v2 theme API, edit component tokens, and inspect nested theme scopes.
+            切换明暗外观、字号和字体，编辑组件令牌并查看嵌套主题作用域。
           </Text>
         </View>
         <AppearanceSection mode={mode} scheme={scheme} onChange={setMode} />
+        <TypographySection />
         <SemanticSection currentTheme={theme} lightTheme={lightTheme} darkTheme={darkTheme} />
         <ConfigProvider theme={overrides}>
           <V2ThemeVariables style={styles.previewVariables}>
@@ -82,7 +89,6 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { width: '100%', maxWidth: 760, alignSelf: 'center', padding: 20, gap: 24 },
   intro: { gap: 8, paddingTop: 8 },
-  title: { fontSize: 32, lineHeight: 40, fontWeight: '700' },
   description: { fontSize: 15, lineHeight: 22, opacity: 0.72 },
   previewVariables: { gap: 24 },
 })

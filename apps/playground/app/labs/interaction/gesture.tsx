@@ -8,14 +8,11 @@ import { Text } from '@ftsukic/tsuki'
 
 export default function GestureLab() {
   return (
-    <LabScreen
-      title="Gesture Lab"
-      description="Explore native pan, swipe, resistance, snapping, and scroll coordination."
-    >
-      <LabSection title="Gesture Runtime">
+    <LabScreen title="手势实验室" description="探索原生拖动、滑动、阻尼、吸附和滚动协调。">
+      <LabSection title="手势运行时">
         <Text>
-          These experiments use the private v2 Pan and Swipe runtime. Movement stays on the UI
-          thread; the values below update on direction, lifecycle, or release events.
+          这些实验使用 Tsuki v2 的拖动和滑动运行时。手势动画在 UI
+          线程执行，下方数据会随方向、生命周期或释放事件更新。
         </Text>
       </LabSection>
       <PanLab />

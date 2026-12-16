@@ -41,10 +41,8 @@ export function ComponentTokenSection({ overrides, onChange }: ComponentSectionP
   return (
     <View style={styles.section} testID="component-token-section">
       <View style={styles.heading}>
-        <Text style={styles.title}>Component Tokens</Text>
-        <Text style={styles.description}>
-          Edit a value to update the component preview. Values come from the current resolved theme.
-        </Text>
+        <Text style={styles.title}>组件令牌</Text>
+        <Text style={styles.description}>修改数值即可更新组件预览。当前数值来自已解析的主题。</Text>
         <Pressable
           accessibilityRole="button"
           onPress={() => onChange({})}
@@ -57,7 +55,7 @@ export function ComponentTokenSection({ overrides, onChange }: ComponentSectionP
           ]}
           testID="reset-component-overrides"
         >
-          <Text style={styles.resetLabel}>Reset component overrides</Text>
+          <Text style={styles.resetLabel}>重置组件覆盖</Text>
         </Pressable>
       </View>
       {componentNames.map((component) => (
@@ -142,58 +140,58 @@ function renderPreview(component: ComponentName) {
     case 'Button':
       return (
         <Button onPress={() => {}} testID="theme-button-preview">
-          Theme button
+          主题按钮
         </Button>
       )
     case 'Input':
-      return <Input accessibilityLabel="Theme input preview" placeholder="Theme input" />
+      return <Input accessibilityLabel="主题输入预览" placeholder="主题输入框" />
     case 'Divider':
       return (
         <View style={styles.dividerPreview}>
-          <Text>Above divider</Text>
+          <Text>分割线上方</Text>
           <Divider testID="theme-divider-preview" />
-          <Text>Below divider</Text>
+          <Text>分割线下方</Text>
         </View>
       )
     case 'Surface':
       return (
         <Surface bordered testID="theme-surface-preview">
-          <Text>Surface preview</Text>
+          <Text>容器预览</Text>
         </Surface>
       )
     case 'Card':
       return (
         <Card testID="theme-card-preview">
           <Card.Header>
-            <Text>Card header</Text>
+            <Text>卡片标题</Text>
           </Card.Header>
           <Card.Body>
-            <Text>Card body preview</Text>
+            <Text>卡片内容预览</Text>
           </Card.Body>
           <Card.Footer>
-            <Text>Card footer</Text>
+            <Text>卡片页脚</Text>
           </Card.Footer>
         </Card>
       )
     case 'Cell':
       return (
-        <CellGroup title="Cell group preview" extra="Tokens" inset>
+        <CellGroup title="单元格分组预览" extra="令牌" inset>
           <Cell
-            title="Standard cell"
-            titleExtra="New"
-            description="Description uses its own font and line height."
-            value="Value"
-            valueExtra="More"
+            title="常规单元格"
+            titleExtra="新"
+            description="描述文字使用独立的字号和行高。"
+            value="数值"
+            valueExtra="更多"
             showArrow
           />
           <Cell
-            title="Large vertical cell"
-            description="Large size and vertical spacing."
+            title="大号纵向单元格"
+            description="大号尺寸和纵向间距。"
             size="large"
             vertical
             showArrow
           />
-          <Cell title="Disabled cell" disabled value="Unavailable" />
+          <Cell title="禁用的单元格" disabled value="不可用" />
         </CellGroup>
       )
   }

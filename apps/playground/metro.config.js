@@ -5,15 +5,11 @@ const { withNativewind } = require('nativewind/metro')
 
 const config = getDefaultConfig(__dirname)
 const v2SourceRoot = path.resolve(__dirname, '../../packages/tsuki/src')
-const legacySourceRoot = path.resolve(__dirname, '../../packages/tsuki/bak/src')
-const legacyPlaygroundAssetsPrefix = '../../../../../../apps/playground/assets/'
+const playgroundAssetsPrefix = '../../../../../../apps/playground/assets/'
 
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (moduleName === '@ftsukic/tsuki') {
-    const fromV2 = path.relative(v2SourceRoot, context.originModulePath)
-    const sourceRoot =
-      fromV2.startsWith('..') || path.isAbsolute(fromV2) ? legacySourceRoot : v2SourceRoot
-    return context.resolveRequest(context, sourceRoot, platform)
+    return context.resolveRequest(context, v2SourceRoot, platform)
   }
 
   if (moduleName.startsWith('@tsuki-v2/')) {
@@ -21,17 +17,17 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     return context.resolveRequest(context, path.join(v2SourceRoot, subpath), platform)
   }
 
-  const legacySubpathPrefix = '@ftsukic/tsuki/'
-  if (moduleName.startsWith(legacySubpathPrefix)) {
-    const subpath = moduleName.slice(legacySubpathPrefix.length)
-    return context.resolveRequest(context, path.join(legacySourceRoot, subpath), platform)
+  const packageSubpathPrefix = '@ftsukic/tsuki/'
+  if (moduleName.startsWith(packageSubpathPrefix)) {
+    const subpath = moduleName.slice(packageSubpathPrefix.length)
+    return context.resolveRequest(context, path.join(v2SourceRoot, subpath), platform)
   }
 
-  if (moduleName.startsWith(legacyPlaygroundAssetsPrefix)) {
+  if (moduleName.startsWith(playgroundAssetsPrefix)) {
     const assetPath = path.join(
       __dirname,
       'assets',
-      moduleName.slice(legacyPlaygroundAssetsPrefix.length),
+      moduleName.slice(playgroundAssetsPrefix.length),
     )
     return context.resolveRequest(context, assetPath, platform)
   }

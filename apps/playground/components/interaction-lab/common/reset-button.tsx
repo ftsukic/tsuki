@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet } from 'react-native'
-import { Text, useToken } from '@ftsukic/tsuki'
+import { Text, useTsukiTheme } from '@ftsukic/tsuki'
 
-export function ResetButton({ onPress, label = 'Reset' }: { onPress: () => void; label?: string }) {
-  const { token } = useToken()
+export function ResetButton({ onPress, label = '重置' }: { onPress: () => void; label?: string }) {
+  const { semantic: token } = useTsukiTheme()
 
   return (
     <Pressable
@@ -10,7 +10,7 @@ export function ResetButton({ onPress, label = 'Reset' }: { onPress: () => void;
       onPress={onPress}
       style={[styles.button, { backgroundColor: token.colorPrimary }]}
     >
-      <Text style={[styles.label, { color: token.colorTextLightSolid }]}>{label}</Text>
+      <Text style={[styles.label, { color: token.colorPrimaryForeground }]}>{label}</Text>
     </Pressable>
   )
 }

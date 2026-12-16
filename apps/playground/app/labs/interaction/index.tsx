@@ -1,33 +1,32 @@
 import { useRouter } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
-import { Icon, Text, useToken } from '@ftsukic/tsuki'
+import { Icon, Text, useTsukiTheme } from '@ftsukic/tsuki'
 import { LabScreen, LabSection } from '@/components/interaction-lab/common/lab-screen'
 import { ValueDisplay } from '@/components/interaction-lab/common/value-display'
 import { useInteractionLab } from '@/components/interaction-lab/interaction-lab-provider'
 
 const labs = [
   {
-    title: 'Motion',
-    description: 'Timing, spring, decay, presets, interruption, and motion policy.',
+    title: '动效',
+    description: '时序、弹簧、衰减、预设、中断和动效策略。',
     path: '/labs/interaction/motion',
     testID: 'interaction-lab-motion',
   },
   {
-    title: 'Pressable',
-    description: 'Native press events, feedback modes, and style conflicts.',
+    title: '按压交互',
+    description: '原生按压事件、反馈模式和样式优先级。',
     path: '/labs/interaction/pressable',
     testID: 'interaction-lab-pressable',
   },
   {
-    title: 'Gesture',
-    description: 'Pan, swipe, resistance, snapping, and nested scrolling.',
+    title: '手势',
+    description: '拖动、滑动、阻尼、吸附和嵌套滚动。',
     path: '/labs/interaction/gesture',
     testID: 'interaction-lab-gesture',
   },
   {
-    title: 'Overlay',
-    description:
-      'Root-scoped stacking, independent Mask / Content transitions, theme, touch, and Back.',
+    title: '浮层',
+    description: 'Root 级堆叠、遮罩 / Content 独立过渡、主题、触摸和返回键。',
     path: '/labs/interaction/overlay',
     testID: 'interaction-lab-overlay',
   },
@@ -35,16 +34,16 @@ const labs = [
 
 export default function InteractionLabIndex() {
   const router = useRouter()
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const { motion, setMotion } = useInteractionLab()
   const updateMotion = (override: Partial<typeof motion>) => setMotion({ ...motion, ...override })
 
   return (
     <LabScreen
-      title="Interaction Lab"
-      description="Interactive previews backed by Tsuki v2's native motion, press, and gesture runtimes."
+      title="交互实验室"
+      description="通过 Tsuki v2 原生动效、按压和手势运行时呈现交互预览。"
     >
-      <LabSection title="Experiments">
+      <LabSection title="实验项目">
         <View style={styles.links}>
           {labs.map((lab) => (
             <Pressable
@@ -53,13 +52,13 @@ export default function InteractionLabIndex() {
               onPress={() => router.push(lab.path)}
               style={[
                 styles.link,
-                { backgroundColor: token.colorBgLayout, borderColor: token.colorBorder },
+                { backgroundColor: token.colorBackground, borderColor: token.colorBorder },
               ]}
               testID={lab.testID}
             >
               <View style={styles.linkText}>
                 <Text style={styles.linkTitle}>{lab.title}</Text>
-                <Text style={[styles.linkDescription, { color: token.colorTextSecondary }]}>
+                <Text style={[styles.linkDescription, { color: token.colorMuted }]}>
                   {lab.description}
                 </Text>
               </View>
@@ -69,22 +68,22 @@ export default function InteractionLabIndex() {
         </View>
       </LabSection>
       <LabSection
-        title="Global Motion Policy"
-        description="These settings apply to Motion and Pressable experiments. Individual experiments can add local overrides."
+        title="全局动效策略"
+        description="这些设置适用于动效和按压交互实验，各实验也可以添加局部覆盖。"
       >
-        <ValueDisplay label="Motion" value={motion.enabled ? 'Enabled' : 'Disabled'} />
-        <ValueDisplay label="Reduced motion" value={motion.reducedMotion} />
-        <ValueDisplay label="Duration scale" value={motion.durationScale.toFixed(2) + '×'} />
+        <ValueDisplay label="动效" value={motion.enabled ? '已启用' : '已禁用'} />
+        <ValueDisplay label="减少动态效果" value={motion.reducedMotion} />
+        <ValueDisplay label="时长比例" value={motion.durationScale.toFixed(2) + '×'} />
         <View style={styles.policyRow}>
           <PolicyButton
             active={motion.enabled}
-            label="On"
+            label="开启"
             onPress={() => updateMotion({ enabled: true })}
             testID="motion-policy-enabled"
           />
           <PolicyButton
             active={!motion.enabled}
-            label="Off"
+            label="关闭"
             onPress={() => updateMotion({ enabled: false })}
             testID="motion-policy-disabled"
           />
@@ -127,7 +126,7 @@ function PolicyButton({
   onPress: () => void
   testID: string
 }) {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   return (
     <Pressable
       accessibilityRole="button"
@@ -136,7 +135,7 @@ function PolicyButton({
       style={[
         styles.policyButton,
         {
-          backgroundColor: active ? token.colorPrimary : token.colorBgLayout,
+          backgroundColor: active ? token.colorPrimary : token.colorBackground,
           borderColor: active ? token.colorPrimary : token.colorBorder,
         },
       ]}
@@ -145,7 +144,7 @@ function PolicyButton({
       <Text
         style={[
           styles.policyLabel,
-          { color: active ? token.colorTextLightSolid : token.colorText },
+          { color: active ? token.colorPrimaryForeground : token.colorForeground },
         ]}
       >
         {label}

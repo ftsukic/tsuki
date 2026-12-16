@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { GestureDetector } from 'react-native-gesture-handler'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
-import { Text, useToken } from '@ftsukic/tsuki'
+import { Text, useTsukiTheme } from '@ftsukic/tsuki'
 import { LabSection } from '../common/lab-screen'
 import { ParameterControl } from '../common/parameter-control'
 import { ResetButton } from '../common/reset-button'
@@ -14,12 +14,9 @@ export function ResistanceLab() {
   const [resistance, setResistance] = useState(0.35)
 
   return (
-    <LabSection
-      title="Resistance"
-      description="Drag past the ±68 px bounds to compare a fixed boundary with an adjustable response."
-    >
+    <LabSection title="阻尼" description="拖过 ±68 px 边界，比较固定边界和可调阻尼效果。">
       <ParameterControl
-        label="Adjustable resistance"
+        label="可调阻尼"
         value={resistance}
         onChange={setResistance}
         min={0}
@@ -27,9 +24,9 @@ export function ResistanceLab() {
         step={0.1}
         decimals={1}
       />
-      <ResistanceLane label="Fixed · 0.85" resistance={0.85} testID="resistance-fixed" />
+      <ResistanceLane label="固定值 · 0.85" resistance={0.85} testID="resistance-fixed" />
       <ResistanceLane
-        label={`Adjustable · ${resistance.toFixed(1)}`}
+        label={`可调阻尼 · ${resistance.toFixed(1)}`}
         resistance={resistance}
         testID="resistance-adjustable"
       />
@@ -46,7 +43,7 @@ function ResistanceLane({
   resistance: number
   testID: string
 }) {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const [result, setResult] = useState<PanGestureFinalizeEvent | null>(null)
   const onFinalize = useCallback((event: PanGestureFinalizeEvent) => setResult(event), [])
   const pan = usePanGesture({
@@ -66,7 +63,7 @@ function ResistanceLane({
   return (
     <View style={styles.lane}>
       <Text style={styles.laneTitle}>{label}</Text>
-      <View style={[styles.stage, { backgroundColor: token.colorBgLayout }]}>
+      <View style={[styles.stage, { backgroundColor: token.colorBackground }]}>
         <View pointerEvents="none" style={styles.boundaryMarks}>
           <View style={styles.boundaryMark} />
           <View style={styles.centerMark} />
@@ -78,15 +75,15 @@ function ResistanceLane({
             style={[styles.tile, { backgroundColor: token.colorPrimary }, tileStyle]}
             testID={testID + '-tile'}
           >
-            <Text style={[styles.tileLabel, { color: token.colorTextLightSolid }]}>Drag</Text>
+            <Text style={[styles.tileLabel, { color: token.colorPrimaryForeground }]}>拖动</Text>
           </Animated.View>
         </GestureDetector>
       </View>
       <ValueDisplay
-        label="Released position"
+        label="释放位置"
         value={result ? `${Math.round(result.translationX)} px` : '—'}
       />
-      <ResetButton onPress={pan.reset} label={'Reset ' + label} />
+      <ResetButton onPress={pan.reset} label={'重置 ' + label} />
     </View>
   )
 }

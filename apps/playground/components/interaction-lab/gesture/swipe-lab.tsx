@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { GestureDetector } from 'react-native-gesture-handler'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
-import { Text, useToken } from '@ftsukic/tsuki'
+import { Text, useTsukiTheme } from '@ftsukic/tsuki'
 import { ChoiceControl } from '../common/choice-control'
 import { LabSection } from '../common/lab-screen'
 import { ParameterControl } from '../common/parameter-control'
@@ -17,12 +17,12 @@ import type {
 } from '@tsuki-v2/gesture/types'
 
 const settleModes = [
-  { label: 'Spring', value: 'spring' },
-  { label: 'Decay + spring', value: 'decay' },
+  { label: '弹簧动画', value: 'spring' },
+  { label: '衰减动画 + 弹簧回弹', value: 'decay' },
 ] as const
 
 export function SwipeLab() {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const [snapProfile, setSnapProfile] = useState<'two' | 'three'>('three')
   const [threshold, setThreshold] = useState(0.5)
   const [velocityProjection, setVelocityProjection] = useState(0.18)
@@ -61,22 +61,19 @@ export function SwipeLab() {
   }))
 
   return (
-    <LabSection
-      title="Swipe"
-      description="Release slowly near a threshold or flick quickly to compare snap decisions."
-    >
+    <LabSection title="滑动" description="在阈值附近缓慢释放，或快速轻甩，以比较吸附决策。">
       <ChoiceControl
-        label="Snap points"
+        label="吸附点"
         value={snapProfile}
         options={[
-          { label: 'Two', value: 'two' },
-          { label: 'Three', value: 'three' },
+          { label: '两个', value: 'two' },
+          { label: '三个', value: 'three' },
         ]}
         onChange={setSnapProfile}
         testID="swipe-snap-profile"
       />
       <ParameterControl
-        label="Threshold"
+        label="阈值"
         value={threshold}
         onChange={setThreshold}
         min={0.2}
@@ -85,7 +82,7 @@ export function SwipeLab() {
         decimals={1}
       />
       <ParameterControl
-        label="Velocity projection"
+        label="速度预估"
         value={velocityProjection}
         onChange={setVelocityProjection}
         min={0}
@@ -94,14 +91,14 @@ export function SwipeLab() {
         decimals={2}
       />
       <ChoiceControl
-        label="Release motion"
+        label="释放动效"
         value={settleMode}
         options={settleModes}
         onChange={setSettleMode}
         testID="swipe-settle-mode"
       />
       <ParameterControl
-        label="Spring damping"
+        label="弹簧阻尼 damping"
         value={damping}
         onChange={setDamping}
         min={8}
@@ -109,7 +106,7 @@ export function SwipeLab() {
         step={2}
       />
       <ParameterControl
-        label="Spring stiffness"
+        label="弹簧刚度 stiffness"
         value={stiffness}
         onChange={setStiffness}
         min={100}
@@ -118,54 +115,51 @@ export function SwipeLab() {
       />
       <View style={styles.stage}>
         <View style={[styles.action, styles.leftAction, { backgroundColor: token.colorWarning }]}>
-          <Text style={[styles.actionLabel, { color: token.colorText }]}>
-            {snapProfile === 'three' ? 'Left snap' : 'Closed'}
+          <Text style={[styles.actionLabel, { color: token.colorForeground }]}>
+            {snapProfile === 'three' ? '向左吸附' : '已关闭'}
           </Text>
         </View>
         <View style={[styles.action, styles.rightAction, { backgroundColor: token.colorSuccess }]}>
-          <Text style={[styles.actionLabel, { color: token.colorText }]}>
-            {open ? 'Open' : 'Right snap'}
+          <Text style={[styles.actionLabel, { color: token.colorForeground }]}>
+            {open ? '已打开' : '向右吸附'}
           </Text>
         </View>
         <GestureDetector gesture={swipe.gesture}>
           <Animated.View
-            accessibilityLabel="Swipe left or right to a snap point"
+            accessibilityLabel="向左或向右滑动到吸附点"
             style={[
               styles.foreground,
-              { backgroundColor: token.colorBgContainer, borderColor: token.colorBorder },
+              { backgroundColor: token.colorSurface, borderColor: token.colorBorder },
               foregroundStyle,
             ]}
             testID="swipe-lab-target"
           >
-            <Text style={styles.foregroundLabel}>Swipe left or right</Text>
+            <Text style={styles.foregroundLabel}>向左或向右滑动</Text>
           </Animated.View>
         </GestureDetector>
       </View>
       <View style={styles.actions}>
-        <ActionButton label="Snap left" onPress={() => swipe.snapTo(-120)} />
-        <ActionButton label="Open right" onPress={swipe.open} />
-        <ActionButton label="Toggle" onPress={swipe.toggle} />
-        <ResetButton onPress={swipe.close} label="Close / reset" />
+        <ActionButton label="向左吸附" onPress={() => swipe.snapTo(-120)} />
+        <ActionButton label="向右打开" onPress={swipe.open} />
+        <ActionButton label="切换" onPress={swipe.toggle} />
+        <ResetButton onPress={swipe.close} label="关闭 / 重置" />
       </View>
       <View style={styles.values}>
-        <ValueDisplay label="State" value={status} />
-        <ValueDisplay label="Direction" value={direction ?? '—'} />
-        <ValueDisplay label="Open" value={open ? 'Yes' : 'No'} />
+        <ValueDisplay label="状态" value={status} />
+        <ValueDisplay label="方向" value={direction ?? '—'} />
+        <ValueDisplay label="已打开" value={open ? '是' : '否'} />
         <ValueDisplay
-          label="Final translation"
+          label="最终位移"
           value={result ? `${Math.round(result.translationX)} px` : '—'}
         />
         <ValueDisplay
-          label="Release velocity"
+          label="释放速度"
           value={result ? `${Math.round(result.velocityX)} px/s` : '—'}
         />
+        <ValueDisplay label="吸附目标" value={result ? `${Math.round(result.targetX)} px` : '—'} />
         <ValueDisplay
-          label="Snap target"
-          value={result ? `${Math.round(result.targetX)} px` : '—'}
-        />
-        <ValueDisplay
-          label="Cancelled / returned"
-          value={result?.state === 'cancelled' ? 'Yes' : result ? 'No' : '—'}
+          label="已取消 / 已回弹"
+          value={result?.state === 'cancelled' ? '是' : result ? '否' : '—'}
         />
       </View>
     </LabSection>
@@ -173,14 +167,14 @@ export function SwipeLab() {
 }
 
 function ActionButton({ label, onPress }: { label: string; onPress: () => void }) {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
       style={[
         styles.actionButton,
-        { backgroundColor: token.colorBgLayout, borderColor: token.colorBorder },
+        { backgroundColor: token.colorBackground, borderColor: token.colorBorder },
       ]}
     >
       <Text style={styles.actionButtonLabel}>{label}</Text>

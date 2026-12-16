@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated'
-import { Text, useToken } from '@ftsukic/tsuki'
+import { Text, useTsukiTheme } from '@ftsukic/tsuki'
 import { MOTION_PRESETS } from '@tsuki-v2/motion/presets'
 import type { MotionPreset } from '@tsuki-v2/motion/types'
 import { useMotionValue } from '@tsuki-v2/motion/useMotionValue'
@@ -13,7 +13,7 @@ type PresetName = keyof typeof MOTION_PRESETS
 const presetNames = Object.keys(MOTION_PRESETS) as PresetName[]
 
 export function PresetLab() {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const [selected, setSelected] = useState<PresetName>('fade-up')
   const [status, setStatus] = useState('Ready')
   const controller = useMotionValue(0)
@@ -26,9 +26,9 @@ export function PresetLab() {
   const play = () => {
     controller.cancel()
     controller.value.set(0)
-    setStatus('Running ' + selected)
+    setStatus(`正在播放预设 ${selected}`)
     const completion = (finished: boolean) =>
-      setStatus(finished ? selected + ' complete' : 'Interrupted')
+      setStatus(finished ? `预设 ${selected} 已完成` : '已中断')
 
     if (preset.animation === 'spring') {
       controller.animateTo(1, { type: 'spring' }, completion)
@@ -39,15 +39,12 @@ export function PresetLab() {
   const reset = () => {
     controller.cancel()
     controller.value.set(0)
-    setStatus('Ready')
+    setStatus('就绪')
   }
 
   return (
-    <LabSection
-      title="Presets"
-      description="All ten Motion presets animate this preview using the v2 preset table."
-    >
-      <View style={[styles.stage, { backgroundColor: token.colorBgLayout }]}>
+    <LabSection title="动效预设" description="通过 v2 预设表展示全部十种 Motion 动效。">
+      <View style={[styles.stage, { backgroundColor: token.colorBackground }]}>
         <Animated.View
           style={[styles.preview, { backgroundColor: token.colorPrimary }, animatedStyle]}
         />
@@ -65,24 +62,26 @@ export function PresetLab() {
             style={[
               styles.preset,
               {
-                backgroundColor: selected === name ? token.colorPrimary : token.colorBgLayout,
+                backgroundColor: selected === name ? token.colorPrimary : token.colorBackground,
                 borderColor: selected === name ? token.colorPrimary : token.colorBorder,
               },
             ]}
             testID={'motion-preset-' + name}
           >
             <Text
-              style={{ color: selected === name ? token.colorTextLightSolid : token.colorText }}
+              style={{
+                color: selected === name ? token.colorPrimaryForeground : token.colorForeground,
+              }}
             >
               {name}
             </Text>
           </Pressable>
         ))}
       </View>
-      <ValueDisplay label="Selected / completion" value={status} />
+      <ValueDisplay label="当前选择 / 完成状态" value={status} />
       <View style={styles.actions}>
-        <ResetButton label="Play preset" onPress={play} />
-        <ResetButton label="Reset" onPress={reset} />
+        <ResetButton label="播放预设动画" onPress={play} />
+        <ResetButton label="重置" onPress={reset} />
       </View>
     </LabSection>
   )

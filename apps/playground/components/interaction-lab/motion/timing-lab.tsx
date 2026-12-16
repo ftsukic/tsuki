@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import Animated, { Easing, useAnimatedStyle } from 'react-native-reanimated'
-import { Text, useToken } from '@ftsukic/tsuki'
+import { Text, useTsukiTheme } from '@ftsukic/tsuki'
 import { useMotionValue } from '@tsuki-v2/motion/useMotionValue'
 import { LabSection } from '../common/lab-screen'
 import { ParameterControl } from '../common/parameter-control'
@@ -17,7 +17,7 @@ const easingOptions = {
 type EasingName = keyof typeof easingOptions
 
 export function TimingLab() {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const [duration, setDuration] = useState(500)
   const [easing, setEasing] = useState<EasingName>('quad')
   const [status, setStatus] = useState('Ready')
@@ -32,34 +32,34 @@ export function TimingLab() {
   const play = () => {
     controller.cancel()
     controller.value.set(0)
-    setStatus('Running to 1')
+    setStatus('正在前往目标值 1')
     controller.animateTo(1, { duration, easing: easingOptions[easing] }, (finished) => {
-      setStatus(finished ? 'Complete at 1' : 'Interrupted')
+      setStatus(finished ? '已完成，目标值为 1' : '已中断')
     })
   }
   const reset = () => {
     controller.cancel()
     controller.value.set(0)
-    setStatus('Ready')
+    setStatus('就绪')
   }
 
   return (
     <LabSection
-      title="Timing"
-      description="Duration and easing run through useMotionValue on Reanimated."
+      title="时序动画"
+      description="时长和缓动效果通过 Reanimated 的 useMotionValue 运行。"
     >
-      <View style={[styles.track, { backgroundColor: token.colorBgLayout }]}>
+      <View style={[styles.track, { backgroundColor: token.colorBackground }]}>
         <Animated.View
           style={[styles.dot, { backgroundColor: token.colorPrimary }, animatedStyle]}
         />
       </View>
-      <View style={[styles.progressTrack, { backgroundColor: token.colorBgLayout }]}>
+      <View style={[styles.progressTrack, { backgroundColor: token.colorBackground }]}>
         <Animated.View
           style={[styles.progress, { backgroundColor: token.colorPrimary }, progressStyle]}
         />
       </View>
       <ParameterControl
-        label="Duration"
+        label="时长"
         value={duration}
         onChange={setDuration}
         min={100}
@@ -68,7 +68,7 @@ export function TimingLab() {
         suffix=" ms"
       />
       <View style={styles.easingControls}>
-        <Text style={styles.label}>Easing</Text>
+        <Text style={styles.label}>缓动函数</Text>
         <View style={styles.options}>
           {(Object.keys(easingOptions) as EasingName[]).map((option) => (
             <EasingButton
@@ -81,10 +81,10 @@ export function TimingLab() {
           ))}
         </View>
       </View>
-      <ValueDisplay label="Target / completion" value={status} />
+      <ValueDisplay label="目标值 / 完成状态" value={status} />
       <View style={styles.actions}>
-        <ResetButton label="Play" onPress={play} />
-        <ResetButton label="Reset" onPress={reset} />
+        <ResetButton label="播放" onPress={play} />
+        <ResetButton label="重置" onPress={reset} />
       </View>
     </LabSection>
   )
@@ -101,7 +101,7 @@ function EasingButton({
   onPress: () => void
   testID: string
 }) {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
 
   return (
     <Pressable
@@ -111,13 +111,15 @@ function EasingButton({
       style={[
         styles.option,
         {
-          backgroundColor: active ? token.colorPrimary : token.colorBgLayout,
+          backgroundColor: active ? token.colorPrimary : token.colorBackground,
           borderColor: active ? token.colorPrimary : token.colorBorder,
         },
       ]}
       testID={testID}
     >
-      <Text style={{ color: active ? token.colorTextLightSolid : token.colorText }}>{label}</Text>
+      <Text style={{ color: active ? token.colorPrimaryForeground : token.colorForeground }}>
+        {label}
+      </Text>
     </Pressable>
   )
 }

@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native'
-import { Text, useToken } from '@ftsukic/tsuki'
+import { Text, useTsukiTheme } from '@ftsukic/tsuki'
 
 export interface ChoiceOption<Value extends string | number> {
   label: string
@@ -19,7 +19,7 @@ export function ChoiceControl<Value extends string | number>({
   onChange: (value: Value) => void
   testID: string
 }) {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
 
   return (
     <View style={styles.container}>
@@ -36,13 +36,15 @@ export function ChoiceControl<Value extends string | number>({
               style={[
                 styles.option,
                 {
-                  backgroundColor: active ? token.colorPrimary : token.colorBgLayout,
+                  backgroundColor: active ? token.colorPrimary : token.colorBackground,
                   borderColor: active ? token.colorPrimary : token.colorBorder,
                 },
               ]}
               testID={testID + '-' + String(option.value).replace('.', '-')}
             >
-              <Text style={{ color: active ? token.colorTextLightSolid : token.colorText }}>
+              <Text
+                style={{ color: active ? token.colorPrimaryForeground : token.colorForeground }}
+              >
                 {option.label}
               </Text>
             </Pressable>

@@ -5,12 +5,9 @@ import { Text } from '@ftsukic/tsuki'
 
 export default function PressableLab() {
   return (
-    <LabScreen
-      title="Pressable Lab"
-      description="Exercise the internal v2 Pressable runtime and native event pipeline."
-    >
-      <LabSection title="Press Feedback">
-        <Text>Feedback modes, press state, events, and style conflicts are available here.</Text>
+    <LabScreen title="按压交互实验室" description="体验 v2 按压交互运行时和原生事件流程。">
+      <LabSection title="按压反馈">
+        <Text>在此查看反馈模式、按压状态、事件和样式优先级。</Text>
       </LabSection>
       <FeedbackLab />
       <StyleConflictLab />

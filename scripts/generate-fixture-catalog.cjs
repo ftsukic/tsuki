@@ -7,14 +7,7 @@ const { categories, entries } = require('../apps/playground/fixtures/manifest.js
 const root = path.resolve(__dirname, '..')
 const fixtureDirectory = path.join(root, 'apps/playground/fixtures')
 const outputPath = path.join(fixtureDirectory, 'catalog.ts')
-const sources = { v1: 'packages/tsuki/bak/src', v2: 'packages/tsuki/src' }
-
-// These files were already outside their Overview in the frozen v1 archive.
-const archivedOrphans = {
-  cell: ['disabled', 'extra', 'theme'],
-  'image-preview': ['navigation', 'preview-toolbar'],
-  portal: ['controlled-input'],
-}
+const source = 'packages/tsuki/src'
 
 function assert(condition, message) {
   if (!condition) throw new Error(message)
@@ -58,8 +51,7 @@ function isPublicImport(specifier) {
     !path.isAbsolute(specifier) &&
     !specifier.startsWith('@/') &&
     !specifier.startsWith('@ftsukic/tsuki/') &&
-    !specifier.includes('packages/tsuki/') &&
-    !specifier.includes('bak/src')
+    !specifier.includes('packages/tsuki/')
   )
 }
 
@@ -81,12 +73,9 @@ function validateFixture(entry) {
     assert(files.includes(name), entry.id + ': Overview imports missing example ' + name)
   }
 
-  const orphans = entry.version === 'v1' ? (archivedOrphans[entry.component] ?? []) : []
   for (const name of files) {
-    assert(referenced.has(name) || orphans.includes(name), entry.id + ': unused example ' + name)
+    assert(referenced.has(name), entry.id + ': unused example ' + name)
   }
-
-  if (entry.version === 'v1') return
 
   assert(
     fs.readdirSync(fixtureRoot).every((name) => name === 'overview.tsx' || name === 'examples'),
@@ -147,23 +136,20 @@ function validateManifest() {
   const fixturePaths = new Set()
   for (const entry of entries) {
     const { id, component, title, description, version, category, order, fixturePath } = entry
-    assert(Object.hasOwn(sources, version), id + ': unknown version.')
+    assert(version === 'v2', id + ': Playground fixtures must use v2.')
     assert(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(component), id + ': invalid component.')
-    assert(id === (version === 'v2' ? component + '-v2' : component), id + ': invalid version ID.')
+    assert(id === component + '-v2', id + ': invalid version ID.')
     assert(!ids.has(id), 'Duplicate fixture ID: ' + id)
     ids.add(id)
-    assert(
-      categories.includes(category) && (version === 'v2') === (category === 'Tsuki v2'),
-      id + ': invalid category.',
-    )
+    assert(categories.includes(category), id + ': unknown category.')
     assert(Number.isInteger(order) && order >= 0, id + ': invalid order.')
     const position = category + ':' + order
     assert(!positions.has(position), 'Duplicate category order: ' + position)
     positions.add(position)
     assert(title?.trim() && description?.trim(), id + ': supply a title and description.')
     assert(
-      fixturePath === sources[version] + '/' + component + '/__fixtures__/overview.tsx',
-      id + ': fixture path does not match the version and component.',
+      fixturePath === source + '/' + component + '/__fixtures__/overview.tsx',
+      id + ': fixture path does not match the component.',
     )
     fixturePaths.add(fixturePath)
     validateFixture(entry)
@@ -175,23 +161,21 @@ function validateManifest() {
       'Empty category: ' + category,
     )
   }
-  const publicEntry = readSource(path.join(root, sources.v2, 'index.ts'))
+  const publicEntry = readSource(path.join(root, source, 'index.ts'))
   for (const specifier of readImports(publicEntry)) {
     const component = specifier.slice(2)
-    const implementation = path.join(root, sources.v2, component, component + '.tsx')
+    const implementation = path.join(root, source, component, component + '.tsx')
     if (specifier.startsWith('./') && component !== 'theme' && fs.existsSync(implementation)) {
       assert(ids.has(component + '-v2'), 'Missing public component fixture: ' + component)
     }
   }
-  for (const source of Object.values(sources)) {
-    for (const component of fs.readdirSync(path.join(root, source))) {
-      const fixtureRoot = source + '/' + component + '/__fixtures__'
-      if (fs.existsSync(path.join(root, fixtureRoot))) {
-        assert(
-          fixturePaths.has(fixtureRoot + '/overview.tsx'),
-          'Unregistered fixture: ' + fixtureRoot,
-        )
-      }
+  for (const component of fs.readdirSync(path.join(root, source))) {
+    const fixtureRoot = source + '/' + component + '/__fixtures__'
+    if (fs.existsSync(path.join(root, fixtureRoot))) {
+      assert(
+        fixturePaths.has(fixtureRoot + '/overview.tsx'),
+        'Unregistered fixture: ' + fixtureRoot,
+      )
     }
   }
 }
@@ -207,7 +191,6 @@ function renderCatalog() {
       left.order - right.order,
   )
   const imports = []
-  const v2Previews = []
   const rows = []
   for (const [index, entry] of sorted.entries()) {
     const name = 'Overview' + index
@@ -216,18 +199,14 @@ function renderCatalog() {
       0,
       -4,
     )
-    if (entry.version === 'v1') {
-      imports.push('import ' + name + ' from ' + quote(specifier))
-    } else {
-      v2Previews.push(
-        '// eslint-disable-next-line ts/no-require-imports\n' +
-          'const ' +
-          name +
-          ' = require(' +
-          quote(specifier) +
-          ').default as ComponentType',
-      )
-    }
+    imports.push(
+      '// eslint-disable-next-line ts/no-require-imports\n' +
+        'const ' +
+        name +
+        ' = require(' +
+        quote(specifier) +
+        ').default as ComponentType',
+    )
     rows.push(
       [
         '  {',
@@ -244,10 +223,7 @@ function renderCatalog() {
     '',
     ...imports,
     '',
-    '// Metro resolves these previews from v2. The package fixture project typechecks them.',
-    ...v2Previews,
-    '',
-    "export type FixtureVersion = 'v1' | 'v2'",
+    "export type FixtureVersion = 'v2'",
     '',
     'export interface ComponentFixtureEntry {',
     '  Component: ComponentType',

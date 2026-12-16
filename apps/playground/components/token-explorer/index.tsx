@@ -9,13 +9,16 @@ import { RadiusTokens } from './radius-tokens'
 import { SpacingTokens } from './spacing-tokens'
 import { TypographyTokens } from './typography-tokens'
 import type { TokenDetail } from './token-types'
+import { PlaygroundScreen } from '../playground-screen'
 import { ScrollView, StyleSheet, View } from 'react-native'
 
 export default function TokenExplorer() {
   return (
-    <V2Preview>
-      <TokenExplorerContent />
-    </V2Preview>
+    <PlaygroundScreen title="设计令牌">
+      <V2Preview>
+        <TokenExplorerContent />
+      </V2Preview>
+    </PlaygroundScreen>
   )
 }
 
@@ -32,16 +35,17 @@ function TokenExplorerContent() {
   const radii = componentTokens.filter((token) => token.category === 'Radius')
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.semantic.colorBackground }]}>
+    <SafeAreaView
+      edges={['left', 'right', 'bottom']}
+      style={[styles.safeArea, { backgroundColor: theme.semantic.colorBackground }]}
+    >
       <ScrollView contentContainerStyle={styles.content} testID="token-explorer-scroll">
         <View style={styles.intro}>
-          <Text style={styles.title}>Design Tokens</Text>
           <Text style={styles.description}>
-            Browse the current v2 tokens, compare Light and Dark defaults, and copy a public token
-            name.
+            浏览当前主题令牌，对比浅色与深色默认值，并复制公开的 Token 键名。
           </Text>
           <Text style={[styles.count, { color: theme.semantic.colorMuted }]}>
-            {colors.length + componentTokens.length} available tokens
+            共 {colors.length + componentTokens.length} 项令牌
           </Text>
         </View>
         <ColorTokens tokens={colors} />
@@ -88,7 +92,7 @@ function buildColorTokens(
   const names = Object.keys(current.semantic) as (keyof SemanticTokens)[]
   return names.map((name) => ({
     name: `semantic.${name}`,
-    category: 'Semantic color',
+    category: '语义颜色',
     currentValue: current.semantic[name],
     lightValue: light.semantic[name],
     darkValue: dark.semantic[name],
@@ -196,7 +200,6 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { width: '100%', maxWidth: 760, alignSelf: 'center', padding: 20, gap: 24 },
   intro: { gap: 8, paddingTop: 8 },
-  title: { fontSize: 32, lineHeight: 40, fontWeight: '700' },
   description: { fontSize: 15, lineHeight: 22, opacity: 0.72 },
   count: { fontSize: 13, lineHeight: 19 },
 })

@@ -38,7 +38,7 @@ it('shows all ten runtime presets and starts the selected preset through MotionV
   }
 
   await fireEvent.press(screen.getByTestId('motion-preset-fade'))
-  await fireEvent.press(screen.getByText('Play preset'))
+  await fireEvent.press(screen.getByText('播放预设动画'))
 
   expect(timing).toHaveBeenCalledWith(
     1,
@@ -54,10 +54,10 @@ it('applies changed timing parameters to the v2 animation primitive', async () =
     </TsukiProvider>,
   )
 
-  await fireEvent.press(screen.getByLabelText('Increase Duration'))
+  await fireEvent.press(screen.getByLabelText('增大时长'))
   expect(screen.getByText('600 ms')).toBeTruthy()
 
-  await fireEvent.press(screen.getByText('Play'))
+  await fireEvent.press(screen.getByText('播放'))
   expect(timing).toHaveBeenCalledWith(
     1,
     expect.objectContaining({ duration: 600 }),

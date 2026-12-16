@@ -27,12 +27,12 @@ export function SemanticSection({ currentTheme, lightTheme, darkTheme }: Semanti
   return (
     <View style={styles.section} testID="semantic-token-section">
       <View style={styles.heading}>
-        <Text style={styles.title}>Semantic Tokens</Text>
-        <Text style={styles.description}>Resolved values for the current appearance.</Text>
+        <Text style={styles.title}>语义令牌</Text>
+        <Text style={styles.description}>当前外观模式下解析后的令牌值。</Text>
       </View>
       <View style={styles.legend}>
-        <Text style={styles.legendItem}>Current · {currentTheme.scheme}</Text>
-        <Text style={styles.legendItem}>Light / Dark defaults</Text>
+        <Text style={styles.legendItem}>当前 · {currentTheme.scheme}</Text>
+        <Text style={styles.legendItem}>浅色 / 深色默认值</Text>
       </View>
       <View style={styles.tokens}>
         {semanticNames.map((name) => (
@@ -50,20 +50,20 @@ export function SemanticSection({ currentTheme, lightTheme, darkTheme }: Semanti
             <View style={styles.currentRow}>
               <Text style={styles.tokenName}>{name}</Text>
               <ColorValue
-                label="Current"
+                label="当前"
                 value={currentTheme.semantic[name]}
                 testID={`semantic-current-${name}`}
               />
             </View>
             <View style={styles.comparisonRow}>
               <ColorValue
-                label="Light"
-                value={lightTheme?.semantic[name] ?? 'Loading'}
+                label="浅色"
+                value={lightTheme?.semantic[name] ?? '加载中'}
                 testID={`semantic-light-${name}`}
               />
               <ColorValue
-                label="Dark"
-                value={darkTheme?.semantic[name] ?? 'Loading'}
+                label="深色"
+                value={darkTheme?.semantic[name] ?? '加载中'}
                 testID={`semantic-dark-${name}`}
               />
             </View>
@@ -80,7 +80,7 @@ function ColorValue({ label, value, testID }: { label: string; value: string; te
     <View style={styles.colorValue} testID={testID}>
       <View
         style={[styles.swatch, isColor ? { backgroundColor: value } : styles.swatchPending]}
-        accessibilityLabel={`${label} color ${value}`}
+        accessibilityLabel={`${label}颜色 ${value}`}
       />
       <Text style={styles.colorText}>
         {label} {value}

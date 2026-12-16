@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
-import { useToken } from '@ftsukic/tsuki'
+import { useTsukiTheme } from '@ftsukic/tsuki'
 import { useMotionValue } from '@tsuki-v2/motion/useMotionValue'
 import { LabSection } from '../common/lab-screen'
 import { ParameterControl } from '../common/parameter-control'
@@ -9,7 +9,7 @@ import { ResetButton } from '../common/reset-button'
 import { ValueDisplay } from '../common/value-display'
 
 export function SpringLab() {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const [damping, setDamping] = useState(18)
   const [stiffness, setStiffness] = useState(180)
   const [mass, setMass] = useState(1)
@@ -22,29 +22,26 @@ export function SpringLab() {
   const play = () => {
     controller.cancel()
     controller.value.set(0)
-    setStatus('Running to 1')
+    setStatus('正在前往目标值 1')
     controller.animateTo(1, { type: 'spring', damping, stiffness, mass }, (finished) => {
-      setStatus(finished ? 'Complete at 1' : 'Interrupted')
+      setStatus(finished ? '已完成，目标值为 1' : '已中断')
     })
   }
   const reset = () => {
     controller.cancel()
     controller.value.set(0)
-    setStatus('Ready')
+    setStatus('就绪')
   }
 
   return (
-    <LabSection
-      title="Spring"
-      description="Edit physical spring parameters, then replay from the same start value."
-    >
-      <View style={[styles.track, { backgroundColor: token.colorBgLayout }]}>
+    <LabSection title="弹簧动画" description="编辑弹簧物理参数，再从相同起始值重新播放。">
+      <View style={[styles.track, { backgroundColor: token.colorBackground }]}>
         <Animated.View
           style={[styles.dot, { backgroundColor: token.colorPrimary }, animatedStyle]}
         />
       </View>
       <ParameterControl
-        label="Damping"
+        label="阻尼系数"
         value={damping}
         onChange={setDamping}
         min={4}
@@ -52,7 +49,7 @@ export function SpringLab() {
         step={2}
       />
       <ParameterControl
-        label="Stiffness"
+        label="刚度系数"
         value={stiffness}
         onChange={setStiffness}
         min={40}
@@ -60,7 +57,7 @@ export function SpringLab() {
         step={20}
       />
       <ParameterControl
-        label="Mass"
+        label="质量"
         value={mass}
         onChange={setMass}
         min={0.5}
@@ -68,10 +65,10 @@ export function SpringLab() {
         step={0.25}
         decimals={2}
       />
-      <ValueDisplay label="Target / completion" value={status} />
+      <ValueDisplay label="目标值 / 完成状态" value={status} />
       <View style={styles.actions}>
-        <ResetButton label="Play spring" onPress={play} />
-        <ResetButton label="Reset" onPress={reset} />
+        <ResetButton label="播放弹簧动画" onPress={play} />
+        <ResetButton label="重置" onPress={reset} />
       </View>
     </LabSection>
   )

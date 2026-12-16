@@ -1,7 +1,6 @@
 import { createContext, useContext, useState, type PropsWithChildren } from 'react'
-import { TsukiProvider } from '@tsuki-v2/theme/tsuki-provider'
-import type { MotionConfig } from '@tsuki-v2/theme/types'
-import { useDemoTheme } from '../demo-provider'
+import { ConfigProvider } from '@ftsukic/tsuki'
+import type { MotionConfig } from '@ftsukic/tsuki'
 
 export interface LabMotionPolicy extends Required<MotionConfig> {}
 
@@ -19,14 +18,11 @@ const DEFAULT_MOTION: LabMotionPolicy = {
 const InteractionLabContext = createContext<InteractionLabContextValue | null>(null)
 
 export function InteractionLabProvider({ children }: PropsWithChildren) {
-  const { dark } = useDemoTheme()
   const [motion, setMotion] = useState(DEFAULT_MOTION)
 
   return (
     <InteractionLabContext.Provider value={{ motion, setMotion }}>
-      <TsukiProvider scheme={dark ? 'dark' : 'light'} theme={{ motion }}>
-        {children}
-      </TsukiProvider>
+      <ConfigProvider theme={{ motion }}>{children}</ConfigProvider>
     </InteractionLabContext.Provider>
   )
 }

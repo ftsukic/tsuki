@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { useToken } from '@ftsukic/tsuki'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { useTsukiTheme, Text } from '@ftsukic/tsuki'
 import { ChoiceControl } from '../common/choice-control'
 import { LabSection } from '../common/lab-screen'
 import { ParameterControl } from '../common/parameter-control'
@@ -10,25 +10,25 @@ import type { OverlayTransitionConfig } from '@tsuki-v2/overlay/transition/types
 import type { OverlayPhase, OverlayTransitionProgressListener } from '@tsuki-v2/overlay/types'
 
 const CONTENT_PRESETS = [
-  { label: 'Fade', value: 'fade' },
-  { label: 'Scale', value: 'scale' },
-  { label: 'Scale + Fade', value: 'scale-fade' },
-  { label: 'Slide Up', value: 'slide-up' },
-  { label: 'Slide Down', value: 'slide-down' },
-  { label: 'Slide Left', value: 'slide-left' },
-  { label: 'Slide Right', value: 'slide-right' },
-  { label: 'Fade Up', value: 'fade-up' },
-  { label: 'Asymmetric Enter / Exit', value: 'overlay-asymmetric-test' },
+  { label: '淡入淡出', value: 'fade' },
+  { label: '缩放', value: 'scale' },
+  { label: '缩放 + 淡入淡出', value: 'scale-fade' },
+  { label: '向上滑入', value: 'slide-up' },
+  { label: '向下滑出', value: 'slide-down' },
+  { label: '向左滑入', value: 'slide-left' },
+  { label: '向右滑入', value: 'slide-right' },
+  { label: '向上淡入', value: 'fade-up' },
+  { label: '进入 / 退出使用不同动效', value: 'overlay-asymmetric-test' },
 ] as const
 
 const CHANNEL_ANIMATIONS = [
-  { label: 'Timing', value: 'timing' },
-  { label: 'Spring', value: 'spring' },
+  { label: '时序动画', value: 'timing' },
+  { label: '弹簧动画', value: 'spring' },
 ] as const
 
 const MASK_PRESETS = [
-  { label: 'Fade', value: 'fade' },
-  { label: 'None', value: 'none' },
+  { label: '淡入淡出', value: 'fade' },
+  { label: '无', value: 'none' },
 ] as const
 
 type ContentPreset = (typeof CONTENT_PRESETS)[number]['value']
@@ -36,7 +36,7 @@ type ChannelAnimation = (typeof CHANNEL_ANIMATIONS)[number]['value']
 type ProgressState = { progress: number; generation: number }
 
 export function OverlayTransitionLab() {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const { entries, mount, update, unmount, dispatchBack } = useOverlayRuntime()
   const { motion, setMotion } = useInteractionLab()
   const [preset, setPreset] = useState<ContentPreset>('scale-fade')
@@ -51,7 +51,7 @@ export function OverlayTransitionLab() {
   const [contentStiffness, setContentStiffness] = useState(260)
   const [activeId, setActiveId] = useState<number | null>(null)
   const [activePresetState, setActivePresetState] = useState<ContentPreset>('scale-fade')
-  const [status, setStatus] = useState('Ready')
+  const [status, setStatus] = useState('就绪')
   const [progress, setProgress] = useState<Record<string, ProgressState>>({})
   const trackedIds = useRef<number[]>([])
   const presetById = useRef(new Map<number, ContentPreset>())
@@ -107,21 +107,21 @@ export function OverlayTransitionLab() {
   useEffect(() => {
     const entry = entries.find((candidate) => candidate.id === activeId)
     if (entry) {
-      if (entry.phase === 'entering') setStatus('Entering')
-      if (entry.phase === 'entered') setStatus('Entered')
-      if (entry.phase === 'exiting') setStatus('Exiting')
+      if (entry.phase === 'entering') setStatus('进入中')
+      if (entry.phase === 'entered') setStatus('已进入')
+      if (entry.phase === 'exiting') setStatus('退出中')
     } else if (activeId !== null) {
       presetById.current.delete(activeId)
       trackedIds.current = trackedIds.current.filter((id) => id !== activeId)
       setActive(null)
-      setStatus((current) => (current === 'Exiting' ? 'Exit complete' : current))
+      setStatus((current) => (current === '退出中' ? '退出完成' : current))
     }
   }, [activeId, entries])
 
   const closeEntry = (id = activeIdRef.current) => {
     if (id === null || id === undefined) return
     update(id, { visible: false })
-    setStatus('Exiting')
+    setStatus('退出中')
   }
   const closeEntryRef = useRef<(id: number) => void>(() => undefined)
   closeEntryRef.current = (id) => closeEntry(id)
@@ -161,7 +161,7 @@ export function OverlayTransitionLab() {
     if (!forceNew && existing?.phase === 'exiting') {
       update(existing.id, { visible: true })
       setActive(existing.id, presetById.current.get(existing.id) ?? preset)
-      setStatus('Reopening')
+      setStatus('正在重新打开')
       return existing.id
     }
 
@@ -214,7 +214,7 @@ export function OverlayTransitionLab() {
     trackedIds.current.push(id)
     presetById.current.set(id, selectedPreset)
     setActive(id, selectedPreset)
-    setStatus('Entering')
+    setStatus('进入中')
     return id
   }
 
@@ -231,7 +231,7 @@ export function OverlayTransitionLab() {
     if (id === null) return openEntry()
     closeEntry(id)
     nextFrame(() => {
-      if (update(id, { visible: true })) setStatus('Reopening')
+      if (update(id, { visible: true })) setStatus('正在重新打开')
       else openEntry()
     })
   }
@@ -246,7 +246,7 @@ export function OverlayTransitionLab() {
     nextFrame(() => {
       closeEntry(id)
       nextFrame(() => {
-        if (update(id, { visible: true })) setStatus('Reopening')
+        if (update(id, { visible: true })) setStatus('正在重新打开')
         else openEntry()
         nextFrame(() => closeEntry(id))
       })
@@ -278,32 +278,32 @@ export function OverlayTransitionLab() {
 
   return (
     <LabSection
-      title="Overlay Transition Lab"
-      description="These previews use the application's actual Overlay Registry, Host, and MotionValue transition channels."
+      title="浮层过渡动画实验室"
+      description="这些预览通过应用实际使用的浮层注册表、视图宿主和 MotionValue 过渡通道运行。"
     >
       <ChoiceControl
-        label="Content preset"
+        label="内容动效预设"
         options={CONTENT_PRESETS}
         onChange={changePreset}
         testID="overlay-transition-preset"
         value={preset}
       />
       <ChoiceControl
-        label="Mask"
+        label="遮罩"
         options={MASK_PRESETS}
         onChange={setMaskPreset}
         testID="overlay-transition-mask"
         value={maskPreset}
       />
       <ChoiceControl
-        label="Mask animation"
+        label="遮罩动画"
         options={CHANNEL_ANIMATIONS}
         onChange={setMaskAnimation}
         testID="overlay-transition-mask-animation"
         value={maskAnimation}
       />
       <ChoiceControl
-        label="Content animation"
+        label="内容动画"
         options={CHANNEL_ANIMATIONS}
         onChange={setContentAnimation}
         testID="overlay-transition-content-animation"
@@ -311,7 +311,7 @@ export function OverlayTransitionLab() {
       />
       <View style={styles.parameters}>
         <ParameterControl
-          label="Mask duration"
+          label="遮罩时长"
           min={120}
           max={600}
           step={60}
@@ -320,7 +320,7 @@ export function OverlayTransitionLab() {
           onChange={setMaskDuration}
         />
         <ParameterControl
-          label="Content duration"
+          label="内容时长"
           min={120}
           max={600}
           step={60}
@@ -329,7 +329,7 @@ export function OverlayTransitionLab() {
           onChange={setContentDuration}
         />
         <ParameterControl
-          label="Mask damping"
+          label="遮罩阻尼 damping"
           min={12}
           max={36}
           step={2}
@@ -337,7 +337,7 @@ export function OverlayTransitionLab() {
           onChange={setMaskDamping}
         />
         <ParameterControl
-          label="Content damping"
+          label="内容阻尼 damping"
           min={12}
           max={36}
           step={2}
@@ -345,7 +345,7 @@ export function OverlayTransitionLab() {
           onChange={setContentDamping}
         />
         <ParameterControl
-          label="Mask stiffness"
+          label="遮罩刚度 stiffness"
           min={160}
           max={400}
           step={40}
@@ -353,7 +353,7 @@ export function OverlayTransitionLab() {
           onChange={setMaskStiffness}
         />
         <ParameterControl
-          label="Content stiffness"
+          label="内容刚度 stiffness"
           min={160}
           max={400}
           step={40}
@@ -362,61 +362,66 @@ export function OverlayTransitionLab() {
         />
       </View>
       <View style={styles.actions}>
-        <Action label="Open" onPress={() => openEntry()} testID="overlay-transition-open" />
-        <Action label="Close" onPress={() => closeEntry()} testID="overlay-transition-close" />
+        <Action label="已打开" onPress={() => openEntry()} testID="overlay-transition-open" />
+        <Action label="关闭" onPress={() => closeEntry()} testID="overlay-transition-close" />
         <Action
-          label="Enter then close"
+          label="进入后关闭"
           onPress={openThenClose}
           testID="overlay-transition-enter-close"
         />
         <Action
-          label="Close then reopen"
+          label="关闭后重新打开"
           onPress={closeThenReopen}
           testID="overlay-transition-reopen"
         />
+        <Action label="快速序列" onPress={runQuickSequence} testID="overlay-transition-quick" />
         <Action
-          label="Quick sequence"
-          onPress={runQuickSequence}
-          testID="overlay-transition-quick"
-        />
-        <Action
-          label="Add concurrent layer"
+          label="添加并发浮层"
           onPress={addConcurrentEntry}
           testID="overlay-transition-add-layer"
         />
-        <Action label="Dispatch Back" onPress={dispatchBack} testID="overlay-transition-back" />
+        <Action label="分发返回键" onPress={dispatchBack} testID="overlay-transition-back" />
         <Action
-          label={reduced ? 'Reduced Motion: on' : 'Reduced Motion: off'}
+          label={reduced ? '减少动态效果：开启' : '减少动态效果：关闭'}
           onPress={() => setMotion({ ...motion, reducedMotion: reduced ? 'never' : 'always' })}
           testID="overlay-transition-reduced-motion"
         />
       </View>
       <View style={[styles.debug, { borderColor: token.colorBorder }]}>
-        <DebugRow label="Entry ID" value={activeEntry ? String(activeEntry.id) : '—'} />
-        <DebugRow label="Presentation Phase" value={activeEntry?.phase ?? 'hidden'} />
+        <DebugRow label="条目 ID" value={activeEntry ? String(activeEntry.id) : '—'} />
         <DebugRow
-          label="Mask Progress"
-          value={!activeEntry?.mask ? 'not mounted' : progressValue('mask')}
+          label="呈现阶段"
+          testID="overlay-transition-debug-presentation-phase"
+          value={activeEntry?.phase ?? '已隐藏'}
         />
-        <DebugRow label="Content Progress" value={progressValue('content')} />
-        <DebugRow label="Animation Type" value={`${maskAnimation} / ${contentAnimation}`} />
-        <DebugRow label="Animation Generation" value={String(activeEntry?.generation ?? '—')} />
-        <DebugRow label="Completion Status" value={status} />
-        <DebugRow label="Registry Entry Count" value={String(entries.length)} />
+        <DebugRow
+          label="遮罩进度"
+          testID="overlay-transition-debug-mask-progress"
+          value={!activeEntry?.mask ? '未挂载' : progressValue('mask')}
+        />
+        <DebugRow label="内容进度" value={progressValue('content')} />
+        <DebugRow label="动画类型" value={`${maskAnimation} / ${contentAnimation}`} />
+        <DebugRow label="动画代数" value={String(activeEntry?.generation ?? '—')} />
+        <DebugRow label="完成状态" value={status} />
+        <DebugRow
+          label="浮层条目数"
+          testID="overlay-transition-debug-registry-entry-count"
+          value={String(entries.length)}
+        />
       </View>
       <View style={styles.entryList} testID="overlay-transition-entry-list">
         {entries.map((entry) => (
-          <Text key={entry.id} style={[styles.entryText, { color: token.colorTextSecondary }]}>
-            Entry {entry.id}: {entry.phase} (generation {entry.generation})
+          <Text key={entry.id} style={[styles.entryText, { color: token.colorMuted }]}>
+            条目 {entry.id}：{entry.phase}（第 {entry.generation} 代）
           </Text>
         ))}
       </View>
       {activeEntry?.phase === 'exiting' ? (
         <Text
-          style={[styles.hint, { color: token.colorTextSecondary }]}
+          style={[styles.hint, { color: token.colorMuted }]}
           testID="overlay-transition-exit-hint"
         >
-          The entry remains registered and keeps its key until every active channel completes.
+          退出中的条目会保留在注册表中，并在所有动画通道完成前保留其键值。
         </Text>
       ) : null}
     </LabSection>
@@ -426,7 +431,7 @@ export function OverlayTransitionLab() {
 function OverlayMask({ tokenColor, onPress }: { tokenColor: string; onPress: () => void }) {
   return (
     <Pressable
-      accessibilityLabel="Close overlay"
+      accessibilityLabel="关闭浮层"
       accessibilityRole="button"
       onPress={onPress}
       style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(15, 23, 42, 0.55)' }]}
@@ -446,18 +451,18 @@ function OverlayPreviewCard({
   preset: ContentPreset
   onClose: () => void
 }) {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   return (
     <View
       pointerEvents="box-none"
       style={styles.previewLayer}
       testID={`overlay-transition-entry-${entryId}`}
     >
-      <View style={[styles.card, { backgroundColor: token.colorBgContainer }]}>
-        <Text style={[styles.cardTitle, { color: token.colorText }]}>Overlay {entryId}</Text>
-        <Text style={{ color: token.colorTextSecondary }}>Content preset: {preset}</Text>
+      <View style={[styles.card, { backgroundColor: token.colorSurface }]}>
+        <Text style={[styles.cardTitle, { color: token.colorForeground }]}>浮层 {entryId}</Text>
+        <Text style={{ color: token.colorMuted }}>内容动效预设：{preset}</Text>
         <Action
-          label="Close card"
+          label="关闭卡片"
           onPress={onClose}
           testID={`overlay-transition-card-close-${entryId}`}
         />
@@ -466,14 +471,22 @@ function OverlayPreviewCard({
   )
 }
 
-function DebugRow({ label, value }: { label: string; value: OverlayPhase | string }) {
+function DebugRow({
+  label,
+  value,
+  testID,
+}: {
+  label: string
+  value: OverlayPhase | string
+  testID?: string
+}) {
   return (
     <View style={styles.debugRow}>
       <Text style={styles.debugLabel}>{label}</Text>
       <Text
         selectable
         style={styles.debugValue}
-        testID={`overlay-transition-debug-${label.toLowerCase().replaceAll(' ', '-')}`}
+        testID={testID ?? `overlay-transition-debug-${label.toLowerCase().replaceAll(' ', '-')}`}
       >
         {value}
       </Text>
@@ -490,7 +503,7 @@ function Action({
   onPress: () => void
   testID: string
 }) {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   return (
     <Pressable
       accessibilityRole="button"
@@ -498,7 +511,7 @@ function Action({
       style={[styles.action, { backgroundColor: token.colorPrimary }]}
       testID={testID}
     >
-      <Text style={[styles.actionLabel, { color: token.colorTextLightSolid }]}>{label}</Text>
+      <Text style={[styles.actionLabel, { color: token.colorPrimaryForeground }]}>{label}</Text>
     </Pressable>
   )
 }

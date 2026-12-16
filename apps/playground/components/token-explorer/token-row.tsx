@@ -9,6 +9,18 @@ export function TokenRow({ token, sectionID }: { token: TokenDetail; sectionID: 
   const [copyStatus, setCopyStatus] = useState<'copied' | 'failed' | null>(null)
   const swatchColor = token.color ?? token.currentValue
   const isColor = /^#[0-9a-f]{6}$/i.test(swatchColor)
+  const categoryLabel =
+    token.category === '语义颜色'
+      ? '语义颜色'
+      : token.category === 'Typography'
+        ? '字体排版'
+        : token.category === 'Spacing'
+          ? '间距'
+          : token.category === 'Radius'
+            ? '圆角'
+            : token.category === 'Motion'
+              ? '动效'
+              : '组件令牌'
 
   async function copyTokenName() {
     try {
@@ -34,21 +46,21 @@ export function TokenRow({ token, sectionID }: { token: TokenDetail; sectionID: 
                 styles.swatch,
                 { backgroundColor: swatchColor, borderColor: semantic.colorBorder },
               ]}
-              accessibilityLabel={`${token.name} swatch ${swatchColor}`}
+              accessibilityLabel={`${token.name} 色块 ${swatchColor}`}
             />
           )}
           <View style={styles.names}>
             <Text style={styles.name}>{token.name}</Text>
-            <Text style={[styles.category, { color: semantic.colorMuted }]}>{token.category}</Text>
+            <Text style={[styles.category, { color: semantic.colorMuted }]}>{categoryLabel}</Text>
           </View>
         </View>
-        <Text style={styles.currentValue}>Current: {token.currentValue}</Text>
+        <Text style={styles.currentValue}>当前：{token.currentValue}</Text>
       </View>
       <View style={styles.comparison}>
-        <Text style={styles.comparisonText}>Light: {token.lightValue}</Text>
-        <Text style={styles.comparisonText}>Dark: {token.darkValue}</Text>
+        <Text style={styles.comparisonText}>浅色：{token.lightValue}</Text>
+        <Text style={styles.comparisonText}>深色：{token.darkValue}</Text>
         <Pressable
-          accessibilityLabel={`Copy token name ${token.name}`}
+          accessibilityLabel={`复制 Token 名称 ${token.name}`}
           accessibilityRole="button"
           onPress={copyTokenName}
           style={[
@@ -58,11 +70,7 @@ export function TokenRow({ token, sectionID }: { token: TokenDetail; sectionID: 
           testID={`copy-token-${sectionID}-${token.name.replace(/[^a-zA-Z0-9-]/g, '-')}`}
         >
           <Text style={styles.copyLabel}>
-            {copyStatus === 'copied'
-              ? 'Copied'
-              : copyStatus === 'failed'
-                ? 'Copy failed'
-                : 'Copy name'}
+            {copyStatus === 'copied' ? '已复制' : copyStatus === 'failed' ? '复制失败' : '复制名称'}
           </Text>
         </Pressable>
       </View>

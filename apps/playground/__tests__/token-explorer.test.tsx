@@ -15,11 +15,6 @@ jest.mock('../components/v2-preview', () => {
       React.createElement(TsukiProvider, { scheme: 'light' }, children),
   }
 })
-jest.mock('react-native-safe-area-context', () => {
-  const { View } = jest.requireActual('react-native')
-  return { SafeAreaView: View }
-})
-
 afterEach(async () => {
   await cleanup()
   jest.clearAllMocks()
@@ -28,7 +23,7 @@ afterEach(async () => {
 it('lists the existing semantic and component tokens with Light and Dark values', async () => {
   await render(<TokenExplorer />)
 
-  expect(await screen.findByText(/^\d+ available tokens$/)).toBeTruthy()
+  expect(await screen.findByText(/^共 \d+ 项令牌$/)).toBeTruthy()
   expect(screen.getByTestId('color-tokens')).toBeTruthy()
   expect(screen.getByTestId('token-row-color-tokens-semantic.colorPrimary')).toBeTruthy()
   expect(
@@ -43,18 +38,18 @@ it('lists the existing semantic and component tokens with Light and Dark values'
   ).toBeTruthy()
   expect(
     within(screen.getByTestId('token-row-component-tokens-components.Loading.duration')).getByText(
-      'Current: 800 ms',
+      '当前：800 ms',
     ),
   ).toBeTruthy()
   expect(
     within(screen.getByTestId('token-row-component-tokens-components.Toast.duration')).getByText(
-      'Current: 2000 ms',
+      '当前：2000 ms',
     ),
   ).toBeTruthy()
   expect(
     within(
       screen.getByTestId('token-row-component-tokens-components.Dialog.animationDuration'),
-    ).getByText('Current: 200 ms'),
+    ).getByText('当前：200 ms'),
   ).toBeTruthy()
   expect(
     screen.getByTestId('token-row-component-tokens-components.Popup.backgroundColor'),
@@ -65,17 +60,15 @@ it('lists the existing semantic and component tokens with Light and Dark values'
   expect(
     within(
       screen.getByTestId('token-row-component-tokens-components.Dialog.backgroundColor'),
-    ).getByText('Dark: #2E2E30'),
+    ).getByText('深色：#2E2E30'),
   ).toBeTruthy()
   expect(
     within(
       screen.getByTestId('token-row-component-tokens-components.Button.borderRadius'),
-    ).getByText('Current: 8 dp'),
+    ).getByText('当前：8 dp'),
   ).toBeTruthy()
-  expect(screen.getByText('Dark: #3C7EFF')).toBeTruthy()
-  expect(
-    screen.getByText(/Font family, font weight, and letter spacing are not global Theme tokens/),
-  ).toBeTruthy()
+  expect(screen.getAllByText('深色：#3C7EFF').length).toBeGreaterThan(0)
+  expect(screen.getByText(/字体族与字号比例可通过全局主题的 typography 配置/)).toBeTruthy()
 })
 
 it('copies the public token name and reports the result', async () => {
@@ -86,5 +79,5 @@ it('copies the public token name and reports the result', async () => {
   await waitFor(() =>
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith('semantic.colorPrimary'),
   )
-  expect(screen.getByText('Copied')).toBeTruthy()
+  expect(screen.getByText('已复制')).toBeTruthy()
 })

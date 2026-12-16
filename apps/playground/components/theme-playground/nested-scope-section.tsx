@@ -28,10 +28,9 @@ export function NestedScopeSection() {
   return (
     <View style={styles.section} testID="nested-scope-section">
       <View style={styles.heading}>
-        <Text style={styles.title}>Nested Theme Scopes</Text>
+        <Text style={styles.title}>嵌套主题作用域</Text>
         <Text style={styles.description}>
-          The child inherits the parent surface, then the inner scope resets inherited values with
-          inherit=false.
+          子级会继承父级表面色，内部作用域再通过 inherit=false 重置继承值。
         </Text>
       </View>
       <View style={styles.actions}>
@@ -44,9 +43,7 @@ export function NestedScopeSection() {
           ]}
           testID="nested-dynamic-update"
         >
-          <Text style={[styles.actionText, { color: semantic.colorForeground }]}>
-            Update parent theme
-          </Text>
+          <Text style={[styles.actionText, { color: semantic.colorForeground }]}>更新父级主题</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -57,20 +54,18 @@ export function NestedScopeSection() {
           ]}
           testID="nested-reset-theme"
         >
-          <Text style={[styles.actionText, { color: semantic.colorForeground }]}>
-            Restore default theme
-          </Text>
+          <Text style={[styles.actionText, { color: semantic.colorForeground }]}>恢复默认主题</Text>
         </Pressable>
       </View>
       <ConfigProvider theme={parentTheme}>
         <V2ThemeVariables style={styles.scope}>
-          <ScopeCard id="nested-parent" title="Parent theme" />
+          <ScopeCard id="nested-parent" title="父级主题" />
           <ConfigProvider theme={childTheme}>
             <V2ThemeVariables style={styles.scope}>
-              <ScopeCard id="nested-child" title="Child override · inherits parent" />
+              <ScopeCard id="nested-child" title="子级覆盖 · 继承父级" />
               <ConfigProvider theme={resetTheme}>
                 <V2ThemeVariables style={styles.scope}>
-                  <ScopeCard id="nested-inherit-false" title="Inner scope · inherit=false" />
+                  <ScopeCard id="nested-inherit-false" title="内部作用域 · inherit=false" />
                 </V2ThemeVariables>
               </ConfigProvider>
             </V2ThemeVariables>
@@ -90,12 +85,10 @@ function ScopeCard({ id, title }: { id: string; title: string }) {
       </Card.Header>
       <Card.Body>
         <Text style={{ color: theme.semantic.colorPrimary }} testID={`${id}-primary`}>
-          Primary: {theme.semantic.colorPrimary}
+          主色：{theme.semantic.colorPrimary}
         </Text>
-        <Text testID={`${id}-surface`}>Surface: {theme.semantic.colorSurface}</Text>
-        <Text testID={`${id}-card-radius`}>
-          Card radius: {theme.components.Card.borderRadius} dp
-        </Text>
+        <Text testID={`${id}-surface`}>表面色：{theme.semantic.colorSurface}</Text>
+        <Text testID={`${id}-card-radius`}>卡片圆角：{theme.components.Card.borderRadius} dp</Text>
       </Card.Body>
     </Card>
   )

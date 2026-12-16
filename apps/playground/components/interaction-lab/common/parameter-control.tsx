@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native'
-import { Text, useToken } from '@ftsukic/tsuki'
+import { Text, useTsukiTheme } from '@ftsukic/tsuki'
 
 interface ParameterControlProps {
   label: string
@@ -22,7 +22,7 @@ export function ParameterControl({
   decimals = 0,
   suffix = '',
 }: ParameterControlProps) {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const adjust = (direction: -1 | 1) => {
     const next = Math.min(max, Math.max(min, Number((value + step * direction).toFixed(4))))
     onChange(next)
@@ -33,13 +33,13 @@ export function ParameterControl({
       <Text style={styles.label}>{label}</Text>
       <View style={styles.controls}>
         <Pressable
-          accessibilityLabel={'Decrease ' + label}
+          accessibilityLabel={'减小' + label}
           accessibilityRole="button"
           disabled={value <= min}
           onPress={() => adjust(-1)}
           style={[
             styles.stepButton,
-            { backgroundColor: token.colorBgLayout },
+            { backgroundColor: token.colorBackground },
             value <= min && styles.disabled,
           ]}
         >
@@ -50,13 +50,13 @@ export function ParameterControl({
           {suffix}
         </Text>
         <Pressable
-          accessibilityLabel={'Increase ' + label}
+          accessibilityLabel={'增大' + label}
           accessibilityRole="button"
           disabled={value >= max}
           onPress={() => adjust(1)}
           style={[
             styles.stepButton,
-            { backgroundColor: token.colorBgLayout },
+            { backgroundColor: token.colorBackground },
             value >= max && styles.disabled,
           ]}
         >

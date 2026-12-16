@@ -4,8 +4,8 @@ import type { TokenDetail } from './token-types'
 export function SpacingTokens({ tokens }: { tokens: TokenDetail[] }) {
   return (
     <TokenSection
-      title="Spacing"
-      description="Values come from component padding and gap tokens; the current Theme API has no global spacing scale."
+      title="间距"
+      description="数值来自组件内边距和间隔令牌；当前 主题 API 未定义全局间距比例。"
       tokens={tokens}
       testID="spacing-tokens"
     />
