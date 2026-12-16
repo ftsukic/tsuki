@@ -17,7 +17,7 @@
 | `showToolbar`, `title`, `confirmButtonText`, `cancelButtonText` | `PickerProps` | Picker defaults | Configures the shared Picker toolbar. |
 | `className`, `classNames`, `style`, `styles` | Picker semantic props | — | Root utility classes/native style and Picker semantic slot overrides. |
 
-DatePicker inherits the remaining root `ViewProps` and wheel props from `Picker`. It forwards `PickerRef`. In date mode, emitted values use midnight; time mode retains the date portion from the current value and updates its time. Without bounds, the year wheel spans 100 years on either side of the current selection.
+DatePicker inherits the remaining root `ViewProps` and wheel props from `Picker`. It forwards `PickerRef`. In date mode, emitted values use midnight; time mode retains the date portion from the current value and updates its time. Without bounds, the year wheel spans 10 years on either side of the current selection. Explicit bounds retain their full range; the Picker windows large columns so opening a large year range mounts only nearby rows.
 
 ```tsx
 import { DatePicker } from '@ftsukic/tsuki'
@@ -38,3 +38,4 @@ Wrap the component in `Popup` for bottom-sheet presentation. See [Popup composit
 - [Playground Overview](../../../../packages/tsuki/src/date-picker/__fixtures__/overview.tsx)
 - [Date and time modes](../../../../packages/tsuki/src/date-picker/__fixtures__/examples/modes.tsx)
 - [Popup composition](../../../../packages/tsuki/src/date-picker/__fixtures__/examples/popup.tsx)
+- [Large year range](../../../../packages/tsuki/src/date-picker/__fixtures__/examples/large-range.tsx)

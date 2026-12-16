@@ -38,14 +38,14 @@ import type { TextProps, TextVariant } from '@ftsukic/tsuki'
 
 `TextVariant` 与排版类的对应关系如下：
 
-| `TextVariant` | 排版类                     | 说明               |
-| ------------- | -------------------------- | ------------------ |
-| `'body'`      | `text-base`                | 正文，默认值。     |
-| `'body-sm'`   | `text-sm`                  | 较小正文。         |
-| `'label'`     | `text-sm font-medium`      | 中等字重的标签。   |
-| `'caption'`   | `text-xs text-tsuki-muted` | 次要说明文字。     |
-| `'title'`     | `text-xl font-semibold`    | 分区标题。         |
-| `'heading'`   | `text-2xl font-bold`       | 页面或内容大标题。 |
+| `TextVariant` | 排版类                              | 说明               |
+| ------------- | ----------------------------------- | ------------------ |
+| `'body'`      | `text-tsuki-text-body-font-size`    | 正文，默认值。     |
+| `'body-sm'`   | `text-tsuki-text-body-sm-font-size` | 较小正文。         |
+| `'label'`     | `text-tsuki-text-label-font-size`   | 中等字重的标签。   |
+| `'caption'`   | `text-tsuki-text-caption-font-size` | 次要说明文字。     |
+| `'title'`     | `text-tsuki-text-title-font-size`   | 分区标题。         |
+| `'heading'`   | `text-tsuki-text-heading-font-size` | 页面或内容大标题。 |
 
 Text 会将合并后的类名提供给后代。省略 `variant` 时，类名按 `cn(TEXT_BASE_CLASS, textVariants({ variant: 'body' }), parentClassName, className)` 合并，因此父级 `TextClassContext` 可覆盖默认 `'body'` 类。显式传入 `variant` 时，顺序为 `cn(TEXT_BASE_CLASS, parentClassName, textVariants({ variant }), className)`，显式变体会覆盖上下文中冲突的类。当前 `className` 最后合并。
 
@@ -53,7 +53,7 @@ Text 会将合并后的类名提供给后代。省略 `variant` 时，类名按 
 
 ## 主题定制
 
-默认文字颜色来自 `semantic.colorForeground`，`caption` 使用 `semantic.colorMuted`。可通过 `TsukiProvider` 或 `ConfigProvider` 修改语义 token，也可使用 `text-tsuki-primary` 等语义 NativeWind 类。
+默认文字颜色来自 `semantic.colorForeground`，`caption` 使用 `semantic.colorMuted`。`TextThemeTokens` 的默认字号为 `body: 16`、`bodySm: 14`、`label: 14`、`caption: 12`、`title: 20`、`heading: 24`；可通过 `components.Text` 定制，全局 `typography.fontScale` 会按倍率缩放它们。解析后的平台字体族会作用于 Text，显式传入的 `style.fontFamily` 优先。可通过 `TsukiProvider` 或 `ConfigProvider` 修改语义 token，也可使用 `text-tsuki-primary` 等语义 NativeWind 类。
 
 ## 无障碍
 

@@ -24,7 +24,7 @@ export function Example() {
 | `className` / `classNames` | NativeWind classes for the root or named semantic slots. |
 | `style` / `styles` | Native styles for the root or named semantic slots. |
 
-The semantic slots are `root`, `image`, `title`, `description`, and `actions`. `style` applies to the root after `styles.root`; slot styles apply to their matching element. `className` overrides the root classes, while `classNames` can target each slot. Theme colors come from `useTsukiTheme`, so both `TsukiProvider` schemes and nested `ConfigProvider` semantic overrides are applied.
+The semantic slots are `root`, `image`, `title`, `description`, and `actions`. `style` applies to the root after `styles.root`; slot styles apply to their matching element. `className` overrides the root classes, while `classNames` can target each slot. Theme colors come from `useTsukiTheme`, so both `TsukiProvider` schemes and nested `ConfigProvider` semantic overrides are applied. `EmptyThemeTokens` provides `titleFontSize: 18` and `descriptionFontSize: 14`; both follow global typography scaling.
 
 ## Examples
 

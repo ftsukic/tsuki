@@ -37,6 +37,6 @@ Canonical examples：
 | `styles` | `BadgeStyles` | — | Native styles for `root`, `indicator`, and generated text `content`. |
 | Other props | React Native `ViewProps` | — | Forwarded to the root wrapper, including `testID` and accessibility props. |
 
-Badge content uses the theme semantic danger background and primary foreground; its outline uses the surface color. These semantic values follow `TsukiProvider` and `ConfigProvider` light/dark theme scopes. A custom `color` affects only that Badge instance. No Badge-specific component token is exposed.
+Badge content uses the theme semantic danger background and primary foreground; its outline uses the surface color. These semantic values follow `TsukiProvider` and `ConfigProvider` light/dark theme scopes. A custom `color` affects only that Badge instance. `BadgeThemeTokens.fontSize` defaults to `10` and follows the global typography scale.
 
 The indicator is non-interactive and announces numeric or string content as text. Dot mode announces “Notification”. A caller-supplied `accessibilityLabel` is forwarded to the root and used for the indicator label. `style` targets the wrapper in both modes; use `styles.indicator` for the visible badge itself. Generated text uses `styles.content`; custom React nodes retain their own text styling and accessibility behavior.

@@ -75,7 +75,7 @@ import { TabPane, Tabs } from '@ftsukic/tsuki'
 
 ## 主题与动效
 
-组件使用 `colorPrimary`、`colorPrimaryForeground`、`colorMuted`、`colorSurface`、`colorBorder` 和 `colorDanger` 等语义主题色，因此支持 light / dark scheme、`TsukiProvider` 与 `ConfigProvider`。Tabs 没有独立 component token；尺寸与其他局部视觉细节可通过 `styles` 覆盖。
+组件使用 `colorPrimary`、`colorPrimaryForeground`、`colorMuted`、`colorSurface`、`colorBorder` 和 `colorDanger` 等语义主题色，因此支持 light / dark scheme、`TsukiProvider` 与 `ConfigProvider`。`TabsThemeTokens.fontSize` 默认 `14`，`badgeFontSize` 默认 `10`，两者都会随全局 `typography.fontScale` 缩放。其他局部视觉细节可通过 `styles` 覆盖。
 
 line 指示条由 Reanimated SharedValue 驱动，并遵循当前 `ThemeConfig.motion`：关闭动效或 Reduced Motion 生效时立即到达目标。滚动动画也按同一策略开启或关闭。
 

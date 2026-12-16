@@ -49,7 +49,7 @@ export function SavingState() {
 | `gap`      |      `8` | 指示器和说明文字之间的间距。                          |
 | `duration` | `800` ms | 指示器旋转一周的时长，并受 Theme Motion policy 缩放。 |
 
-颜色由 `semantic.colorPrimary`、`semantic.colorMuted` 等语义 token 提供，也可通过 `color` 和 `textColor` 单独设置。NativeWind v4 与 v5 提供 `w-tsuki-loading`、`h-tsuki-loading`、`gap-tsuki-loading-gap`、`text-tsuki-loading-text` 和 `duration-tsuki-loading`。
+`textSize` 会随全局 `typography.fontScale` 缩放。颜色由 `semantic.colorPrimary`、`semantic.colorMuted` 等语义 token 提供，也可通过 `color` 和 `textColor` 单独设置。NativeWind v4 与 v5 提供 `w-tsuki-loading`、`h-tsuki-loading`、`gap-tsuki-loading-gap`、`text-tsuki-loading-text` 和 `duration-tsuki-loading`。
 
 `styles.root` 先于 `style` 应用；`styles.indicator` 设置指示器容器，`styles.text` 设置内部生成的文字。`className` 用于根节点，`classNames` 可分别覆盖 `root`、`indicator`、`text` 插槽。
 

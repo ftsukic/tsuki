@@ -123,7 +123,7 @@ import type { CellProps, CellGroupProps } from '@ftsukic/tsuki'
 | `groupRadius`                 | `12`                       | 内缩分组主体的圆角。        |
 | `disabledOpacity`             | `0.4`                      | 禁用 Cell 的不透明度。      |
 
-颜色使用语义主题值，包括表面、正文、次要文字、危险色标记与按压反馈。NativeWind v4/v5 可通过对应 bridge 使用同一组 token。
+颜色使用语义主题值，包括表面、正文、次要文字、危险色标记与按压反馈。字号和 `lineHeight` / `descriptionLineHeight` 随全局 `typography.fontScale` 缩放；显式设置的 `CellThemeTokens` 字号或行高保留原值。NativeWind v4/v5 可通过对应 bridge 使用同一组 token。
 
 ## 无障碍
 

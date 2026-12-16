@@ -117,6 +117,7 @@ function AppContent() {
 | `backgroundColor`   | `'#111827'` | 提示容器背景色。                       |
 | `textColor`         | `'#f9fafb'` | 提示文字和加载指示器颜色。             |
 | `borderRadius`      | `12`        | 提示容器圆角。                         |
+| `fontSize`          | `14`        | 提示文字字号，并随全局字号倍率缩放。   |
 | `animationDuration` | `180` ms    | 进入和退出过渡时长。                   |
 | `duration`          | `2000` ms   | 普通文字和状态提示的默认自动关闭时长。 |
 

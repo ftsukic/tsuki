@@ -48,12 +48,12 @@ export function EmailField() {
 | `disabled` | `boolean` | `false` | 设置 `editable={false}`，并合并无障碍 disabled 状态；优先于显式 `editable`。 |
 | `bordered` | `boolean` | `true` | 显示带边框、圆角、表面背景和内边距的输入容器；设为 `false` 时使用透明内联容器。 |
 | `error` | `string` | — | 非空时（`bordered` 开启时）使用语义危险色边框，并将错误文字追加到 `accessibilityHint`。 |
-| `prefix` | `ReactNode` | — | TextInput 前方的内容节点。 |
-| `suffix` | `ReactNode` | — | TextInput 后方的内容节点。 |
-| `allowClear` | `boolean \| { clearIcon?: ReactNode }` | `false` | 可编辑且有内容时显示清空按钮；默认使用 `CloseCircleFilled`，对象可自定义清空图标。 |
+| `prefix` | `ReactNode` | — | TextInput 前方的内容节点，包裹在 `flex-row items-center justify-center shrink-0` 容器中并经 `renderTextContent` 安全渲染。 |
+| `suffix` | `ReactNode` | — | TextInput 后方的内容节点（位于清空与显隐按钮之后），容器同样居中且不收缩，可放置图标或可点击按钮。 |
+| `allowClear` | `boolean \| { clearIcon?: ReactNode }` | 单行 `true` / 多行 `false` | 可编辑且有内容时显示清空按钮；默认使用 `CloseCircleFilled`，对象可自定义清空图标。单行默认开启、多行默认关闭，传 `false` 关闭或传 `true`/对象显式开启；`disabled`、`readOnly` 或 `editable={false}` 时不显示。 |
 | `onClear` | `() => void` | — | 清空后调用；按钮同时触发 `onChangeText('')`。 |
 | `visibilityToggle` | `boolean \| { visible?: boolean; onVisibleChange?: (visible: boolean) => void; iconRender?: (visible: boolean) => ReactNode }` | `false` | 显示密码显隐按钮。启用后默认密文；可用 `visible` 和 `onVisibleChange` 受控，也可由组件维护状态。 |
-| `multiline` | `TextInputProps['multiline']` | `false` | 继承的多行模式。启用后有边框容器使用 `min-h-tsuki-input py-2`，不再强制固定高度，输入文字顶部对齐需设置 `textAlignVertical="top"`。 |
+| `multiline` | `TextInputProps['multiline']` | `false` | 继承的多行模式。启用后有边框容器使用 `min-h-tsuki-input py-2`，不再强制固定高度；多行 TextInput 默认 `scrollEnabled`（Android 同时默认 `nestedScrollEnabled`）、去掉原生上下内边距并顶部对齐，超长内容可在输入框内滚动。 |
 | `showCount` | `boolean \| ((info: { count: number; maxLength?: number }) => ReactNode)` | `false` | 在输入框下方右侧显示当前 UTF-16 字符数；存在 `maxLength` 时默认格式为 `count/maxLength`，函数可自定义内容。 |
 | `placeholder` | `string` | — | 继承的占位文字。 |
 | `className` | `string` | — | 根容器的 NativeWind 类名。 |
@@ -62,6 +62,10 @@ export function EmailField() {
 | `styles` | `InputStyles` | — | 根容器、TextInput、前缀/后缀、清空按钮、密码切换按钮和字数 Text 的原生插槽样式。 |
 
 `Input` 的 ref 转发给内部 React Native TextInput。其受控与非受控行为遵循原生 TextInput 的 `value`/`defaultValue` 约定；`showCount` 在受控更新和非受控输入后同步当前长度。多行字数区域位于 TextInput 之外，不会遮挡编辑内容；多行模式默认将文字顶端对齐。
+
+无边框单行模式（`bordered={false}` 且非多行）会使用 `max(24, ceil(Input.fontSize * 1.5))` 作为根容器与 TextInput 的稳定 `minHeight`，避免清空按钮显隐或中英文切换造成行高跳动，同时保持 TextInput `height` 为 `undefined` 并随 `fontScale` 缩放。清空与密码显隐按钮使用 24×24 布局尺寸配合 `hitSlop={6}`（36×36 触控热区）。多行且未开启 `showCount` 时根容器使用 `items-start`，让右侧操作图标停在右上角。
+
+多行且开启 `showCount` 时，根容器使用 `flex-col items-stretch overflow-hidden`，输入区以 `flexGrow: 1, flexShrink: 1, minHeight: 0` 占据计数器上方空间（固定高度时自动钳制并允许内部滚动，无固定高度时保持自然高度），计数区使用 `shrink-0` 固定在右下角，永不被长文本覆盖或挤压。多行 `TextInput` 默认 `scrollEnabled`（外部可显式传 `false`），Android 默认 `nestedScrollEnabled`，样式上移除原生 `paddingTop` / `paddingBottom` 并设置 `alignSelf: stretch`，且不设置固定 `height`。
 
 `allowClear` 按钮位于 TextInput 后、密码显隐按钮前；密码按钮之后才渲染 `suffix`。清空按钮使用 `accessibilityRole="button"` 和 `accessibilityLabel="清除输入"`。密码按钮的无障碍名称随状态显示为“显示密码”或“隐藏密码”。禁用、只读或 `editable={false}` 时密码按钮仍显示为禁用状态。若设置 TextInput 的 `testID`，清空和显隐按钮分别使用 `${testID}-clear` 与 `${testID}-visibility-toggle`。
 
@@ -74,8 +78,27 @@ export function EmailField() {
 | `borderRadius`    | `8`    | `--tsuki-input-border-radius`，输入框圆角。            |
 | `height`          | `44`   | `--tsuki-input-height`，单行输入框高度。               |
 | `disabledOpacity` | `0.4`  | `--tsuki-input-disabled-opacity`，禁用状态的不透明度。 |
+| `fontSize`        | `16`   | 单行输入的字号，并用于 iOS 垂直居中补偿。              |
+| `countFontSize`   | `12`   | 字数计数器字号。                                       |
 
 背景、边框和文字颜色使用 `semantic.colorSurface`、`semantic.colorBorder`、`semantic.colorForeground` 与 `semantic.colorMuted`。多行模式仍使用 `height` token 作为最小高度类的基础值。
+
+单行 iOS 输入会根据字号与设计高度设置上下内边距并移除标准 RN `lineHeight` 补偿；Android 继续使用 `textAlignVertical="center"` 和 `includeFontPadding={false}`。可通过 `TsukiProvider` 或 `ConfigProvider` 的 `theme.singleLineTextInput` 注入自定义输入组件：
+
+```tsx
+<ConfigProvider
+  theme={{
+    singleLineTextInput: {
+      Component: NativeSingleLineTextInput,
+      mode: 'native-single-line',
+    },
+  }}
+>
+  <Input placeholder="使用宿主原生单行输入框" />
+</ConfigProvider>
+```
+
+`native-single-line` 模式不会叠加 RN iOS 字号补偿，并接收内联字体、字号、颜色、高度、占位符颜色与布局样式。默认的 `rn-text-input` 模式使用标准 RN 单行路径。多行 `Input` 始终使用 RN TextInput，不受该适配器影响。
 
 ## 无障碍
 

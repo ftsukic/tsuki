@@ -68,6 +68,7 @@ function ProfilePanel() {
 | `keyboardAvoiding` | `boolean` | `false` | 是否将可用面板区域移到软键盘上方。 |
 | `safeAreaInsetTop` | `boolean` | `false` | 为 `top`、`left`、`right` 位置添加顶部安全区域间距。 |
 | `safeAreaInsetBottom` | `boolean` | `false` | 仅为 `bottom` 位置添加底部安全区域间距。 |
+| `safeAreaPlacement` | `'content' \| 'wrapper'` | `'content'` | 选择底部间距位于面板内容内或外层 wrapper；`wrapper` 适合悬浮卡片。 |
 | `initialFocusRef`, `returnFocusRef` | `RefObject<ComponentRef<typeof View> \| null>` | — | 打开和关闭时可选的无障碍焦点目标。 |
 | `className`, `style` | `string`, `StyleProp<ViewStyle>` | — | 设置可见面板，即 `container` 槽位。 |
 | `classNames` | `PopupClassNames` | — | `root`、`mask`、`wrapper`、`container` 的 NativeWind 类。 |
@@ -128,7 +129,7 @@ function SwipeSheet() {
 
 ## 安全区域与键盘
 
-`safeAreaInsetTop` 只对 `top`、`left`、`right` 生效；`safeAreaInsetBottom` 只对 `bottom` 生效，不应用于 `left` 或 `right`。对应的安全区域间距位于面板内部，因此面板背景会延伸到该区域。键盘可见时会抑制底部安全区域间距。
+`safeAreaInsetTop` 只对 `top`、`left`、`right` 生效；`safeAreaInsetBottom` 只对 `bottom` 生效，不应用于 `left` 或 `right`。底部间距默认位于面板内部，因此面板背景会延伸到该区域；`safeAreaPlacement="wrapper"` 会把它移到面板外。键盘可见时会抑制底部安全区域间距。
 
 `keyboardAvoiding` 默认关闭。iOS 使用 React Native `KeyboardAvoidingView`；Android 会测量根容器的窗口位置与键盘边界，若系统已缩小窗口则不会重复偏移。启用 `scrollable` 后，内部 ScrollView 使用 `keyboardShouldPersistTaps="handled"`。
 

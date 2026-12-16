@@ -13,7 +13,7 @@
 | `onConfirm` | `(values, options) => void` | — | Called by the confirm toolbar action or `PickerRef.confirm()`. |
 | `onCancel` | `() => void` | — | Called by the cancel toolbar action or `PickerRef.cancel()`. |
 | `itemHeight` | `number` | `44` | Height of each wheel option in points. |
-| `visibleItemCount` | `number` | `3` | Visible rows. The value is normalized to a positive odd number. |
+| `visibleItemCount` | `number` | `5` | Visible rows (220px at the default 44px item height). The value is normalized to a positive odd number. |
 | `showToolbar` | `boolean` | `true` | Shows cancel, title, and confirm actions. |
 | `title` | `ReactNode` | — | Optional toolbar title. |
 | `className` | `string` | — | Utility classes for the root. |
@@ -23,7 +23,7 @@
 
 Picker inherits React Native `ViewProps` for the root, except `children`, `style`, and `className`, which it owns. `PickerRef` exposes `confirm()`, `cancel()`, `getSelectedValues()`, and `getSelectedOptions()`. Option buttons expose selected and disabled accessibility states. Each wheel is a snapping scroll view.
 
-`className` and `style` target the root. `classNames` and `styles` target semantic slots; selected and disabled variants are applied after the base option slot. Defaults use Tsuki semantic colors and adapt to light and dark themes.
+`className` and `style` target the root. `classNames` and `styles` target semantic slots; selected and disabled variants are applied after the base option slot. Defaults use Tsuki semantic colors and adapt to light and dark themes. The selected wheel row uses a pair of hairline rules and surrounding rows fade against the elevated surface. Large columns render a small scrolling window while preserving the full scroll range. `PickerThemeTokens.itemFontSize` and `toolbarFontSize` both default to `14` and follow global typography scaling.
 
 ```tsx
 import { Picker } from '@ftsukic/tsuki'

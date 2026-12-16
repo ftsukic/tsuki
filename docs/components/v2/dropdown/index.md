@@ -27,7 +27,7 @@
 | `classNames` / `styles` | `DropdownClassNames` / `DropdownStyles` | — | Semantic slots: `root`, `content`, `list`, `item`, `label`, `description`, `icon`, `extra`, `empty`, and `divider`. |
 | `testID` | `string` | — | Test identifier for the trigger anchor wrapper. |
 
-The trigger wrapper accepts `root` styling; the native `style` applies after `styles.root`. `content` styles the elevated panel and `list` styles the internal `ScrollView`. Option labels and primitive slot content are rendered inside Tsuki `Text`; custom JSX remains responsible for its own text styling. The trigger uses the button role and expanded state, while rows use the menuitem role with selected and disabled state. Theme colors use shared Tsuki semantic tokens and adapt to light and dark schemes. There are no Dropdown-specific theme tokens.
+The trigger wrapper accepts `root` styling; the native `style` applies after `styles.root`. `content` styles the elevated panel and `list` styles the internal `ScrollView`. Option labels and primitive slot content are rendered inside Tsuki `Text`; custom JSX remains responsible for its own text styling. The trigger uses the button role and expanded state, while rows use the menuitem role with selected and disabled state. Theme colors use shared Tsuki semantic tokens and adapt to light and dark schemes. `DropdownThemeTokens` provides `labelFontSize: 14`, `descriptionFontSize: 12`, and `emptyFontSize: 14`, all scaled by the global typography setting.
 
 ```tsx
 import { Dropdown, Text } from '@ftsukic/tsuki'

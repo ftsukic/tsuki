@@ -60,7 +60,7 @@ Tooltip 使用非模态浮层过渡，气泡本身不可交互。默认不渲染
 
 ## 样式与主题
 
-Tooltip 气泡通过语义类使用前景色背景和背景色文字，可通过 `classNames` 或 `styles` 覆盖 `root`、`content`、`text` 三个槽位。`className` 与 `style` 作用于触发容器。组件没有独立的 Component Token。
+Tooltip 气泡通过语义类使用前景色背景和背景色文字，可通过 `classNames` 或 `styles` 覆盖 `root`、`content`、`text` 三个槽位。`className` 与 `style` 作用于触发容器。`TooltipThemeTokens.fontSize` 默认 `12`，并随全局字号倍率缩放。
 
 ## 无障碍
 

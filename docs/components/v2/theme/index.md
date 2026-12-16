@@ -1,6 +1,6 @@
 # Theme v2
 
-Tsuki v2 Theme 是一组轻量级的 scheme、semantic color 和 component layout token。组件和 Theme API 从 `@ftsukic/tsuki` 根入口导入。应用管理 System / Light / Dark 选择，并把已解析的 `light` 或 `dark` scheme 传给 `TsukiProvider`。
+Tsuki v2 Theme 提供 scheme、semantic color、component layout token 和全局字体配置。组件和 Theme API 从 `@ftsukic/tsuki` 根入口导入。应用管理 System / Light / Dark 选择，并把已解析的 `light` 或 `dark` scheme 传给 `TsukiProvider`。
 
 ```tsx
 import { Button, TsukiProvider } from '@ftsukic/tsuki'
@@ -51,10 +51,48 @@ import { Button, ConfigProvider } from '@ftsukic/tsuki'
 </ConfigProvider>
 ```
 
+## 平台字体与字号缩放
+
+`ThemeConfig.typography` 接受单值或按平台配置的 `fontScale` 与 `fontFamily`。平台键包括 `ios`、`android`、`web`、`harmony` 和 `default`；未配置当前平台时回退到 `default`，再回退到父级主题。默认 `fontScale` 为 `1`，未配置 `fontFamily` 时沿用系统字体。
+
+```tsx
+<TsukiProvider
+  theme={{
+    typography: {
+      fontScale: { ios: 1.1, android: 1, web: 1, harmony: 1, default: 1 },
+      fontFamily: { ios: 'My iOS Font', android: 'My Android Font', default: 'My App Font' },
+    },
+  }}
+>
+  <App />
+</TsukiProvider>
+```
+
+全局 `fontScale` 按倍率缩放所有组件字号和随字号变化的行高，结果四舍五入到一位小数。`theme.components.<Component>` 中显式提供的字号或行高 token 保留原值，不再重复缩放。`Avatar.fontScale` 默认跟随全局倍率，也可以在 `components.Avatar.fontScale` 单独覆盖。嵌套 `ConfigProvider` 可只改倍率或字体族，其他平台值继续继承。
+
+`Text`、`renderTextContent`、`Input` 和 `SearchBar` 使用解析后的 `fontFamily`；显式原生文字样式优先。宿主可用 `singleLineTextInput` 注入单行输入组件：
+
+```tsx
+<ConfigProvider
+  theme={{
+    singleLineTextInput: {
+      Component: NativeSingleLineTextInput,
+      mode: 'native-single-line',
+    },
+  }}
+>
+  <Input placeholder="单行输入" />
+</ConfigProvider>
+```
+
+`native-single-line` 模式不叠加 RN TextInput 的 iOS 字号补偿，组件会传入内联布局、颜色、字体、字号、高度和占位符颜色。`mode: 'rn-text-input'`（默认）保留 RN 单行对齐策略；多行 `Input` 始终使用标准 RN `TextInput`。
+
 真实类型允许的顶层字段如下：
 
 ```ts
 interface ThemeConfig {
+  typography?: ThemeTypographyConfig
+  singleLineTextInput?: SingleLineTextInputAdapter
   semantic?: Partial<SemanticTokens>
   motion?: MotionConfig
   components?: {
@@ -72,8 +110,31 @@ interface ThemeConfig {
     Toast?: Partial<ToastThemeTokens>
     Input?: Partial<InputThemeTokens>
     Surface?: Partial<SurfaceThemeTokens>
+    Text?: Partial<TextThemeTokens>
+    SearchBar?: Partial<SearchBarThemeTokens>
+    Segmented?: Partial<SegmentedThemeTokens>
+    Picker?: Partial<PickerThemeTokens>
+    Tag?: Partial<TagThemeTokens>
+    Tabs?: Partial<TabsThemeTokens>
+    Dropdown?: Partial<DropdownThemeTokens>
+    Empty?: Partial<EmptyThemeTokens>
+    Badge?: Partial<BadgeThemeTokens>
+    Tooltip?: Partial<TooltipThemeTokens>
+    Calendar?: Partial<CalendarThemeTokens>
   }
   inherit?: boolean
+}
+
+type PlatformValue<T> = T | Partial<Record<'ios' | 'android' | 'web' | 'harmony' | 'default', T>>
+
+interface ThemeTypographyConfig {
+  fontScale?: PlatformValue<number>
+  fontFamily?: PlatformValue<string>
+}
+
+interface SingleLineTextInputAdapter {
+  Component: React.ComponentType<TextInputProps>
+  mode?: 'native-single-line' | 'rn-text-input'
 }
 
 interface MotionConfig {
@@ -173,9 +234,9 @@ Component Token 按组件归组。数值单位为 React Native layout points；`
 
 | Component | Token | Default |
 | --- | --- | --- |
-| Button | `borderRadius: 8`, `height: 44`, `disabledOpacity: 0.4` | — |
+| Button | `borderRadius: 8`, `height: 44`, `disabledOpacity: 0.4`, `contentFontSizeSmall: 14`, `contentFontSize: 14`, `contentFontSizeLarge: 14` | — |
 | Checkbox | `size: 20`, `borderRadius: 6`, `gap: 8`, `groupGap: 12`, `disabledOpacity: 0.4`, `animationDuration: 160` | — |
-| Input | `borderRadius: 8`, `height: 44`, `disabledOpacity: 0.4` | — |
+| Input | `borderRadius: 8`, `height: 44`, `disabledOpacity: 0.4`, `fontSize: 16`, `countFontSize: 12` | — |
 | Divider | `thickness` | `StyleSheet.hairlineWidth` |
 | Surface | `borderRadius: 12`, `padding: 16`, `borderWidth` | `StyleSheet.hairlineWidth` |
 | Card | `borderRadius: 12`, `padding: 16`, `headerPadding: 16`, `bodyPadding: 16`, `footerPadding: 16`, `gap: 0` | — |
@@ -183,15 +244,27 @@ Component Token 按组件归组。数值单位为 React Native layout points；`
 | Cell | `fontSize: 14`, `largeFontSize: 16`, `descriptionFontSize: 12`, `lineHeight: 22`, `descriptionLineHeight: 18`, `iconSize: 16` | — |
 | Cell | `gap: 8`, `verticalGap: 6`, `titleExtraGap: 4`, `valueExtraGap: 4`, `dividerWidth` | `StyleSheet.hairlineWidth` |
 | Cell | `groupTitlePaddingHorizontal: 16`, `groupTitlePaddingVertical: 10`, `groupInsetMarginHorizontal: 16`, `groupRadius: 12`, `disabledOpacity: 0.4` | — |
-| Dialog | `width: 320`, `borderRadius: 12`, `titleFontSize: 16`, `messageFontSize: 14`, `contentPadding: 20`, `buttonHeight: 48`, `animationDuration: 200` | `backgroundColor`: `#ffffff` / `#1f2937`; `overlayColor`: `rgba(0, 0, 0, 0.45)` |
-| ActionSheet | `borderRadius: 16`, `itemMinHeight: 52`, `cancelGap: 8`, `animationDuration: 240` | `backgroundColor`: `#ffffff` / `#1f2937` |
+| Dialog | `width: 320`, `borderRadius: 12`, `titleFontSize: 16`, `messageFontSize: 14`, `contentPadding: 20`, `buttonHeight: 48`, `animationDuration: 200`, pill button and footer tokens | `backgroundColor`: `#ffffff` / `#2e2e30`; `overlayColor`: `rgba(0, 0, 0, 0.45)` |
+| ActionSheet | `borderRadius: 16`, `itemMinHeight: 52`, `cancelGap: 8`, `animationDuration: 240`, `titleFontSize: 16`, `descriptionFontSize: 14`, `actionFontSize: 16`, `contentFontSize: 16` | `backgroundColor`: `#ffffff` / `#2e2e30` |
 | Loading | `size: 24`, `textSize: 13`, `gap: 8`, `duration: 800` | — |
 | Popup | `borderRadius: 16`, `animationDuration: 240` | `backgroundColor`: `#ffffff` / `#1f2937`; `overlayColor`: `rgba(0, 0, 0, 0.45)` |
 | Radio | `size: 20`, `dotSize: 10`, `borderRadius: 6`, `gap: 8`, `groupGap: 12`, `disabledOpacity: 0.4`, `animationDuration: 160` | — |
 | Switch | `width: 44`, `height: 24`, `thumbInset: 2`, `disabledOpacity: 0.4`, `animationDuration: 180` | `inactiveColor`: `#d1d5db` / `#4b5563`; `thumbColor`: `#ffffff` |
-| Toast | `borderRadius: 12`, `animationDuration: 180`, `duration: 2000` | `backgroundColor`: `#111827`; `textColor`: `#f9fafb` |
+| Toast | `borderRadius: 12`, `animationDuration: 180`, `duration: 2000`, `fontSize: 14` | `backgroundColor`: `#111827`; `textColor`: `#f9fafb` |
+| Avatar | `fontScale: 1` | 字号倍率默认跟随全局 `fontScale`。 |
+| Text | `bodyFontSize: 16`, `bodySmFontSize: 14`, `labelFontSize: 14`, `captionFontSize: 12`, `titleFontSize: 20`, `headingFontSize: 24` | — |
+| SearchBar | `fontSize: 16`, `cancelFontSize: 14` | — |
+| Segmented | `smallFontSize: 12`, `fontSize: 14`, `largeFontSize: 14` | — |
+| Picker | `itemFontSize: 14`, `toolbarFontSize: 14` | — |
+| Tag | `fontSizeSmall: 11`, `fontSize: 12`, `fontSizeLarge: 14` | 行高随字号动态计算。 |
+| Tabs | `fontSize: 14`, `badgeFontSize: 10` | — |
+| Dropdown | `labelFontSize: 14`, `descriptionFontSize: 12`, `emptyFontSize: 14` | — |
+| Empty | `titleFontSize: 18`, `descriptionFontSize: 14` | — |
+| Badge | `fontSize: 10` | — |
+| Tooltip | `fontSize: 12` | — |
+| Calendar | `headingFontSize: 16`, `weekdayFontSize: 12`, `dayFontSize: 14`, `navigationFontSize: 22` | — |
 
-当前模型在十四组 Component Token 中共定义 84 个值，支持覆盖语义颜色、组件尺寸、分组布局、浮层时序与表面样式及 Motion policy；API 未定义全局字体族、间距比例或圆角比例 token map。
+字号 token 也可通过 NativeWind 类访问，例如 `text-tsuki-text-body-font-size`、`text-tsuki-searchbar-font-size` 和 `text-tsuki-calendar-day-font-size`。`serializeTheme()` 将尺寸值写为 `px`、时长写为 `ms`，`disabledOpacity` 与 `fontScale` 保持无单位数值。
 
 ## NativeWind 集成
 
@@ -240,7 +313,7 @@ PostCSS 使用 `@tailwindcss/postcss`，Metro 使用 `withNativewind`。在 `met
 
 ## `serializeTheme()` 与 `renderThemeScope`
 
-公开 helper `serializeTheme(theme)` 会将全部 Semantic Token 和 Component Token 序列化为 CSS 变量，例如 `colorPrimary` 会生成 `--tsuki-color-primary`，`Button.borderRadius` 会生成 `--tsuki-button-border-radius`。`disabledOpacity`（Button、Input、Cell、Checkbox、Radio、Switch）保持无单位数值；`animationDuration`（Dialog、ActionSheet、Popup、Toast、Checkbox、Radio、Switch）以及 `duration`（Loading、Toast）使用 `ms`；其他数值 token 使用 `px`。Motion policy 不会被序列化。
+公开 helper `serializeTheme(theme)` 会将全部 Semantic Token 和 Component Token 序列化为 CSS 变量，例如 `colorPrimary` 会生成 `--tsuki-color-primary`，`Button.borderRadius` 会生成 `--tsuki-button-border-radius`。`disabledOpacity` 和 `fontScale` 保持无单位数值；`animationDuration`（Dialog、ActionSheet、Popup、Toast、Checkbox、Radio、Switch）以及 `duration`（Loading、Toast）使用 `ms`；其他数值 token 使用 `px`。Motion policy 不会被序列化。
 
 将 `renderThemeScope` 传给 `TsukiProvider`，可在根树（`kind: 'root'`）、嵌套 `ConfigProvider` scope（`kind: 'scope'`）和 `OverlayHost` Portal（`kind: 'overlay'`）注入变量：
 

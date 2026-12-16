@@ -59,4 +59,4 @@ import { Tag } from '@ftsukic/tsuki'
 
 Tag 读取当前 `TsukiProvider` 或 `ConfigProvider` 的语义色，因此支持 light/dark scheme 和局部语义 token 覆盖。`primary`、`success`、`warning`、`danger`、`neutral` 分别映射到 `colorPrimary`、`colorSuccess`、`colorWarning`、`colorDanger`、`colorMuted`；`soft` 使用对应颜色的半透明背景，`outline` 使用透明背景和语义色边框。
 
-Tag 没有独立的 component token。尺寸、间距和形状由组件样式定义；需要调整单个标签时使用 `style`、`styles`、`className` 或 `classNames`。
+Tag 提供 `fontSizeSmall: 11`、`fontSize: 12` 和 `fontSizeLarge: 14` 三个字号 token。Token 会同步驱动字号和动态行高；全局 `typography.fontScale` 同样会缩放它们。尺寸、间距、颜色和形状仍可通过 `style`、`styles`、`className` 或 `classNames` 覆盖。

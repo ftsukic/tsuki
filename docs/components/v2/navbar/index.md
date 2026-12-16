@@ -45,7 +45,7 @@ Other React Native `ViewProps` are forwarded to the root. `children` is not rend
 
 `style` applies to the root and takes precedence over `styles.root`. For other named slots, set the corresponding property in `styles`. `classNames` overrides default slot classes; root `className` has priority over `classNames.root`.
 
-The component uses semantic background, foreground, muted, primary, and border colors, so it follows light and dark themes from `TsukiProvider` and `ConfigProvider`. The built-in back icon and text use the semantic foreground color. `NavbarThemeTokens` can customize `height`, `horizontalPadding`, `titleFontSize`, `subtitleFontSize`, `actionFontSize`, and `iconSize` through `theme.components.Navbar`.
+The component uses semantic background, foreground, muted, primary, and border colors, so it follows light and dark themes from `TsukiProvider` and `ConfigProvider`. The built-in back icon and text use the semantic foreground color. `NavbarThemeTokens` can customize `height`, `horizontalPadding`, `titleFontSize`, `subtitleFontSize`, `actionFontSize`, and `iconSize` through `theme.components.Navbar`; its text sizes follow global `typography.fontScale` unless explicitly overridden.
 
 For a compact circular icon action on the right, use `Button` with `shape="circle"`, an `icon`, and an accessibility label. `size="small"` renders 36×36; set `style={{ width: 32, height: 32 }}` to match a 32×32 design, or use `size="medium"` for 44×44.
 
