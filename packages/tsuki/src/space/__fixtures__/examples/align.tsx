@@ -1,6 +1,6 @@
 /**
- * @title Alignment
- * @description Centers children with different heights along the cross axis.
+ * @title 对齐方式
+ * @description 沿交叉轴居中对齐不同高度的子元素。
  */
 import { Space, Surface, Text } from '@ftsukic/tsuki'
 

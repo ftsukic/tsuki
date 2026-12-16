@@ -1,6 +1,6 @@
 /**
- * @title Theme
- * @description Overrides checkbox size, spacing, and the primary semantic color.
+ * @title 主题
+ * @description 覆盖复选框尺寸、间距和语义主色。
  */
 import { Checkbox, CheckboxGroup, ConfigProvider, Space } from '@ftsukic/tsuki'
 
@@ -13,12 +13,12 @@ export default function Theme() {
       }}
     >
       <Space direction="vertical" gap={16}>
-        <Checkbox defaultChecked>Standalone</Checkbox>
+        <Checkbox defaultChecked>独立复选框</Checkbox>
         <CheckboxGroup
           defaultValue={['email']}
           options={[
-            { value: 'email', label: 'Email' },
-            { value: 'push', label: 'Push' },
+            { value: 'email', label: '邮件通知' },
+            { value: 'push', label: '推送通知' },
           ]}
         />
       </Space>

@@ -1,6 +1,6 @@
 /**
- * @title Cancel and dismissal
- * @description Provides a separate cancel row and allows dismissing from the mask.
+ * @title 取消与关闭
+ * @description 展示独立的取消行，并支持点击遮罩关闭。
  */
 import { useRef, useState } from 'react'
 import type { ActionSheetAction } from '@ftsukic/tsuki'
@@ -57,11 +57,11 @@ export default function Cancel() {
       <ActionSheet
         visible={visible}
         onVisibleChange={handleVisibleChange}
-        title="Choose a destination"
+        title="选择目标位置"
         cancelText={showCancel ? '保留编辑' : null}
         actions={[
-          { name: 'Move to archive', onPress: recordAction },
-          { name: 'Move to trash', onPress: recordAction },
+          { name: '移至归档', onPress: recordAction },
+          { name: '移至废纸篓', onPress: recordAction },
         ]}
       />
     </View>

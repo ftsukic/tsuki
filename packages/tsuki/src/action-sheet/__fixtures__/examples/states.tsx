@@ -1,6 +1,6 @@
 /**
- * @title Action states
- * @description Shows disabled, loading, custom color, and destructive actions.
+ * @title 操作状态
+ * @description 展示禁用、加载、自定义颜色和危险操作。
  */
 import { ActionSheet, Button, Text, useTsukiTheme } from '@ftsukic/tsuki'
 import { View } from 'react-native'
@@ -14,23 +14,23 @@ export default function States() {
   return (
     <View style={{ gap: 12, alignItems: 'flex-start' }}>
       <Button variant="outlined" onPress={() => setVisible(true)}>
-        Show action states
+        显示操作状态
       </Button>
       <Text>最近选择：{lastAction}</Text>
       <ActionSheet
         visible={visible}
         onVisibleChange={setVisible}
-        title="Upload status"
+        title="上传状态"
         actions={[
           {
-            name: 'Upload complete',
+            name: '上传完成',
             color: semantic.colorSuccess,
             onPress: (action) => setLastAction(String(action.name)),
           },
-          { name: 'Uploading', loading: true },
-          { name: 'Unavailable action', disabled: true },
+          { name: '正在上传', loading: true },
+          { name: '暂不可用', disabled: true },
           {
-            name: 'Delete local copy',
+            name: '删除本地副本',
             destructive: true,
             onPress: (action) => setLastAction(String(action.name)),
           },

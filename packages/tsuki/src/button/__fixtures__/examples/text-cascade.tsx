@@ -1,6 +1,6 @@
 /**
- * @title Text Cascade
- * @description Compares inherited button text styling with an explicit Text variant and class.
+ * @title 文本样式继承
+ * @description 比较按钮继承的文字样式与显式设置的 Text 变体和类名。
  */
 
 import { Button, Text } from '@ftsukic/tsuki'

@@ -1,6 +1,6 @@
 /**
- * @title Basic actions
- * @description Opens a rounded bottom ActionSheet and selects an action.
+ * @title 基础操作
+ * @description 打开圆角底部操作面板并选择一项操作。
  */
 import { ActionSheet, Button, Text } from '@ftsukic/tsuki'
 import { View } from 'react-native'
@@ -12,25 +12,25 @@ export default function Basic() {
 
   return (
     <View style={{ gap: 12, alignItems: 'flex-start' }}>
-      <Button onPress={() => setVisible(true)}>Choose an action</Button>
+      <Button onPress={() => setVisible(true)}>选择操作</Button>
       <Text>最近选择：{lastAction}</Text>
       <ActionSheet
         visible={visible}
         onVisibleChange={setVisible}
-        title="Share item"
+        title="分享项目"
         actions={[
           {
-            name: 'Copy link',
+            name: '复制链接',
             onPress: (action, index) =>
               setLastAction('第' + (index + 1) + '项：' + String(action.name)),
           },
           {
-            name: 'Send to a friend',
+            name: '发送给好友',
             onPress: (action, index) =>
               setLastAction('第' + (index + 1) + '项：' + String(action.name)),
           },
           {
-            name: 'Save to files',
+            name: '保存到文件',
             onPress: (action, index) =>
               setLastAction('第' + (index + 1) + '项：' + String(action.name)),
           },

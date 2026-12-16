@@ -1,6 +1,6 @@
 /**
- * @title Nested Text
- * @description Keeps nested Text styling inside the button content context.
+ * @title 嵌套文本
+ * @description 在按钮内容区域中保留嵌套 Text 的样式。
  */
 
 import { Button, Text } from '@ftsukic/tsuki'

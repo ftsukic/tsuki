@@ -1,6 +1,6 @@
 /**
- * @title Controlled Visibility
- * @description Keeps visibility in the owner and receives mask or Back close requests.
+ * @title 受控显示
+ * @description 由外部管理显示状态，并接收遮罩或返回键触发的关闭请求。
  */
 import { useState } from 'react'
 import { Button, Popup, Text } from '@ftsukic/tsuki'
@@ -18,8 +18,8 @@ export default function ControlledPopup() {
 
   return (
     <>
-      <Button onPress={() => setVisible(true)}>Show controlled Popup</Button>
-      <Text>Close requests: {requestCount}</Text>
+      <Button onPress={() => setVisible(true)}>打开受控面板</Button>
+      <Text>关闭请求：{requestCount}</Text>
       <Popup
         visible={visible}
         onVisibleChange={(nextVisible) => {
@@ -28,12 +28,12 @@ export default function ControlledPopup() {
         }}
       >
         <View style={{ gap: 12, padding: 20 }}>
-          <Text className="text-lg font-semibold">The parent owns visible.</Text>
-          <Text>Close requests received: {requestCount}</Text>
+          <Text className="text-lg font-semibold">显示状态由父组件管理。</Text>
+          <Text>收到的关闭请求：{requestCount}</Text>
           <Button variant="outlined" onPress={() => setAcceptRequests((value) => !value)}>
-            {acceptRequests ? 'Reject close requests' : 'Accept close requests'}
+            {acceptRequests ? '拒绝关闭请求' : '接受关闭请求'}
           </Button>
-          <Button onPress={requestClose}>Request close</Button>
+          <Button onPress={requestClose}>请求关闭</Button>
         </View>
       </Popup>
     </>

@@ -1,6 +1,6 @@
 /**
- * @title Overflow
- * @description Compares hidden and visible overflow using colors from the active theme.
+ * @title 溢出处理
+ * @description 使用当前主题颜色比较隐藏与显示溢出内容的效果。
  */
 import { Surface, Text, useTsukiTheme } from '@ftsukic/tsuki'
 import { View } from 'react-native'
@@ -10,7 +10,7 @@ export default function Overflow() {
   return (
     <View style={{ gap: 16 }}>
       <View style={{ gap: 8 }}>
-        <Text>overflow hidden</Text>
+        <Text>隐藏溢出内容</Text>
         <Surface
           bordered
           overflow="hidden"
@@ -24,7 +24,7 @@ export default function Overflow() {
         </Surface>
       </View>
       <View style={{ gap: 8 }}>
-        <Text>overflow visible</Text>
+        <Text>显示溢出内容</Text>
         <Surface
           bordered
           overflow="visible"

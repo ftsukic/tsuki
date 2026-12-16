@@ -1,6 +1,6 @@
 /**
- * @title Organization path
- * @description Browse a long organization hierarchy with the current department highlighted.
+ * @title 组织架构路径
+ * @description 浏览较长的组织层级，并突出显示当前部门。
  */
 import { Breadcrumb, Text } from '@ftsukic/tsuki'
 import { useState } from 'react'

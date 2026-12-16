@@ -1,6 +1,6 @@
 /**
- * @title Classes and native styles
- * @description Combine a root utility, semantic class slots, and React Native styles.
+ * @title 类名与原生样式
+ * @description 组合根节点工具类、语义类名插槽与 React Native 样式。
  */
 
 import { Button } from '@ftsukic/tsuki'

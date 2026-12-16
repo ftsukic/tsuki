@@ -1,6 +1,6 @@
 /**
- * @title Loading and disabled
- * @description Toggle loading and disabled states, then verify blocked presses and recovery.
+ * @title 加载与禁用
+ * @description 切换 loading 和 disabled 状态，查看按压限制及恢复效果。
  */
 import { useState } from 'react'
 import { Button, Icon, Text, useTsukiTheme } from '@ftsukic/tsuki'

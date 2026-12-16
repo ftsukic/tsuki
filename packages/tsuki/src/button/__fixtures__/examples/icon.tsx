@@ -1,6 +1,6 @@
 /**
- * @title Icon
- * @description Places a decorative leading icon beside the label.
+ * @title 图标
+ * @description 在按钮文案前放置装饰性图标。
  */
 import { Button, Icon, useTsukiTheme } from '@ftsukic/tsuki'
 

@@ -1,6 +1,6 @@
 /**
- * @title Descriptions and destructive action
- * @description Shows secondary descriptions and the semantic danger color.
+ * @title 说明与危险操作
+ * @description 展示辅助说明和语义危险色。
  */
 import { ActionSheet, Button } from '@ftsukic/tsuki'
 import { useState } from 'react'
@@ -10,18 +10,18 @@ export default function Description() {
   return (
     <>
       <Button variant="outlined" onPress={() => setVisible(true)}>
-        Manage account
+        管理账户
       </Button>
       <ActionSheet
         visible={visible}
         onVisibleChange={setVisible}
-        title="Account settings"
-        description="Choose how this account should be handled."
+        title="账户设置"
+        description="选择如何处理此账户。"
         actions={[
-          { name: 'Switch account', description: 'Keep this account on the device.' },
+          { name: '切换账户', description: '在设备上保留此账户。' },
           {
-            name: 'Remove account',
-            description: 'This only removes local access.',
+            name: '移除账户',
+            description: '此操作仅移除此设备上的访问权限。',
             destructive: true,
           },
         ]}

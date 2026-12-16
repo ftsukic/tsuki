@@ -1,6 +1,6 @@
 /**
- * @title Week view and week start
- * @description Displays one week beginning on Sunday and navigates by week.
+ * @title 周视图与每周起始日
+ * @description 显示从周日开始的一周，并按周切换日期。
  */
 import { Calendar } from '@ftsukic/tsuki'
 

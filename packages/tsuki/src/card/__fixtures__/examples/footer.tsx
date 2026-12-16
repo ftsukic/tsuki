@@ -1,6 +1,6 @@
 /**
- * @title Footer
- * @description Toggle the footer action between saved and unsaved states.
+ * @title 页脚
+ * @description 点击页脚操作，在已保存与未保存状态之间切换。
  */
 import { Button, Card, Text } from '@ftsukic/tsuki'
 import { useState } from 'react'

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, View } from 'react-native'
+import { Text } from '@ftsukic/tsuki'
 import { LabSection } from '@/components/interaction-lab/common/lab-screen'
 import { useOverlayRuntime } from '@tsuki-v2/overlay/use-overlay-runtime'
 import type { OverlayBackBehavior } from '@tsuki-v2/overlay/types'
@@ -44,62 +45,64 @@ export function OverlayBackLab() {
 
   return (
     <LabSection
-      title="Host Back Dispatch"
-      description="Only the top visible entry receives Back. passthrough returns false to navigation without scanning lower entries."
+      title="视图宿主返回键分发"
+      description="按下返回键时只处理最上层可见条目。透传行为会直接交还导航处理，不会继续检查下层条目。"
     >
       <View style={styles.actions}>
         <Action
-          label="Add dismiss"
+          label="添加关闭条目"
           onPress={() => addLayer('dismiss')}
           testID="overlay-back-add-dismiss"
         />
         <Action
-          label="Add consume"
+          label="添加拦截条目"
           onPress={() => addLayer('consume')}
           testID="overlay-back-add-consume"
         />
         <Action
-          label="Add passthrough"
+          label="添加透传条目"
           onPress={() => addLayer('passthrough')}
           testID="overlay-back-add-passthrough"
         />
         <Action
-          label="Dismiss below + consume top"
+          label="关闭下层 + 拦截顶部"
           onPress={() => addPair('consume')}
           testID="overlay-back-add-consume-pair"
         />
         <Action
-          label="Dismiss below + passthrough top"
+          label="关闭下层 + 透传顶部"
           onPress={() => addPair('passthrough')}
           testID="overlay-back-add-passthrough-pair"
         />
         <Action
-          label="Clear entries"
+          label="清空条目"
           onPress={() => ids.forEach(removeLayer)}
           testID="overlay-back-clear"
         />
       </View>
       <Text selectable testID="overlay-back-platform">
-        Platform: {Platform.OS as string}
+        平台：{Platform.OS as string}
       </Text>
       <Text selectable testID="overlay-back-result">
-        Back event {backResult.count}:{' '}
-        {backResult.count ? (backResult.consumed ? 'consumed' : 'passed through') : 'not exercised'}
+        返回键事件 {backResult.count} 次：{' '}
+        {backResult.count ? (backResult.consumed ? '已拦截' : '已透传') : '尚未触发'}
       </Text>
-      <Text selectable>Current Registry entries: {entries.length}</Text>
-      <Text selectable>Press the Android hardware Back control to exercise the Host listener.</Text>
+      <Text selectable>当前浮层条目数：{entries.length}</Text>
+      <Text selectable>按下 Android 系统返回键以触发 Host 监听器。</Text>
     </LabSection>
   )
 }
 
 function BackLayer({ behavior, onClose }: { behavior: OverlayBackBehavior; onClose: () => void }) {
+  const behaviorLabel =
+    behavior === 'dismiss' ? '关闭' : behavior === 'consume' ? '拦截' : '透传'
   return (
     <View pointerEvents="box-none" style={styles.layer}>
       <View style={styles.card}>
-        <Text style={styles.title}>Top overlay</Text>
-        <Text>Back behavior: {behavior}</Text>
-        <Text>Manual close remains available for consume and passthrough.</Text>
-        <Action label="Close overlay" onPress={onClose} testID="overlay-back-close" />
+        <Text style={styles.title}>顶部浮层</Text>
+        <Text>返回键行为：{behaviorLabel}</Text>
+        <Text>拦截和透传模式仍可手动关闭。</Text>
+        <Action label="关闭浮层" onPress={onClose} testID="overlay-back-close" />
       </View>
     </View>
   )

@@ -1,6 +1,6 @@
 /**
- * @title Theme
- * @description Reads locally resolved Button tokens for native styles.
+ * @title 主题
+ * @description 读取当前作用域解析出的 Button Token，并用于原生样式。
  */
 import { Button, ConfigProvider, useTsukiTheme } from '@ftsukic/tsuki'
 

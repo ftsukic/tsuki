@@ -1,6 +1,6 @@
 /**
- * @title Custom content
- * @description Combines a custom content area with standard actions.
+ * @title 自定义内容
+ * @description 将自定义内容区域与标准操作组合使用。
  */
 import { ActionSheet, Button, Text } from '@ftsukic/tsuki'
 import { useState } from 'react'
@@ -10,16 +10,16 @@ export default function CustomContent() {
   return (
     <>
       <Button variant="outlined" onPress={() => setVisible(true)}>
-        Open custom sheet
+        打开自定义面板
       </Button>
       <ActionSheet
         visible={visible}
         onVisibleChange={setVisible}
-        title="Export options"
-        actions={[{ name: 'Export as PDF' }]}
+        title="导出选项"
+        actions={[{ name: '导出为 PDF' }]}
       >
         <Text className="text-center text-tsuki-muted">
-          Your report contains 12 pages. Choose an action or cancel to return.
+          报告共 12 页。请选择操作，或取消后返回。
         </Text>
       </ActionSheet>
     </>

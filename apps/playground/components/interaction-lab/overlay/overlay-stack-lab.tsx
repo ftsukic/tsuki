@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { Text } from '@ftsukic/tsuki'
 import { LabSection } from '@/components/interaction-lab/common/lab-screen'
 import { useOverlayRuntime } from '@tsuki-v2/overlay/use-overlay-runtime'
 
@@ -63,45 +64,45 @@ export function OverlayStackLab() {
   return (
     <>
       <LabSection
-        title="Ordered Overlay Stack"
-        description="Each card is a real Registry entry. New entries sit above earlier entries; updating one keeps its position."
+        title="有序浮层堆叠"
+        description="每张卡片对应一个浮层注册表条目。新条目位于已有条目上方，更新条目不会改变其位置。"
       >
         <View style={styles.actions}>
-          <Action label="Add one" onPress={addLayer} testID="overlay-stack-add" />
-          <Action label="Add three" onPress={addThreeLayers} testID="overlay-stack-add-three" />
-          <Action label="Update top" onPress={updateTop} testID="overlay-stack-update" />
+          <Action label="添加一层" onPress={addLayer} testID="overlay-stack-add" />
+          <Action label="添加三层" onPress={addThreeLayers} testID="overlay-stack-add-three" />
+          <Action label="更新顶部条目" onPress={updateTop} testID="overlay-stack-update" />
           <Action
-            label="Remove middle"
+            label="移除中间条目"
             onPress={removeMiddle}
             testID="overlay-stack-remove-middle"
           />
           <Action
-            label={hostEnabled ? 'Unregister Host' : 'Register Host'}
+            label={hostEnabled ? '取消注册宿主' : '注册宿主'}
             onPress={() => setHostEnabled(!hostEnabled)}
             testID="overlay-stack-toggle-host"
           />
           <Action
-            label="Clear stack"
+            label="清空堆叠"
             onPress={() => ids.forEach(removeLayer)}
             testID="overlay-stack-clear"
           />
         </View>
         <Text selectable testID="overlay-stack-host-status">
-          Host: {hostEnabled ? 'registered' : 'temporarily unregistered'}
+          视图宿主：{hostEnabled ? '已注册' : '暂时取消注册'}
         </Text>
         <Text selectable testID="overlay-stack-entry-count">
-          Registry entries: {entries.length}
+          浮层注册表条目数：{entries.length}
         </Text>
         {ids.length ? (
           <View style={styles.list}>
             {ids.map((id, index) => (
               <Text key={id} selectable testID={`overlay-stack-order-${index + 1}`}>
-                Layer {index + 1}: entry {id}
+                第 {index + 1} 层：条目 {id}
               </Text>
             ))}
           </View>
         ) : (
-          <Text>No overlay entries are mounted.</Text>
+          <Text>当前没有已挂载的浮层。</Text>
         )}
       </LabSection>
     </>
@@ -129,11 +130,11 @@ function StackLayer({
           { top: 72 + order * 18, borderColor: order % 2 ? '#60a5fa' : '#c084fc' },
         ]}
       >
-        <Text style={styles.title}>Overlay layer {order}</Text>
-        <Text selectable>Current revision: {revision}</Text>
-        <Text selectable>Back behavior: consume</Text>
+        <Text style={styles.title}>浮层第 {order} 层</Text>
+        <Text selectable>当前版本：{revision}</Text>
+        <Text selectable>返回键行为：拦截</Text>
         <Action
-          label="Close this layer"
+          label="关闭此层"
           onPress={onClose}
           testID={`overlay-stack-close-${order}`}
         />

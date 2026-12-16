@@ -1,6 +1,6 @@
 /**
- * @title Sizes and shapes
- * @description Compare the five named sizes, a numeric size, and circle or square shapes.
+ * @title 尺寸与形状
+ * @description 对比五种预设尺寸、自定义尺寸，以及圆形和方形头像。
  */
 import { Avatar } from '@ftsukic/tsuki'
 import { View } from 'react-native'
@@ -8,11 +8,11 @@ import { View } from 'react-native'
 export default function Basic() {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-      <Avatar size="ultraSmall" text="A" />
-      <Avatar size="small" text="B" />
-      <Avatar size="medium" text="C" />
-      <Avatar size="large" text="D" />
-      <Avatar size="huge" text="E" />
+      <Avatar size="ultraSmall" text="甲" />
+      <Avatar size="small" text="乙" />
+      <Avatar size="medium" text="丙" />
+      <Avatar size="large" text="丁" />
+      <Avatar size="huge" text="戊" />
       <Avatar size={48} shape="square" text="48" background="#dbeafe" color="#1d4ed8" />
     </View>
   )
