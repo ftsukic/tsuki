@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react-native'
-import { Platform, StyleSheet } from 'react-native'
-import { Input } from '..'
+import { Platform, StyleSheet, TextInput } from 'react-native'
+import { Input, TsukiProvider } from '..'
 
 const originalPlatformDescriptor = Object.getOwnPropertyDescriptor(Platform, 'OS')
 
@@ -31,7 +31,11 @@ it('resolves className into style on HarmonyOS and keeps className elsewhere', a
   expect(StyleSheet.flatten(harmonyInput.props.style)).toMatchObject({ color: '#1D2129' })
 
   setPlatform('ios')
-  await render(<Input testID="ios-input" accessibilityLabel="Native input" />)
+  await render(
+    <TsukiProvider theme={{ singleLineTextInput: { Component: TextInput, mode: 'rn-text-input' } }}>
+      <Input testID="ios-input" accessibilityLabel="Native input" />
+    </TsukiProvider>,
+  )
 
   expect(screen.getByTestId('ios-input').props.className).toContain('text-tsuki-foreground')
 })

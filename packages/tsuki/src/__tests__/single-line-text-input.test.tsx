@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react-native'
 import { StyleSheet, Platform, TextInput } from 'react-native'
 import { Input, SearchBar, TsukiProvider } from '..'
+import { getSingleLineTextInputStyle } from '../style/single-line-text-input'
 
 const originalPlatformDescriptor = Object.getOwnPropertyDescriptor(Platform, 'OS')
 
@@ -25,27 +26,26 @@ describe('single-line TextInput alignment', () => {
   it('centers Input and SearchBar text and applies native vertical defaults', async () => {
     await render(
       <>
-        <Input testID="input" />
-        <SearchBar testID="search" />
+        <Input testID="input" underlineColorAndroid="transparent" />
+        <SearchBar testID="search" underlineColorAndroid="transparent" />
       </>,
     )
 
-    for (const [field, expectedHeight] of [
-      [screen.getByTestId('input'), 44],
-      [screen.getByTestId('search'), 36],
-    ] as const) {
+    for (const field of [screen.getByTestId('input'), screen.getByTestId('search')]) {
       expect(field.props.textAlignVertical).toBeUndefined()
       expect(field.props.includeFontPadding).toBeUndefined()
       expect(StyleSheet.flatten(field.props.style)).toMatchObject({
-        height: expectedHeight,
-        lineHeight: 20,
+        height: '100%',
+        lineHeight: undefined,
         paddingTop: 0,
-        paddingBottom: 6.4,
+        paddingBottom: 0,
       })
+      expect(field.props.nativeID).toBe('ime-text-input-mock')
+      expect(field.props.underlineColorAndroid).toBeUndefined()
     }
   })
 
-  it('uses the measured iOS frame and baseline compensation with explicit font styles', async () => {
+  it('preserves explicit font styles while normalizing native layout styles', async () => {
     await render(
       <>
         <Input
@@ -61,22 +61,28 @@ describe('single-line TextInput alignment', () => {
       </>,
     )
 
-    for (const [field, expectedHeight] of [
-      [screen.getByTestId('input'), 44],
-      [screen.getByTestId('search'), 36],
-    ] as const) {
+    for (const field of [screen.getByTestId('input'), screen.getByTestId('search')]) {
       const style = StyleSheet.flatten(field.props.style)
       expect(style).toMatchObject({
         fontSize: 16,
         color: '#123456',
-        height: expectedHeight,
-        lineHeight: 20,
+        height: '100%',
+        lineHeight: undefined,
         paddingTop: 0,
-        paddingBottom: 6.4,
+        paddingBottom: 0,
       })
-      expect(field.props.className).toContain('text-base')
-      expect(field.props.className).toContain('leading-6')
+      expect(field.props.className).toBeUndefined()
+      expect(field.props.nativeID).toBe('ime-text-input-mock')
+      expect(style.lineHeight).toBeUndefined()
     }
+  })
+
+  it('keeps fallback iOS TextInput styles free of vertical padding compensation', () => {
+    const style = StyleSheet.flatten(
+      getSingleLineTextInputStyle({ fontSize: 16, paddingBottom: 9, lineHeight: 24 }, 16, 44),
+    )
+    expect(style).toMatchObject({ height: 44, lineHeight: 20, paddingTop: 0, paddingBottom: 0 })
+    expect(style.paddingBottom).not.toBe((16 * 2) / 5)
   })
 
   it('normalizes vertical and horizontal padding when a shorthand is supplied', async () => {
@@ -90,13 +96,13 @@ describe('single-line TextInput alignment', () => {
     const style = StyleSheet.flatten(screen.getByTestId('padded-input').props.style)
     expect(style).toMatchObject({
       paddingTop: 0,
-      paddingBottom: 6.4,
+      paddingBottom: 0,
       paddingHorizontal: 8,
       paddingLeft: 4,
       paddingRight: 8,
     })
     expect(style.padding).toBeUndefined()
-    expect(style.lineHeight).toBe(20)
+    expect(style.lineHeight).toBeUndefined()
   })
 
   it('renders unbordered Input as a transparent, natural-height inline control', async () => {
@@ -122,11 +128,20 @@ describe('single-line TextInput alignment', () => {
     ]) {
       expect(inlineRoot?.props.className).not.toContain(className)
     }
-    expect(screen.getByTestId('inline-input').props.className).not.toContain('h-full')
+    expect(screen.getByTestId('inline-input').props.className).toBeUndefined()
+    expect(StyleSheet.flatten(screen.getByTestId('inline-input').props.style)).toMatchObject({
+      minHeight: 24,
+      paddingTop: 0,
+      paddingBottom: 0,
+    })
+    expect(
+      StyleSheet.flatten(screen.getByTestId('inline-input').props.style).height,
+    ).toBeUndefined()
     expect(screen.getByTestId('bordered-input').parent?.props.className).toContain(
       'border-tsuki-border',
     )
-    expect(screen.getByTestId('bordered-input').props.className).toContain('h-full')
+    expect(screen.getByTestId('bordered-input').props.className).toBeUndefined()
+    expect(StyleSheet.flatten(screen.getByTestId('bordered-input').props.style).height).toBe('100%')
   })
 
   it('preserves multiline alignment and lineHeight', async () => {
@@ -139,6 +154,27 @@ describe('single-line TextInput alignment', () => {
     expect(field.props.textAlignVertical).toBe('top')
     expect(field.props.includeFontPadding).toBeUndefined()
     expect(StyleSheet.flatten(field.props.style)).toMatchObject({ fontSize: 16, lineHeight: 24 })
+  })
+
+  it('uses native TextInput on Harmony and keeps multiline native everywhere', async () => {
+    setPlatform('harmony')
+    await render(
+      <>
+        <Input testID="harmony-input" underlineColorAndroid="transparent" />
+        <Input testID="harmony-multiline" multiline />
+        <SearchBar testID="harmony-search" />
+      </>,
+    )
+
+    for (const testID of ['harmony-input', 'harmony-multiline', 'harmony-search']) {
+      expect(screen.getByTestId(testID).props.nativeID).toBeUndefined()
+    }
+    expect(
+      StyleSheet.flatten(screen.getByTestId('harmony-input').props.style).lineHeight,
+    ).toBeUndefined()
+    expect(
+      StyleSheet.flatten(screen.getByTestId('harmony-search').props.style).lineHeight,
+    ).toBeUndefined()
   })
 
   it('uses an injected native single-line adapter without RN font compensation', async () => {

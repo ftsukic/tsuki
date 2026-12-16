@@ -42,7 +42,7 @@ export function getSingleLineTextInputStyle(
       height: frameHeight,
       lineHeight,
       paddingTop: 0,
-      paddingBottom: (fontSize * 2) / 5,
+      paddingBottom: 0,
       paddingHorizontal: paddingHorizontal ?? padding,
       paddingLeft: paddingLeft ?? paddingHorizontal ?? padding,
       paddingRight: paddingRight ?? paddingHorizontal ?? padding,
@@ -83,6 +83,10 @@ export function getNativeSingleLineTextInputStyle(
     paddingHorizontal,
     paddingLeft,
     paddingRight,
+    textAlignVertical: _textAlignVertical,
+    includeFontPadding: _includeFontPadding,
+    textTransform: _textTransform,
+    verticalAlign: _verticalAlign,
     ...safeStyle
   } = flattenedStyle
 

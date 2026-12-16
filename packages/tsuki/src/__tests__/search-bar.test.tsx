@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { createRef, useState } from 'react'
-import { StyleSheet, Text } from 'react-native'
+import { StyleSheet, Text, TextInput } from 'react-native'
 import { ConfigProvider, SearchBar, TsukiProvider } from '..'
 import type { SearchBarRef } from '..'
 
@@ -220,14 +220,16 @@ it('applies class names and semantic styles with style taking final root precede
   const containerStyle = { height: 48, borderRadius: 4, backgroundColor: '#778899' }
   const inputStyle = { fontSize: 18 }
   await render(
-    <SearchBar
-      testID="search"
-      shape="round"
-      className="bg-blue-500"
-      classNames={{ root: 'w-80', container: 'px-8', input: 'text-lg' }}
-      styles={{ root: semanticRootStyle, container: containerStyle, input: inputStyle }}
-      style={style}
-    />,
+    <TsukiProvider theme={{ singleLineTextInput: { Component: TextInput, mode: 'rn-text-input' } }}>
+      <SearchBar
+        testID="search"
+        shape="round"
+        className="bg-blue-500"
+        classNames={{ root: 'w-80', container: 'px-8', input: 'text-lg' }}
+        styles={{ root: semanticRootStyle, container: containerStyle, input: inputStyle }}
+        style={style}
+      />
+    </TsukiProvider>,
   )
   const root = screen.getByTestId('search-root')
   const container = screen.getByTestId('search-container')

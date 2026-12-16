@@ -6,6 +6,8 @@ import { Icon } from '../icon'
 import { isHarmony } from '../style/harmony/is-harmony'
 import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { getTextSelectionColor } from '../style/selection-color'
+import { getDefaultSingleLineTextInputAdapter } from '../style/default-single-line-text-input'
+import { omitUnsupportedImeTextInputProps } from '../style/ime-text-input-props'
 import { semanticClassName } from '../style/semantic'
 import {
   getNativeSingleLineTextInputStyle,
@@ -143,17 +145,22 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
     visibilityOptions?.onVisibleChange?.(nextVisible)
   }
 
-  const customAdapter = !isMultiline ? theme.singleLineTextInput : undefined
+  const customAdapter = !isMultiline
+    ? (theme.singleLineTextInput ?? getDefaultSingleLineTextInputAdapter())
+    : undefined
   const usesNativeSingleLineAdapter =
     customAdapter?.mode === 'native-single-line' && Platform.OS === 'ios'
   const usesReactNativeTextInput = !usesNativeSingleLineAdapter
   const NativeTextInput = (customAdapter?.Component ?? TextInput) as typeof TextInput
+  const resolvedTextInputProps = usesNativeSingleLineAdapter
+    ? omitUnsupportedImeTextInputProps(safeTextInputProps)
+    : safeTextInputProps
   const resolvedClassStyle = isHarmony() ? resolveClassName(inputClassName).text : undefined
   const singleLineStyle = usesNativeSingleLineAdapter
     ? getNativeSingleLineTextInputStyle(
         [resolvedClassStyle, resolvedInputStyle, styles?.input],
         theme.components.Input.fontSize,
-        theme.components.Input.height,
+        bordered ? theme.components.Input.height : undefined,
       )
     : getSingleLineTextInputStyle(
         [resolvedClassStyle, resolvedInputStyle, styles?.input],
@@ -164,7 +171,7 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
     ? [resolvedClassStyle, resolvedInputStyle, styles?.input]
     : singleLineStyle
   const input = createElement(NativeTextInput, {
-    ...safeTextInputProps,
+    ...resolvedTextInputProps,
     key: 'input',
     secureTextEntry: isVisibilityToggleEnabled
       ? !isPasswordVisible

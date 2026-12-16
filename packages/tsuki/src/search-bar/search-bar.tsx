@@ -20,6 +20,8 @@ import { Icon } from '../icon'
 import { isHarmony } from '../style/harmony/is-harmony'
 import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { getTextSelectionColor } from '../style/selection-color'
+import { getDefaultSingleLineTextInputAdapter } from '../style/default-single-line-text-input'
+import { omitUnsupportedImeTextInputProps } from '../style/ime-text-input-props'
 import { semanticClassName } from '../style/semantic'
 import {
   getNativeSingleLineTextInputStyle,
@@ -168,11 +170,11 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
     'cancelText',
     'text-tsuki-searchbar-cancel-font-size font-medium',
   )
-  const harmonyInputStyles = isHarmony() ? resolveClassName(inputClassName) : undefined
-  const customAdapter = theme.singleLineTextInput
+  const customAdapter = theme.singleLineTextInput ?? getDefaultSingleLineTextInputAdapter()
   const usesNativeSingleLineAdapter =
     customAdapter?.mode === 'native-single-line' && Platform.OS === 'ios'
   const usesReactNativeTextInput = !usesNativeSingleLineAdapter
+  const harmonyInputStyles = isHarmony() ? resolveClassName(inputClassName) : undefined
   const {
     cursorColor,
     selectionHandleColor,
@@ -206,8 +208,11 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
     ? getNativeSingleLineTextInputStyle(inputBaseStyle, theme.components.SearchBar.fontSize, 36)
     : getSingleLineTextInputStyle(inputBaseStyle, theme.components.SearchBar.fontSize, 36)
   const NativeTextInput = (customAdapter?.Component ?? TextInput) as typeof TextInput
+  const resolvedTextInputProps = usesNativeSingleLineAdapter
+    ? omitUnsupportedImeTextInputProps(safeTextInputProps)
+    : safeTextInputProps
   const input = createElement(NativeTextInput, {
-    ...safeTextInputProps,
+    ...resolvedTextInputProps,
     ref: inputRef,
     testID,
     value: currentValue,
