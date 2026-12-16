@@ -1,6 +1,6 @@
 /**
- * @title Arrow
- * @description Renders right, down, up, and left arrows on separate rows.
+ * @title 箭头方向
+ * @description 在不同的行中分别显示向右、向下、向上和向左箭头。
  */
 
 import { Cell } from '@ftsukic/tsuki'

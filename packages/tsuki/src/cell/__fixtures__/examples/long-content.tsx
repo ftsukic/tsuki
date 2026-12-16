@@ -1,6 +1,6 @@
 /**
- * @title Long content
- * @description Limits long primitive titles and values to one, two, or three visible lines.
+ * @title 长内容
+ * @description 将较长的标题和值限制为显示一、两或三行。
  */
 import { Cell, CellGroup } from '@ftsukic/tsuki'
 

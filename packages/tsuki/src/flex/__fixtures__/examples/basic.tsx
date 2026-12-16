@@ -1,6 +1,6 @@
 /**
- * @title Basic layout
- * @description Shows the deprecated Flex wrapper laying out chips in a row with a gap.
+ * @title 基础布局
+ * @description 使用已弃用的 Flex 容器将色块横向排列并设置间距。
  */
 import { Flex, Surface, Text } from '@ftsukic/tsuki'
 

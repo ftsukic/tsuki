@@ -1,6 +1,6 @@
 /**
- * @title Basic
- * @description Places an independent checkbox in a Cell settings row.
+ * @title 基础用法
+ * @description 在 Cell 设置行中放置独立复选框。
  */
 import { useState } from 'react'
 import { Cell, CellGroup, Checkbox } from '@ftsukic/tsuki'

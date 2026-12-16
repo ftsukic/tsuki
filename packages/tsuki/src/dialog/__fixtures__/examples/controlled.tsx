@@ -1,6 +1,6 @@
 /**
- * @title Controlled visibility
- * @description Keep visibility in the parent and answer close requests explicitly.
+ * @title 受控显示
+ * @description 在父组件中管理显示状态，并显式处理关闭请求。
  */
 import { Button, Dialog, Text } from '@ftsukic/tsuki'
 import { View } from 'react-native'
@@ -18,8 +18,8 @@ export default function DialogControlledExample() {
   }
   return (
     <>
-      <Button onPress={() => setVisible(true)}>Open controlled Dialog</Button>
-      <Text>Close requests received: {requestCount}</Text>
+      <Button onPress={() => setVisible(true)}>打开受控对话框</Button>
+      <Text>收到的关闭请求：{requestCount}</Text>
       <Dialog
         visible={visible}
         closeOnPressOverlay={closeOnOverlay}
@@ -27,18 +27,18 @@ export default function DialogControlledExample() {
           if (nextVisible) setVisible(true)
           else requestClose()
         }}
-        title="Controlled"
+        title="受控对话框"
       >
         <View style={{ gap: 12 }}>
-          <Text>The parent decides whether each close request is accepted.</Text>
-          <Text>Requests received: {requestCount}</Text>
+          <Text>由父组件决定是否接受每次关闭请求。</Text>
+          <Text>收到的请求：{requestCount}</Text>
           <Button variant="outlined" onPress={() => setCloseOnOverlay((value) => !value)}>
-            {closeOnOverlay ? 'Disable overlay close' : 'Enable overlay close'}
+            {closeOnOverlay ? '禁用点击遮罩关闭' : '启用点击遮罩关闭'}
           </Button>
           <Button variant="outlined" onPress={() => setAcceptRequests((value) => !value)}>
-            {acceptRequests ? 'Reject close requests' : 'Accept close requests'}
+            {acceptRequests ? '拒绝关闭请求' : '接受关闭请求'}
           </Button>
-          <Button onPress={requestClose}>Request close</Button>
+          <Button onPress={requestClose}>请求关闭</Button>
         </View>
       </Dialog>
     </>

@@ -1,6 +1,6 @@
 /**
- * @title Group
- * @description Coordinates selected values across checkbox children.
+ * @title 复选框分组
+ * @description 管理多个复选框子项的选中值。
  */
 import { useState } from 'react'
 import { Checkbox, CheckboxGroup, Space, Text } from '@ftsukic/tsuki'
@@ -12,11 +12,18 @@ export default function Group() {
   return (
     <Space direction="vertical" gap={12}>
       <CheckboxGroup direction="horizontal" value={value} onChange={setValue}>
-        <Checkbox value="email">Email</Checkbox>
-        <Checkbox value="push">Push</Checkbox>
-        <Checkbox value="sms">SMS</Checkbox>
+        <Checkbox value="email">邮件通知</Checkbox>
+        <Checkbox value="push">推送通知</Checkbox>
+        <Checkbox value="sms">短信通知</Checkbox>
       </CheckboxGroup>
-      <Text>Selected: {value.join(', ') || 'none'}</Text>
+      <Text>
+        已选：
+        {value
+          .map((item) =>
+            item === 'email' ? '邮件通知' : item === 'push' ? '推送通知' : '短信通知',
+          )
+          .join('、') || '无'}
+      </Text>
     </Space>
   )
 }

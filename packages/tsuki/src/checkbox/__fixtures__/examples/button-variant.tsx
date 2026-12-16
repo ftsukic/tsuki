@@ -1,15 +1,15 @@
 /**
- * @title Button variant
- * @description Uses the solid and outlined button selection styles in equal columns.
+ * @title 按钮样式
+ * @description 以等宽分栏展示实心和描边按钮选择样式。
  */
 import { useState } from 'react'
 import { CheckboxGroup, Space, Text } from '@ftsukic/tsuki'
 import type { CheckboxValue } from '@ftsukic/tsuki'
 
 const options = [
-  { value: 'all', label: 'All' },
-  { value: 'mentions', label: 'Mentions' },
-  { value: 'none', label: 'None' },
+  { value: 'all', label: '全部' },
+  { value: 'mentions', label: '提及我的内容' },
+  { value: 'none', label: '不接收' },
 ]
 
 export default function ButtonVariant() {
@@ -26,7 +26,14 @@ export default function ButtonVariant() {
         buttonColumns={2}
         onChange={setValue}
       />
-      <Text>Selected: {value.join(', ') || 'none'}</Text>
+      <Text>
+        已选：
+        {value
+          .map((item) =>
+            item === 'all' ? '全部' : item === 'mentions' ? '提及我的内容' : '不接收',
+          )
+          .join('、') || '无'}
+      </Text>
     </Space>
   )
 }

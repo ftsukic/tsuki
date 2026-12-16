@@ -1,6 +1,6 @@
 /**
- * @title Disabled
- * @description Toggle disabled and confirm the press count stays unchanged while disabled.
+ * @title 禁用状态
+ * @description 切换禁用状态，并确认禁用期间按压次数不会增加。
  */
 import { useState } from 'react'
 import { Button, Cell, CellGroup, Text } from '@ftsukic/tsuki'

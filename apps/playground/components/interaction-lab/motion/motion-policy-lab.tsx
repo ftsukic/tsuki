@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
-import { Text, useToken } from '@ftsukic/tsuki'
-import { useMotionConfig } from '@tsuki-v2/motion/useMotionConfig'
-import { useMotionValue } from '@tsuki-v2/motion/useMotionValue'
+import { Text, useTsukiTheme } from '@ftsukic/tsuki'
+import { useMotionConfig } from "@tsuki-v2/motion/useMotionConfig"
+import { useMotionValue } from "@tsuki-v2/motion/useMotionValue"
 import { TsukiProvider } from '@tsuki-v2/theme/tsuki-provider'
 import { LabSection } from '../common/lab-screen'
 import { ResetButton } from '../common/reset-button'
@@ -12,19 +12,19 @@ import { useDemoTheme } from '../../demo-provider'
 import { useInteractionLab } from '../interaction-lab-provider'
 
 export function MotionPolicyLab() {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const { motion } = useInteractionLab()
   const { dark } = useDemoTheme()
   const [localScale, setLocalScale] = useState(0.5)
 
   return (
     <LabSection
-      title="Motion Policy"
-      description="The outer provider supplies global policy; this nested provider overrides duration scale locally."
+      title="动效策略"
+      description="外层 Provider 提供全局策略，内部 Provider 在局部覆盖时长比例。"
     >
-      <ValueDisplay label="Global enabled" value={motion.enabled ? 'Yes' : 'No'} />
-      <ValueDisplay label="Global reduced motion" value={motion.reducedMotion} />
-      <ValueDisplay label="Local duration scale" value={localScale.toFixed(1) + '×'} />
+      <ValueDisplay label="全局启用" value={motion.enabled ? '是' : '否'} />
+      <ValueDisplay label="全局减少动态效果" value={motion.reducedMotion} />
+      <ValueDisplay label="局部时长比例" value={localScale.toFixed(1) + '×'} />
       <View style={styles.actions}>
         {[0, 0.5, 1, 1.5].map((scale) => (
           <ResetButton key={scale} label={scale + '×'} onPress={() => setLocalScale(scale)} />
@@ -52,15 +52,15 @@ function LocalPolicyPreview({ color }: { color: string }) {
   const play = () => {
     controller.cancel()
     controller.value.set(0)
-    setStatus(config.shouldAnimate ? 'Running with local policy' : 'Motion resolves immediately')
+    setStatus(config.shouldAnimate ? '正在按局部策略运行' : '动效会立即完成')
     controller.animateTo(1, { duration: 600 }, (finished) =>
-      setStatus(finished ? 'Local policy complete' : 'Interrupted'),
+      setStatus(finished ? '局部策略动画已完成' : '已中断'),
     )
   }
   const reset = () => {
     controller.cancel()
     controller.value.set(0)
-    setStatus('Ready')
+    setStatus('就绪')
   }
 
   return (
@@ -68,11 +68,11 @@ function LocalPolicyPreview({ color }: { color: string }) {
       <View style={styles.previewTrack}>
         <Animated.View style={[styles.preview, { backgroundColor: color }, animatedStyle]} />
       </View>
-      <Text>Effective: {config.shouldAnimate ? 'animated' : 'immediate'}</Text>
+      <Text>当前效果：{config.shouldAnimate ? '播放动画' : '立即完成'}</Text>
       <Text>{status}</Text>
       <View style={styles.actions}>
-        <ResetButton label="Play local" onPress={play} />
-        <ResetButton label="Reset" onPress={reset} />
+        <ResetButton label="播放局部动画" onPress={play} />
+        <ResetButton label="重置" onPress={reset} />
       </View>
     </View>
   )

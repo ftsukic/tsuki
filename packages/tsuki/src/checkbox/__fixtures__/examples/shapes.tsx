@@ -1,6 +1,6 @@
 /**
- * @title Shapes
- * @description Compares square and round checkbox indicators.
+ * @title 形状
+ * @description 比较方形和圆形复选框指示框。
  */
 import { Checkbox, Space } from '@ftsukic/tsuki'
 
@@ -8,10 +8,10 @@ export default function Shapes() {
   return (
     <Space direction="vertical" gap={14}>
       <Checkbox defaultChecked shape="square">
-        Square checkbox
+        方形复选框
       </Checkbox>
       <Checkbox defaultChecked shape="round">
-        Round checkbox
+        圆形复选框
       </Checkbox>
     </Space>
   )

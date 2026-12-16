@@ -44,7 +44,7 @@ export default function CheckboxOverview() {
         },
         {
           id: 'options',
-          title: 'Options 数据',
+          title: '选项数据',
           description: '用选项数组生成多选项。',
           render: () => <Options />,
         },

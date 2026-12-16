@@ -1,6 +1,6 @@
 /**
- * @title Large size
- * @description Compares normal and large typography, minimum height, and vertical padding.
+ * @title 大号尺寸
+ * @description 比较 normal 与 large 尺寸的字体、最小高度和垂直内边距。
  */
 import { Cell, CellGroup } from '@ftsukic/tsuki'
 

@@ -1,6 +1,6 @@
 /**
- * @title Theme
- * @description Overrides Cell tokens for a local group.
+ * @title 主题
+ * @description 为局部分组覆盖 Cell Token。
  */
 
 import { Cell, ConfigProvider } from '@ftsukic/tsuki'

@@ -14,24 +14,24 @@ interface AppearanceSectionProps {
 export function AppearanceSection({ mode, scheme, onChange }: AppearanceSectionProps) {
   return (
     <View style={styles.section} testID="appearance-section">
-      <Text style={styles.title}>Appearance</Text>
+      <Text style={styles.title}>外观模式</Text>
       <Text style={styles.description}>
-        System, Light, and Dark update the v1 and v2 Playground previews together.
+        跟随系统、浅色和深色模式会同步更新组件预览。
       </Text>
       <Segmented
         block
         value={mode}
         options={[
-          { label: 'System', value: 'system' },
-          { label: 'Light', value: 'light' },
-          { label: 'Dark', value: 'dark' },
+          { label: '跟随系统', value: 'system' },
+          { label: '浅色', value: 'light' },
+          { label: '深色', value: 'dark' },
         ]}
         onChange={(value) => {
           if (value === 'system' || value === 'light' || value === 'dark') onChange(value)
         }}
       />
       <Text style={styles.current} testID="appearance-current-scheme">
-        Current preview: {scheme}
+        当前预览： {scheme}
       </Text>
     </View>
   )
