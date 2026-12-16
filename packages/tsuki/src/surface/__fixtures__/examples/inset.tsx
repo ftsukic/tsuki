@@ -1,6 +1,6 @@
 /**
- * @title Inset
- * @description Compares a full-width surface with one using the themed horizontal inset.
+ * @title 内缩间距
+ * @description 比较全宽表面与使用主题水平内缩间距的表面。
  */
 import { Surface, Text } from '@ftsukic/tsuki'
 import { View } from 'react-native'

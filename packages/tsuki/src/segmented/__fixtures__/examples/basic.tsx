@@ -1,6 +1,6 @@
 /**
- * @title Basic
- * @description Selects one string option and shows the current value.
+ * @title 基础用法
+ * @description 选择一个字符串选项，并显示当前选项。
  */
 import { useState } from 'react'
 import { Segmented, Text } from '@ftsukic/tsuki'
@@ -12,7 +12,10 @@ export default function Basic() {
   return (
     <View style={{ gap: 8 }}>
       <Segmented
-        options={['list', 'grid']}
+        options={[
+          { label: '列表', value: 'list' },
+          { label: '网格', value: 'grid' },
+        ]}
         value={value}
         onChange={setValue}
         styles={{
@@ -21,7 +24,7 @@ export default function Basic() {
           selectedLabel: { color: '#ffffff', fontWeight: '600' },
         }}
       />
-      <Text>View: {value}</Text>
+      <Text>视图：{value === 'list' ? '列表' : '网格'}</Text>
     </View>
   )
 }

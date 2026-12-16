@@ -1,6 +1,6 @@
 /**
- * @title Vertical spacing
- * @description Stacks themed chips vertically so the row gap is easy to compare.
+ * @title 垂直间距
+ * @description 纵向排列主题色块，便于比较行间距。
  */
 import { Space, Surface, Text } from '@ftsukic/tsuki'
 

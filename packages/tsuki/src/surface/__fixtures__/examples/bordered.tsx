@@ -1,6 +1,6 @@
 /**
- * @title Bordered
- * @description Sets a visible theme-colored border and gap around two child labels.
+ * @title 边框样式
+ * @description 为两个子内容添加主题色边框和间距。
  */
 import { Surface, Text, useTsukiTheme } from '@ftsukic/tsuki'
 

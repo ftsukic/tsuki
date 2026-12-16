@@ -26,7 +26,7 @@ it('uses the v2 runtime for all five feedback modes and records native event ord
     expect(screen.getByTestId('pressable-lab-target')).toBeTruthy()
   }
 
-  await fireEvent.press(screen.getByText('Clear events'))
+  await fireEvent.press(screen.getByText('清除事件'))
   await fireEvent(target, 'pressIn')
   await fireEvent(target, 'pressOut')
   await fireEvent(target, 'press')
@@ -40,9 +40,9 @@ it('shows explicit style precedence over feedback', async () => {
     </TsukiProvider>,
   )
 
-  expect(screen.getByText('feedback is visible')).toBeTruthy()
-  await fireEvent.press(screen.getByText('Set styles.root conflict'))
-  expect(screen.getByText('styles.root overrides feedback')).toBeTruthy()
-  await fireEvent.press(screen.getByText('Set style conflict'))
-  expect(screen.getByText('style overrides styles.root and feedback')).toBeTruthy()
+  expect(screen.getByText('反馈效果生效')).toBeTruthy()
+  await fireEvent.press(screen.getByText('设置 styles.root 冲突'))
+  expect(screen.getByText('styles.root 样式覆盖反馈效果')).toBeTruthy()
+  await fireEvent.press(screen.getByText('设置样式冲突'))
+  expect(screen.getByText('style 样式覆盖 styles.root 和反馈效果')).toBeTruthy()
 })

@@ -1,6 +1,6 @@
 /**
- * @title Before change
- * @description Confirms asynchronously while the caller owns the loading state.
+ * @title 变更前异步确认
+ * @description 异步确认变更，并由调用方控制加载状态。
  */
 import { useState } from 'react'
 import { Space, Switch, Text } from '@ftsukic/tsuki'
@@ -14,7 +14,7 @@ export default function BeforeChange() {
       <Switch
         value={enabled}
         loading={loading}
-        accessibilityLabel="Confirm notifications"
+        accessibilityLabel="确认通知设置"
         beforeChange={async () => {
           setLoading(true)
           await new Promise((resolve) => setTimeout(resolve, 450))
@@ -23,7 +23,7 @@ export default function BeforeChange() {
         }}
         onChange={setEnabled}
       />
-      <Text>{enabled ? 'Notifications enabled' : 'Notifications disabled'}</Text>
+      <Text>{enabled ? '通知已开启' : '通知已关闭'}</Text>
     </Space>
   )
 }

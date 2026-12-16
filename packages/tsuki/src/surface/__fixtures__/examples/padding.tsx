@@ -1,6 +1,6 @@
 /**
- * @title Padding
- * @description Increases the container's internal spacing so the text sits farther from its edge.
+ * @title 内边距
+ * @description 增加容器内边距，让文字与边缘保持更大距离。
  */
 import { Surface, Text } from '@ftsukic/tsuki'
 

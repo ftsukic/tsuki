@@ -1,6 +1,6 @@
 /**
- * @title Basic
- * @description Places semantic Text inside a themed surface with default radius and padding.
+ * @title 基础用法
+ * @description 在主题表面中放置语义文字，使用默认圆角和内边距。
  */
 import { Surface, Text } from '@ftsukic/tsuki'
 

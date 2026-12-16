@@ -1,6 +1,6 @@
 /**
- * @title Shapes
- * @description Compares the dot, round, and square radio indicators.
+ * @title 形状
+ * @description 比较圆点、圆形和方形单选框指示器。
  */
 import { Space, Text, Radio } from '@ftsukic/tsuki'
 
@@ -8,15 +8,15 @@ export default function Shapes() {
   return (
     <Space direction="vertical" gap={12}>
       <Radio defaultChecked shape="dot">
-        Dot
+        圆点
       </Radio>
       <Radio defaultChecked shape="round">
-        Round
+        圆形
       </Radio>
       <Radio defaultChecked shape="square">
-        Square
+        方形
       </Radio>
-      <Text>Choose the indicator shape that fits the surrounding form.</Text>
+      <Text>根据表单风格选择合适的指示器形状。</Text>
     </Space>
   )
 }

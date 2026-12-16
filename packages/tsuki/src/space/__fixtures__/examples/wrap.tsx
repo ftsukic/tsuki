@@ -1,6 +1,6 @@
 /**
- * @title Wrapping
- * @description Wraps visible themed chips inside a narrow row to show both gaps and wrapping.
+ * @title 自动换行
+ * @description 在窄行中排列主题色块，展示间距与换行效果。
  */
 import { Space, Surface, Text } from '@ftsukic/tsuki'
 

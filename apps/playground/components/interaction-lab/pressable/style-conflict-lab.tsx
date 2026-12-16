@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
-import { Text, useToken } from '@ftsukic/tsuki'
+import { Text, useTsukiTheme } from '@ftsukic/tsuki'
 import type { PressFeedbackMode } from '@tsuki-v2/motion/presets'
 import { PressableRuntime } from '@tsuki-v2/pressable/pressable'
 import { LabSection } from '../common/lab-screen'
@@ -8,7 +8,7 @@ import { ResetButton } from '../common/reset-button'
 import { ValueDisplay } from '../common/value-display'
 
 export function StyleConflictLab() {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const [mode, setMode] =
     useState<Extract<PressFeedbackMode, 'opacity' | 'scale' | 'background'>>('opacity')
   const [rootOpacity, setRootOpacity] = useState(false)
@@ -44,19 +44,19 @@ export function StyleConflictLab() {
 
   return (
     <LabSection
-      title="Style Conflicts"
-      description="NativeWind supplies static styles. styles.root and style are explicit Pressable styles; matching pressed feedback yields to them."
+      title="样式优先级"
+      description="NativeWind 提供基础静态样式。styles.root 和 style 是显式的 Pressable 样式；发生冲突时会优先保留显式样式。"
     >
       <View style={styles.controls}>
         <ResetButton
-          label={'Feedback: ' + mode}
+          label={`反馈模式：${mode === 'opacity' ? '透明度' : mode === 'scale' ? '缩放' : '背景色'}`}
           onPress={() => {
             const modes = ['opacity', 'scale', 'background'] as const
             setMode(modes[(modes.indexOf(mode) + 1) % modes.length])
           }}
         />
         <ResetButton
-          label={rootConflict ? 'Clear styles.root conflict' : 'Set styles.root conflict'}
+          label={rootConflict ? '清除 styles.root 冲突' : '设置 styles.root 冲突'}
           onPress={() => {
             if (mode === 'opacity') setRootOpacity((value) => !value)
             else if (mode === 'scale') setRootTransform((value) => !value)
@@ -64,7 +64,7 @@ export function StyleConflictLab() {
           }}
         />
         <ResetButton
-          label={explicitConflict ? 'Clear style conflict' : 'Set style conflict'}
+          label={explicitConflict ? '清除样式冲突' : '设置样式冲突'}
           onPress={() => {
             if (mode === 'opacity') setExplicitOpacity((value) => !value)
             else if (mode === 'scale') setExplicitTransform((value) => !value)
@@ -82,23 +82,23 @@ export function StyleConflictLab() {
         style={[rootStyle, userStyle]}
         testID="style-conflict-target"
       >
-        <Text style={styles.targetText}>Press to compare explicit style and feedback</Text>
+        <Text style={styles.targetText}>按下以比较显式样式和反馈效果</Text>
       </PressableRuntime>
       <ValueDisplay
-        label="Priority"
+        label="优先级"
         value={
           explicitConflict
-            ? 'style overrides styles.root and feedback'
+            ? 'style 样式覆盖 styles.root 和反馈效果'
             : rootConflict
-              ? 'styles.root overrides feedback'
-              : 'feedback is visible'
+              ? 'styles.root 样式覆盖反馈效果'
+              : '反馈效果生效'
         }
       />
-      <ValueDisplay label="Event order" value={events.join(' → ') || 'No events yet'} />
+      <ValueDisplay label="事件顺序" value={events.join(' → ') || '尚无事件'} />
       <View style={styles.actions}>
-        <ResetButton label="Clear events" onPress={() => setEvents([])} />
+        <ResetButton label="清除事件" onPress={() => setEvents([])} />
         <ResetButton
-          label="Reset conflicts"
+          label="重置样式冲突"
           onPress={() => {
             setRootOpacity(false)
             setRootTransform(false)

@@ -1,6 +1,6 @@
 /**
- * @title Sizes
- * @description Compares small, medium, large, and numeric height sizes.
+ * @title 尺寸
+ * @description 比较小、中、大三种预设尺寸和数值高度。
  */
 import { Space, Switch } from '@ftsukic/tsuki'
 

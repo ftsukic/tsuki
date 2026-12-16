@@ -1,6 +1,6 @@
 /**
- * @title 命令式控制
- * @description 将加载提示更新为成功状态，并体验自动关闭、手动关闭和根级服务。
+ * @title 命令式调用
+ * @description 更新加载提示的状态，体验自动关闭、手动关闭和根级服务。
  */
 import { useEffect, useRef, useState } from 'react'
 import {

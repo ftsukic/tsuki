@@ -1,6 +1,6 @@
 /**
- * @title Horizontal spacing
- * @description Shows a fixed gap between themed chips arranged in a horizontal row.
+ * @title 水平间距
+ * @description 在横向排列的主题色块之间设置固定间距。
  */
 import { Space, Surface, Text } from '@ftsukic/tsuki'
 

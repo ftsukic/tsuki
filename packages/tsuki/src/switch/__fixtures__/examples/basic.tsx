@@ -1,6 +1,6 @@
 /**
- * @title Basic
- * @description Places a switch in a Cell settings row.
+ * @title 基础用法
+ * @description 在 Cell 设置行中放置开关。
  */
 import { useState } from 'react'
 import { Cell, CellGroup, Switch } from '@ftsukic/tsuki'

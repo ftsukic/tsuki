@@ -1,6 +1,6 @@
 /**
- * @title NativeWind class names
- * @description Uses NativeWind classes to set a vertical direction and a four-unit gap.
+ * @title NativeWind 类名
+ * @description 使用 NativeWind 类名设置纵向排列和 4 单位间距。
  */
 import { Space, Surface, Text } from '@ftsukic/tsuki'
 

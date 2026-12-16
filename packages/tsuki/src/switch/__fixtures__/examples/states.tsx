@@ -1,6 +1,6 @@
 /**
- * @title States
- * @description Shows disabled and caller-controlled loading states.
+ * @title 状态
+ * @description 展示禁用状态，以及由调用方控制的加载状态。
  */
 import { Space, Switch, Text } from '@ftsukic/tsuki'
 
@@ -9,11 +9,15 @@ export default function States() {
     <Space direction="vertical" gap={16}>
       <Space align="center" gap={12}>
         <Switch disabled defaultValue />
-        <Text>Disabled and on</Text>
+        <Text>已开启且禁用</Text>
       </Space>
       <Space align="center" gap={12}>
         <Switch loading defaultValue />
-        <Text>Loading and on</Text>
+        <Text>已开启且正在加载</Text>
+      </Space>
+      <Space align="center" gap={12}>
+        <Switch loading defaultValue={false} />
+        <Text>已关闭且正在加载</Text>
       </Space>
     </Space>
   )

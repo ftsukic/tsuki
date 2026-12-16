@@ -1,6 +1,6 @@
 /**
- * @title Status and loading types
- * @description Switches between text, loading, success, and failure Toasts.
+ * @title 提示类型
+ * @description 查看普通、加载、成功和失败提示的不同样式。
  */
 import { Button, Space, Toast } from '@ftsukic/tsuki'
 import { useState } from 'react'
@@ -8,6 +8,12 @@ import type { ToastType } from '@ftsukic/tsuki'
 
 export default function Types() {
   const [type, setType] = useState<ToastType>('text')
+  const labels: Record<ToastType, string> = {
+    text: '普通',
+    loading: '加载中',
+    success: '成功',
+    fail: '失败',
+  }
   const [visible, setVisible] = useState(false)
   return (
     <>
@@ -21,7 +27,7 @@ export default function Types() {
               setVisible(true)
             }}
           >
-            {nextType}
+            {labels[nextType]}
           </Button>
         ))}
         <Button variant="ghost" disabled={!visible} onPress={() => setVisible(false)}>
@@ -35,12 +41,12 @@ export default function Types() {
         duration={type === 'loading' ? 0 : 1600}
         message={
           type === 'loading'
-            ? 'Saving…'
+            ? '正在保存…'
             : type === 'success'
-              ? 'Saved'
+              ? '保存成功'
               : type === 'fail'
-                ? 'Could not save'
-                : 'Draft updated'
+                ? '保存失败，请重试'
+                : '草稿已更新'
         }
       />
     </>

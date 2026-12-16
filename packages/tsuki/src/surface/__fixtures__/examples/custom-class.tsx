@@ -1,6 +1,6 @@
 /**
- * @title Custom class
- * @description Applies semantic surface, border, and foreground classes in either color scheme.
+ * @title 自定义类名
+ * @description 在不同配色模式下应用语义表面、边框和前景类名。
  */
 import { Surface, Text } from '@ftsukic/tsuki'
 

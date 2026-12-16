@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
-import { useToken } from '@ftsukic/tsuki'
-import { useMotionValue } from '@tsuki-v2/motion/useMotionValue'
+import { useTsukiTheme } from '@ftsukic/tsuki'
+import { useMotionValue } from "@tsuki-v2/motion/useMotionValue"
 import { LabSection } from '../common/lab-screen'
 import { ResetButton } from '../common/reset-button'
 import { ValueDisplay } from '../common/value-display'
 
 export function InterruptionLab() {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const [target, setTarget] = useState(1)
   const [status, setStatus] = useState('Ready')
   const controller = useMotionValue(0)
@@ -18,39 +18,39 @@ export function InterruptionLab() {
 
   const animateToTarget = (nextTarget: number) => {
     setTarget(nextTarget)
-    setStatus('Animating to ' + nextTarget)
+    setStatus(`正在前往目标值 ${nextTarget}`)
     controller.animateTo(nextTarget, { duration: 1200 }, (finished) =>
-      setStatus(finished ? 'Finished at ' + nextTarget : 'Interrupted'),
+      setStatus(finished ? `已到达目标值 ${nextTarget}` : '已中断'),
     )
   }
   const reset = () => {
     controller.cancel()
     controller.value.set(0)
     setTarget(1)
-    setStatus('Ready')
+    setStatus('就绪')
   }
   const cancel = () => {
     controller.cancel()
-    setStatus('Cancelled at current position')
+    setStatus('已在当前位置取消')
   }
 
   return (
     <LabSection
-      title="Interruption"
-      description="Reverse the target while the current SharedValue is in flight."
+      title="动画中断"
+      description="在共享值动画运行时反向改变目标值。"
     >
-      <View style={[styles.track, { backgroundColor: token.colorBgLayout }]}>
+      <View style={[styles.track, { backgroundColor: token.colorBackground }]}>
         <Animated.View
           style={[styles.dot, { backgroundColor: token.colorPrimary }, animatedStyle]}
         />
       </View>
-      <ValueDisplay label="Current target" value={target} />
-      <ValueDisplay label="Completion state" value={status} />
+      <ValueDisplay label="当前目标值" value={target} />
+      <ValueDisplay label="完成状态" value={status} />
       <View style={styles.actions}>
-        <ResetButton label="Animate to 1" onPress={() => animateToTarget(1)} />
-        <ResetButton label="Reverse to 0" onPress={() => animateToTarget(0)} />
-        <ResetButton label="Cancel" onPress={cancel} />
-        <ResetButton label="Reset" onPress={reset} />
+        <ResetButton label="动画到 1" onPress={() => animateToTarget(1)} />
+        <ResetButton label="反向到 0" onPress={() => animateToTarget(0)} />
+        <ResetButton label="取消" onPress={cancel} />
+        <ResetButton label="重置" onPress={reset} />
       </View>
     </LabSection>
   )

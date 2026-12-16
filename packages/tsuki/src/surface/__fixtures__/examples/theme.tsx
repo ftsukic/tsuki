@@ -1,6 +1,6 @@
 /**
- * @title Theme
- * @description Overrides Surface spacing and radius while retaining active-scheme colors.
+ * @title 主题
+ * @description 覆盖 Surface 的间距和圆角，同时保留当前配色模式的颜色。
  */
 import { ConfigProvider, Surface, Text } from '@ftsukic/tsuki'
 

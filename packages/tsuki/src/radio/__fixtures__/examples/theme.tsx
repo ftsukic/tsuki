@@ -1,6 +1,6 @@
 /**
- * @title Theme tokens
- * @description Overrides radio geometry, spacing, and selection animation.
+ * @title 主题 Token
+ * @description 覆盖单选框尺寸、间距和选中动画。
  */
 import { ConfigProvider, Radio, RadioGroup, Space } from '@ftsukic/tsuki'
 
@@ -15,11 +15,11 @@ export default function Theme() {
     >
       <Space direction="vertical" gap={16}>
         <RadioGroup defaultValue="comfortable">
-          <Radio value="comfortable">Comfortable</Radio>
-          <Radio value="compact">Compact</Radio>
+          <Radio value="comfortable">宽松</Radio>
+          <Radio value="compact">紧凑</Radio>
         </RadioGroup>
         <Radio defaultChecked shape="square">
-          Standalone
+          独立单选框
         </Radio>
       </Space>
     </ConfigProvider>

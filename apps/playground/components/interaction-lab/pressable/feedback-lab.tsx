@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
-import { Text, useToken } from '@ftsukic/tsuki'
+import { Text, useTsukiTheme } from '@ftsukic/tsuki'
 import type { PressFeedbackMode } from '@tsuki-v2/motion/presets'
 import { PressableRuntime } from '@tsuki-v2/pressable/pressable'
 import type { PressFeedback } from '@tsuki-v2/pressable/types'
@@ -9,10 +9,16 @@ import { ParameterControl } from '../common/parameter-control'
 import { ResetButton } from '../common/reset-button'
 import { ValueDisplay } from '../common/value-display'
 
-const modes: PressFeedbackMode[] = ['opacity', 'scale', 'background', 'overlay', 'none']
+const modes: { label: string; value: PressFeedbackMode }[] = [
+  { label: '透明度', value: 'opacity' },
+  { label: '缩放', value: 'scale' },
+  { label: '背景色', value: 'background' },
+  { label: '叠加层', value: 'overlay' },
+  { label: '无反馈', value: 'none' },
+]
 
 export function FeedbackLab() {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const [mode, setMode] = useState<PressFeedbackMode>('scale')
   const [pressedOpacity, setPressedOpacity] = useState(0.72)
   const [pressedScale, setPressedScale] = useState(0.94)
@@ -25,26 +31,26 @@ export function FeedbackLab() {
 
   return (
     <LabSection
-      title="Feedback Modes"
-      description="This target is the private v2 PressableRuntime, with the native Pressable event props forwarded."
+      title="反馈模式"
+      description="此目标由 v2 PressableRuntime 渲染，并转发原生 Pressable 事件属性。"
     >
       <View style={styles.modeList}>
-        {modes.map((option) => (
+        {modes.map(({ label, value }) => (
           <ModeButton
-            active={mode === option}
-            key={option}
-            label={option}
+            active={mode === value}
+            key={value}
+            label={label}
             onPress={() => {
-              setMode(option)
-              record('mode → ' + option)
+              setMode(value)
+              record('反馈模式 → ' + value)
             }}
-            testID={'press-feedback-' + option}
+            testID={'press-feedback-' + value}
           />
         ))}
       </View>
       {mode === 'opacity' ? (
         <ParameterControl
-          label="Pressed opacity"
+          label="按下透明度"
           value={pressedOpacity}
           onChange={setPressedOpacity}
           min={0.4}
@@ -55,7 +61,7 @@ export function FeedbackLab() {
       ) : null}
       {mode === 'scale' ? (
         <ParameterControl
-          label="Pressed scale"
+          label="按下缩放"
           value={pressedScale}
           onChange={setPressedScale}
           min={0.85}
@@ -80,28 +86,28 @@ export function FeedbackLab() {
         testID="pressable-lab-target"
         testOnly_pressed={testOnlyPressed}
       >
-        <Text style={[styles.targetTitle, { color: token.colorText }]}>
-          {disabled ? 'Disabled target' : 'Press, hold, or press quickly'}
+        <Text style={[styles.targetTitle, { color: token.colorForeground }]}>
+          {disabled ? '已禁用' : '按下、长按或快速点击'}
         </Text>
-        <Text style={[styles.targetDescription, { color: token.colorTextSecondary }]}>
-          Drag outside before release to inspect cancellation.
+        <Text style={[styles.targetDescription, { color: token.colorMuted }]}>
+          在松开前拖出目标区域，可查看手势取消效果。
         </Text>
       </PressableRuntime>
       <View style={styles.actions}>
         <ResetButton
-          label={disabled ? 'Enable target' : 'Disable target'}
+          label={disabled ? '启用目标' : '禁用目标'}
           onPress={() => setDisabled((current) => !current)}
         />
         <ResetButton
-          label={testOnlyPressed ? 'Clear testOnly_pressed' : 'Set testOnly_pressed'}
+          label={testOnlyPressed ? '清除测试按压状态' : '设置测试按压状态'}
           onPress={() => setTestOnlyPressed((current) => !current)}
         />
-        <ResetButton label="Clear events" onPress={() => setEvents([])} />
+        <ResetButton label="清除事件" onPress={() => setEvents([])} />
       </View>
-      <ValueDisplay label="Feedback mode" value={mode} />
+      <ValueDisplay label="反馈模式" value={mode} />
       <ValueDisplay
-        label="Native event order"
-        value={events.length ? events.join(' → ') : 'No events yet'}
+        label="原生事件顺序"
+        value={events.length ? events.join(' → ') : '尚无事件'}
       />
     </LabSection>
   )
@@ -118,7 +124,7 @@ function ModeButton({
   onPress: () => void
   testID: string
 }) {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
 
   return (
     <Pressable
@@ -128,13 +134,13 @@ function ModeButton({
       style={[
         styles.mode,
         {
-          backgroundColor: active ? token.colorPrimary : token.colorBgLayout,
+          backgroundColor: active ? token.colorPrimary : token.colorBackground,
           borderColor: active ? token.colorPrimary : token.colorBorder,
         },
       ]}
       testID={testID}
     >
-      <Text style={{ color: active ? token.colorTextLightSolid : token.colorText }}>{label}</Text>
+      <Text style={{ color: active ? token.colorPrimaryForeground : token.colorForeground }}>{label}</Text>
     </Pressable>
   )
 }
