@@ -1,7 +1,7 @@
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
 import { createElement, forwardRef, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { ComponentProps, ComponentRef, ReactNode } from 'react'
-import { Pressable, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import type { LayoutChangeEvent, StyleProp, TextStyle, ViewProps } from 'react-native'
 import { useMotionValue } from '../motion/useMotionValue'
 import { semanticClassName } from '../style/semantic'
@@ -147,10 +147,16 @@ export const Segmented = forwardRef<ComponentRef<typeof View>, SegmentedProps>(f
               left: 0,
               top: SEGMENTED_ROOT_INSET,
               bottom: SEGMENTED_ROOT_INSET,
-              backgroundColor: theme.semantic.colorSurfaceElevated,
+              backgroundColor: theme.components.Segmented.indicatorBackgroundColor,
+              ...(theme.scheme === 'dark'
+                ? {
+                    borderWidth: StyleSheet.hairlineWidth,
+                    borderColor: 'rgba(255, 255, 255, 0.12)',
+                  }
+                : undefined),
               shadowColor: '#000000',
               shadowOffset: { width: 0, height: 1 },
-              shadowOpacity: 0.08,
+              shadowOpacity: theme.scheme === 'dark' ? 0.28 : 0.08,
               shadowRadius: 2,
               elevation: 2,
             },

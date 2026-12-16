@@ -31,6 +31,8 @@ export const TSUKI_TAILWIND_MERGE_EXTENSION = {
       'tsuki-switch-inactive',
       'tsuki-toast-background',
       'tsuki-toast-text',
+      'tsuki-segmented-indicator-background-color',
+      'tsuki-tabs-active-background-color',
     ],
     leading: [
       'tsuki-cell-line-height',

@@ -133,6 +133,30 @@ it('applies line, card, and capsule variants', async () => {
   expect(screen.getByTestId('tabs-tab-0').props.className).toContain('bg-tsuki-surface-elevated')
 })
 
+it.each(['card', 'capsule'] as const)(
+  'uses the dark active background token and edge highlight for %s tabs',
+  async (type) => {
+    await render(
+      <TsukiProvider scheme="dark">
+        <Tabs type={type} defaultValue="one">
+          <TabPane value="one" label="One" />
+          <TabPane value="two" label="Two" />
+        </Tabs>
+      </TsukiProvider>,
+    )
+
+    const selectedTabStyle = StyleSheet.flatten(screen.getByTestId('tabs-tab-0').props.style)
+    const tabListStyle = StyleSheet.flatten(screen.getByTestId('tabs-tab-list').props.style)
+    expect(selectedTabStyle).toMatchObject({
+      backgroundColor: '#48484D',
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: 'rgba(255, 255, 255, 0.12)',
+    })
+    expect(tabListStyle.backgroundColor).toBe('#2E2E30')
+    expect(selectedTabStyle.backgroundColor).not.toBe(tabListStyle.backgroundColor)
+  },
+)
+
 it('centers the selected tab in a scrollable tab list with motion-aware scrolling', async () => {
   const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo')
   await render(

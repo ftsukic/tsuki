@@ -49,9 +49,7 @@ export default function HomeScreen() {
           </View>
           <View style={styles.brand}>
             <Text style={styles.wordmark}>TSUKI UI</Text>
-            <Text style={[styles.subtitle, { color: token.colorMuted }]}>
-              移动端界面组件库
-            </Text>
+            <Text style={[styles.subtitle, { color: token.colorMuted }]}>移动端界面组件库</Text>
           </View>
         </View>
         <View style={styles.intro}>
@@ -85,7 +83,16 @@ export default function HomeScreen() {
             options={[
               {
                 label: (
-                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.75}
+                    style={{
+                      color:
+                        fontScalePreset === 'regular' ? token.colorForeground : token.colorMuted,
+                      fontWeight: fontScalePreset === 'regular' ? '600' : '400',
+                    }}
+                  >
                     常规
                   </Text>
                 ),
@@ -93,7 +100,15 @@ export default function HomeScreen() {
               },
               {
                 label: (
-                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.75}
+                    style={{
+                      color: fontScalePreset === 'large' ? token.colorForeground : token.colorMuted,
+                      fontWeight: fontScalePreset === 'large' ? '600' : '400',
+                    }}
+                  >
                     放大
                   </Text>
                 ),
@@ -101,7 +116,16 @@ export default function HomeScreen() {
               },
               {
                 label: (
-                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.75}
+                    style={{
+                      color:
+                        fontScalePreset === 'larger' ? token.colorForeground : token.colorMuted,
+                      fontWeight: fontScalePreset === 'larger' ? '600' : '400',
+                    }}
+                  >
                     最大
                   </Text>
                 ),
@@ -109,7 +133,16 @@ export default function HomeScreen() {
               },
               {
                 label: (
-                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.75}
+                    style={{
+                      color:
+                        fontScalePreset === 'largest' ? token.colorForeground : token.colorMuted,
+                      fontWeight: fontScalePreset === 'largest' ? '600' : '400',
+                    }}
+                  >
                     特大
                   </Text>
                 ),
@@ -150,9 +183,7 @@ export default function HomeScreen() {
             </Pressable>
           ))}
         </View>
-        <Text style={[styles.footer, { color: token.colorMuted }]}>
-          © Tsuki · 为原生体验而设计
-        </Text>
+        <Text style={[styles.footer, { color: token.colorMuted }]}>© Tsuki · 为原生体验而设计</Text>
       </ScrollView>
     </SafeAreaView>
   )

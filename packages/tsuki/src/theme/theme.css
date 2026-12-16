@@ -143,6 +143,7 @@
   --tsuki-text-heading-font-size: 24px;
   --tsuki-searchbar-font-size: 16px;
   --tsuki-searchbar-cancel-font-size: 14px;
+  --tsuki-segmented-indicator-background-color: #ffffff;
   --tsuki-segmented-small-font-size: 12px;
   --tsuki-segmented-font-size: 14px;
   --tsuki-segmented-large-font-size: 14px;
@@ -151,6 +152,7 @@
   --tsuki-tag-font-size-small: 11px;
   --tsuki-tag-font-size: 12px;
   --tsuki-tag-font-size-large: 14px;
+  --tsuki-tabs-active-background-color: #ffffff;
   --tsuki-tabs-font-size: 14px;
   --tsuki-tabs-badge-font-size: 10px;
   --tsuki-dropdown-label-font-size: 14px;
@@ -396,6 +398,7 @@
   --tsuki-text-heading-font-size: 24px;
   --tsuki-searchbar-font-size: 16px;
   --tsuki-searchbar-cancel-font-size: 14px;
+  --tsuki-segmented-indicator-background-color: #48484d;
   --tsuki-segmented-small-font-size: 12px;
   --tsuki-segmented-font-size: 14px;
   --tsuki-segmented-large-font-size: 14px;
@@ -404,6 +407,7 @@
   --tsuki-tag-font-size-small: 11px;
   --tsuki-tag-font-size: 12px;
   --tsuki-tag-font-size-large: 14px;
+  --tsuki-tabs-active-background-color: #48484d;
   --tsuki-tabs-font-size: 14px;
   --tsuki-tabs-badge-font-size: 10px;
   --tsuki-dropdown-label-font-size: 14px;

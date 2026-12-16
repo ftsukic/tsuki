@@ -141,6 +141,9 @@
   --text-tsuki-text-heading-font-size: var(--tsuki-text-heading-font-size);
   --text-tsuki-searchbar-font-size: var(--tsuki-searchbar-font-size);
   --text-tsuki-searchbar-cancel-font-size: var(--tsuki-searchbar-cancel-font-size);
+  --color-tsuki-segmented-indicator-background-color: var(
+    --tsuki-segmented-indicator-background-color
+  );
   --text-tsuki-segmented-small-font-size: var(--tsuki-segmented-small-font-size);
   --text-tsuki-segmented-font-size: var(--tsuki-segmented-font-size);
   --text-tsuki-segmented-large-font-size: var(--tsuki-segmented-large-font-size);
@@ -149,6 +152,7 @@
   --spacing-tsuki-tag-font-size-small: var(--tsuki-tag-font-size-small);
   --text-tsuki-tag-font-size: var(--tsuki-tag-font-size);
   --spacing-tsuki-tag-font-size-large: var(--tsuki-tag-font-size-large);
+  --color-tsuki-tabs-active-background-color: var(--tsuki-tabs-active-background-color);
   --text-tsuki-tabs-font-size: var(--tsuki-tabs-font-size);
   --text-tsuki-tabs-badge-font-size: var(--tsuki-tabs-badge-font-size);
   --text-tsuki-dropdown-label-font-size: var(--tsuki-dropdown-label-font-size);

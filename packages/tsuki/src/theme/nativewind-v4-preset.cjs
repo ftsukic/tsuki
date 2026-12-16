@@ -33,6 +33,9 @@ module.exports = {
           'switch-inactive': 'var(--tsuki-switch-inactive-color)',
           'toast-background': 'var(--tsuki-toast-background-color)',
           'toast-text': 'var(--tsuki-toast-text-color)',
+          'segmented-indicator-background-color':
+            'var(--tsuki-segmented-indicator-background-color)',
+          'tabs-active-background-color': 'var(--tsuki-tabs-active-background-color)',
         },
       },
       borderRadius: {

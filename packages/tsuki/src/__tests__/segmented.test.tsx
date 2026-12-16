@@ -165,6 +165,27 @@ describe('Segmented', () => {
     expect(screen.getAllByRole('radio')[1].props.accessibilityState?.selected).toBe(true)
   })
 
+  it('uses a raised dark indicator color and edge highlight over the dark track', async () => {
+    await render(
+      <TsukiProvider scheme="dark">
+        <Segmented testID="dark-segmented" options={['one', 'two']} />
+      </TsukiProvider>,
+    )
+
+    await layoutOption(0, 2, 50)
+
+    const indicatorStyle = StyleSheet.flatten(
+      screen.getByTestId('dark-segmented-indicator').props.style,
+    )
+    expect(indicatorStyle).toMatchObject({
+      backgroundColor: '#48484D',
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: 'rgba(255, 255, 255, 0.12)',
+      shadowOpacity: 0.28,
+    })
+    expect(indicatorStyle.backgroundColor).not.toBe('#2E2E30')
+  })
+
   it('honors semantic classes and native style precedence', async () => {
     await render(
       <Segmented

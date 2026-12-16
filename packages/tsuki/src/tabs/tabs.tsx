@@ -12,7 +12,7 @@ import {
   useState,
 } from 'react'
 import type { ComponentRef, ReactElement, ReactNode, RefAttributes } from 'react'
-import { ScrollView, View } from 'react-native'
+import { ScrollView, StyleSheet, View } from 'react-native'
 import type { LayoutChangeEvent, ScrollView as ScrollViewComponent, ViewProps } from 'react-native'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
 import { PressableRuntime } from '../pressable/pressable'
@@ -309,7 +309,22 @@ const TabsRoot = forwardRef<ComponentRef<typeof View>, TabsProps>(function Tabs(
         onLayout={(event) => handleTabLayout(item.key, event)}
         feedback={{ mode: 'opacity' }}
         className={tabClassName}
-        style={[styles?.tab, item.styles?.tab, item.style]}
+        style={[
+          selected && type !== 'line'
+            ? {
+                backgroundColor: theme.components.Tabs.activeBackgroundColor,
+                ...(theme.scheme === 'dark'
+                  ? {
+                      borderWidth: StyleSheet.hairlineWidth,
+                      borderColor: 'rgba(255, 255, 255, 0.12)',
+                    }
+                  : undefined),
+              }
+            : undefined,
+          styles?.tab,
+          item.styles?.tab,
+          item.style,
+        ]}
       >
         {renderTextContent(item.label, {
           className: labelClassName,

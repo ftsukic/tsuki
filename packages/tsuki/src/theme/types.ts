@@ -70,6 +70,7 @@ export interface SearchBarThemeTokens {
   cancelFontSize: number
 }
 export interface SegmentedThemeTokens {
+  indicatorBackgroundColor: string
   smallFontSize: number
   fontSize: number
   largeFontSize: number
@@ -84,6 +85,7 @@ export interface TagThemeTokens {
   fontSizeLarge: number
 }
 export interface TabsThemeTokens {
+  activeBackgroundColor: string
   fontSize: number
   badgeFontSize: number
 }
