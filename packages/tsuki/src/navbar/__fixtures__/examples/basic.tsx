@@ -1,9 +1,9 @@
 /**
- * @title Basic
- * @description Show a centered page title with a subtitle.
+ * @title 基础用法
+ * @description 展示居中的页面标题和副标题。
  */
 import { Navbar } from '@ftsukic/tsuki'
 
 export default function Basic() {
-  return <Navbar title="Account" subtitle="Personal settings" />
+  return <Navbar title="账户" subtitle="个人设置" />
 }

@@ -1,6 +1,6 @@
 /**
- * @title Host Lifecycle
- * @description Keeps the Portal entry pending while its named Host is unmounted, then restores it.
+ * @title Host 生命周期
+ * @description 命名 Host 卸载期间保留 Portal 条目，并在 Host 恢复后重新显示。
  */
 import { useState } from 'react'
 import type { ComponentType } from 'react'
@@ -16,7 +16,7 @@ export default function PortalHostLifecycle() {
   return (
     <>
       <Button onPress={() => setHostMounted((mounted) => !mounted)}>
-        {hostMounted ? 'Unmount Host' : 'Restore Host'}
+        {hostMounted ? '卸载 Host' : '恢复 Host'}
       </Button>
       {hostMounted ? (
         <NativeWindView className="relative min-h-28 overflow-hidden rounded-xl border border-tsuki-border bg-tsuki-surface">
@@ -25,7 +25,7 @@ export default function PortalHostLifecycle() {
       ) : null}
       <Portal host="temporary-panel">
         <Surface className="m-3" bordered>
-          <Text>The owner remains mounted while this Host is away.</Text>
+          <Text>Host 卸载期间，所属组件仍保持挂载。</Text>
         </Surface>
       </Portal>
     </>

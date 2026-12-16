@@ -1,6 +1,6 @@
 /**
- * @title Theme and NativeWind
- * @description Applies semantic tokens and NativeWind classes to the Popover surface and text slots.
+ * @title 主题与 NativeWind
+ * @description 将语义令牌和 NativeWind 类名应用到 Popover 表面及文本插槽。
  */
 import { Button, ConfigProvider, Popover } from '@ftsukic/tsuki'
 
@@ -19,9 +19,9 @@ export default function PopoverTheme() {
       <Popover
         asChild
         classNames={{ content: 'border-violet-400', text: 'font-medium' }}
-        content="The current ConfigProvider theme is used by the floating surface."
+        content="浮层表面会使用当前 ConfigProvider 的主题。"
       >
-        <Button variant="outlined">Open themed menu</Button>
+        <Button variant="outlined">打开主题菜单</Button>
       </Popover>
     </ConfigProvider>
   )

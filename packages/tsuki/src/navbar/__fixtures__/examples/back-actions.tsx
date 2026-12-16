@@ -1,17 +1,17 @@
 /**
- * @title Back and actions
- * @description Add a labeled back button and a custom action on the right.
+ * @title 返回与操作
+ * @description 添加带文字的返回按钮和右侧自定义操作。
  */
 import { Button, Navbar } from '@ftsukic/tsuki'
 
 export default function BackActions() {
   return (
     <Navbar
-      title="Profile"
+      title="个人资料"
       showBack
-      backText="Back"
+      backText="返回"
       onBack={() => undefined}
-      rightContent={<Button variant="link">Edit</Button>}
+      rightContent={<Button variant="link">编辑</Button>}
     />
   )
 }

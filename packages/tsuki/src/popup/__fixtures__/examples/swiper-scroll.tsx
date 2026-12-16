@@ -1,6 +1,6 @@
 /**
- * @title Scroll and Drag Coordination
- * @description Tests sheet dismissal with a long scrollable list and panel or handle-only drag areas.
+ * @title 滚动与拖动协调
+ * @description 通过长列表测试面板关闭，并比较拖动面板或仅拖动把手的区域设置。
  */
 import { useState } from 'react'
 import { Button, PopupSwiper, Space, Text } from '@ftsukic/tsuki'
@@ -13,9 +13,9 @@ export default function PopupSwiperScroll() {
   return (
     <>
       <Space direction="vertical" gap={8}>
-        <Button onPress={() => setVisible(true)}>Open scrollable sheet</Button>
+        <Button onPress={() => setVisible(true)}>打开可滚动面板</Button>
         <Button size="small" variant="outlined" onPress={() => setHandleOnly((value) => !value)}>
-          {handleOnly ? 'Drag area: handle' : 'Drag area: panel'}
+          {handleOnly ? '拖动区域：把手' : '拖动区域：面板'}
         </Button>
       </Space>
       <PopupSwiper
@@ -30,16 +30,14 @@ export default function PopupSwiperScroll() {
         onVisibleChange={setVisible}
       >
         <View style={{ gap: 8, padding: 20 }}>
-          <Text className="text-lg font-semibold">Scroll, then pull down from the top</Text>
-          <Text>
-            Panel mode coordinates scrolling and dragging. Handle mode drags only the grabber.
-          </Text>
+          <Text className="text-lg font-semibold">先滚动内容，再从顶部向下拖动</Text>
+          <Text>面板模式会协调滚动和拖动；把手模式仅通过顶部把手拖动。</Text>
           {Array.from({ length: 26 }, (_, index) => (
             <Text key={index} className="border-b border-tsuki-border py-3">
-              Scroll row {index + 1}
+              滚动条目 {index + 1}
             </Text>
           ))}
-          <Button onPress={() => setVisible(false)}>Close sheet</Button>
+          <Button onPress={() => setVisible(false)}>关闭面板</Button>
         </View>
       </PopupSwiper>
     </>

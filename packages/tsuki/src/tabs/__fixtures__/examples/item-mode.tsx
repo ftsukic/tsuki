@@ -1,8 +1,8 @@
 import { Tabs, Text } from '@ftsukic/tsuki'
 
 /**
- * @title Item configuration and badges
- * @description Define tabs with items and show a dot or a numeric badge.
+ * @title 选项配置与徽标
+ * @description 通过 items 定义标签页，并显示红点或数字徽标。
  */
 export default function ItemModeExample() {
   return (
@@ -11,15 +11,15 @@ export default function ItemModeExample() {
       items={[
         {
           value: 'activity',
-          label: 'Activity',
+          label: '动态',
           badge: true,
-          children: <Text>Recent activity</Text>,
+          children: <Text>最近动态</Text>,
         },
         {
           value: 'messages',
-          label: 'Messages',
+          label: '消息',
           badge: 3,
-          children: <Text>Three new messages</Text>,
+          children: <Text>3 条新消息</Text>,
         },
       ]}
     />

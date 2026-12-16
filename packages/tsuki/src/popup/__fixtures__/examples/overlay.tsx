@@ -1,6 +1,6 @@
 /**
- * @title Overlay Press
- * @description Reports mask presses and requests a close without duplicating visibility callbacks.
+ * @title 遮罩点击
+ * @description 统计遮罩点击，并发起关闭请求而不重复触发显示状态回调。
  */
 import { useState } from 'react'
 import { Button, Popup, Text } from '@ftsukic/tsuki'
@@ -13,9 +13,9 @@ export default function PopupOverlay() {
 
   return (
     <>
-      <Button onPress={() => setVisible(true)}>Open Popup</Button>
-      <Text>Mask presses: {pressCount}</Text>
-      <Text>Mask press closes: {closeOnOverlay ? 'yes' : 'no'}</Text>
+      <Button onPress={() => setVisible(true)}>打开面板</Button>
+      <Text>遮罩点击次数：{pressCount}</Text>
+      <Text>点击遮罩时关闭：{closeOnOverlay ? '是' : '否'}</Text>
       <Popup
         closeOnPressOverlay={closeOnOverlay}
         visible={visible}
@@ -24,13 +24,13 @@ export default function PopupOverlay() {
       >
         <View style={{ gap: 12, padding: 20 }}>
           <Text className="text-lg font-semibold">
-            {closeOnOverlay ? 'Mask press closes this panel' : 'Mask press keeps this panel open'}
+            {closeOnOverlay ? '点击遮罩会关闭面板' : '点击遮罩时保持面板打开'}
           </Text>
-          <Text>Mask presses: {pressCount}</Text>
+          <Text>遮罩点击次数：{pressCount}</Text>
           <Button variant="outlined" onPress={() => setCloseOnOverlay((value) => !value)}>
-            {closeOnOverlay ? 'Disable mask close' : 'Enable mask close'}
+            {closeOnOverlay ? '禁用点击遮罩关闭' : '启用点击遮罩关闭'}
           </Button>
-          <Button onPress={() => setVisible(false)}>Close Popup</Button>
+          <Button onPress={() => setVisible(false)}>关闭面板</Button>
         </View>
       </Popup>
     </>

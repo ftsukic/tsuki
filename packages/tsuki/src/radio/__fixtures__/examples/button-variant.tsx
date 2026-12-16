@@ -1,6 +1,6 @@
 /**
- * @title Button variant
- * @description Shows radio choices as an equal width row of buttons.
+ * @title 按钮样式
+ * @description 将单选项显示为等宽按钮行。
  */
 import { useState } from 'react'
 import { Radio, RadioGroup, Space, Text } from '@ftsukic/tsuki'
@@ -20,11 +20,13 @@ export default function ButtonVariant() {
         buttonLayout="equal"
         buttonColumns={3}
       >
-        <Radio value="monthly">Monthly</Radio>
-        <Radio value="yearly">Yearly</Radio>
-        <Radio value="lifetime">Lifetime</Radio>
+        <Radio value="monthly">按月订阅</Radio>
+        <Radio value="yearly">按年订阅</Radio>
+        <Radio value="lifetime">终身订阅</Radio>
       </RadioGroup>
-      <Text>Plan: {String(value)}</Text>
+      <Text>
+        订阅方案：{value === 'monthly' ? '按月订阅' : value === 'yearly' ? '按年订阅' : '终身订阅'}
+      </Text>
     </Space>
   )
 }

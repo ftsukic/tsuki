@@ -1,6 +1,6 @@
 /**
- * @title Multiple Portals
- * @description Updates two concurrent Portal entries while keeping each entry mounted.
+ * @title 多个 Portal
+ * @description 同时更新两个 Portal 条目，并保持每个条目挂载。
  */
 import { useState } from 'react'
 import { Button, Portal, Surface, Text } from '@ftsukic/tsuki'
@@ -12,22 +12,22 @@ export default function MultiplePortals() {
   return (
     <>
       <Button onPress={() => setVisible((value) => !value)}>
-        {visible ? 'Hide portal entries' : 'Show portal entries'}
+        {visible ? '隐藏 Portal 条目' : '显示 Portal 条目'}
       </Button>
       {visible ? (
         <>
           <Portal>
             <Surface className="absolute left-4 right-4 top-20 gap-3 p-4" bordered>
-              <Text>First entry, revision {revision}</Text>
+              <Text>第一个条目，版本 {revision}</Text>
             </Surface>
           </Portal>
           <Portal>
             <Surface className="absolute left-4 right-4 top-40 gap-3 p-4" bordered>
-              <Text>Second entry, revision {revision}</Text>
+              <Text>第二个条目，版本 {revision}</Text>
               <Button variant="outlined" onPress={() => setRevision((value) => value + 1)}>
-                Update both entries
+                同时更新两个条目
               </Button>
-              <Button onPress={() => setVisible(false)}>Hide both entries</Button>
+              <Button onPress={() => setVisible(false)}>隐藏两个条目</Button>
             </Surface>
           </Portal>
         </>

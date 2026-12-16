@@ -1,6 +1,6 @@
 /**
- * @title Theme
- * @description Overrides indicator size, label size, spacing and spin duration.
+ * @title 主题
+ * @description 覆盖指示器尺寸、标签字号、间距和旋转时长。
  */
 import { ConfigProvider, Loading } from '@ftsukic/tsuki'
 
@@ -9,7 +9,7 @@ export default function Theme() {
     <ConfigProvider
       theme={{ components: { Loading: { size: 32, textSize: 15, gap: 12, duration: 600 } } }}
     >
-      <Loading type="spinner">Themed loading</Loading>
+      <Loading type="spinner">主题加载指示器</Loading>
     </ConfigProvider>
   )
 }

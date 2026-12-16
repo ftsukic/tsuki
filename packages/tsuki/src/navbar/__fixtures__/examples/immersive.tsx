@@ -1,6 +1,6 @@
 /**
- * @title Immersive header
- * @description Extend a transparent Navbar into the safe area.
+ * @title 沉浸式导航栏
+ * @description 将透明 Navbar 延伸至安全区域。
  */
 import { Navbar } from '@ftsukic/tsuki'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
@@ -11,7 +11,7 @@ export default function Immersive() {
     <SafeAreaProvider>
       <View style={{ overflow: 'hidden', borderRadius: 12, backgroundColor: '#0369a1' }}>
         <Navbar
-          title="Explore"
+          title="探索"
           showBack
           transparent
           safeAreaInsetTop

@@ -1,6 +1,6 @@
 /**
- * @title Keyboard Avoidance
- * @description Keeps a bottom form above the keyboard and scrolls focused fields into view.
+ * @title 键盘避让
+ * @description 使底部表单避开键盘，并将获得焦点的输入框滚动到可视区域。
  */
 import { useState } from 'react'
 import { View } from 'react-native'
@@ -18,8 +18,8 @@ export default function PopupKeyboard() {
 
   return (
     <>
-      <Button onPress={() => openAt('bottom')}>Open bottom input form</Button>
-      <Button onPress={() => openAt('center')}>Open centered input form</Button>
+      <Button onPress={() => openAt('bottom')}>打开底部输入表单</Button>
+      <Button onPress={() => openAt('center')}>打开居中输入表单</Button>
       <Popup
         keyboardAvoiding
         position={position}
@@ -28,11 +28,11 @@ export default function PopupKeyboard() {
         onVisibleChange={setVisible}
       >
         <View style={{ gap: 12, padding: 20 }}>
-          <Text className="text-lg font-semibold">Contact details</Text>
-          <Input placeholder="Name" />
-          <Input keyboardType="email-address" placeholder="Email" />
-          <Input placeholder="Notes" />
-          <Button onPress={() => setVisible(false)}>Submit and close</Button>
+          <Text className="text-lg font-semibold">联系信息</Text>
+          <Input placeholder="姓名" />
+          <Input keyboardType="email-address" placeholder="邮箱" />
+          <Input placeholder="备注" />
+          <Button onPress={() => setVisible(false)}>提交并关闭</Button>
         </View>
       </Popup>
     </>

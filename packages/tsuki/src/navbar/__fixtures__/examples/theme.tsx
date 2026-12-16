@@ -1,6 +1,6 @@
 /**
- * @title Theme
- * @description Customize Navbar dimensions and inherit semantic colors from its theme scope.
+ * @title 主题
+ * @description 自定义 Navbar 尺寸，并使用其主题范围内的语义颜色。
  */
 import { ConfigProvider, Navbar } from '@ftsukic/tsuki'
 
@@ -12,7 +12,7 @@ export default function Theme() {
         components: { Navbar: { height: 52, horizontalPadding: 20, titleFontSize: 18 } },
       }}
     >
-      <Navbar title="Themed page" showBack backText="Back" onBack={() => undefined} />
+      <Navbar title="主题示例页面" showBack backText="返回" onBack={() => undefined} />
     </ConfigProvider>
   )
 }
