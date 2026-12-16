@@ -44,6 +44,7 @@ export interface PopupProps {
   keyboardAvoiding?: boolean
   safeAreaInsetTop?: boolean
   safeAreaInsetBottom?: boolean
+  safeAreaPlacement?: 'content' | 'wrapper'
   className?: string
   classNames?: PopupClassNames
   style?: StyleProp<ViewStyle>

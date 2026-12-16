@@ -12,14 +12,11 @@ import { Text } from '@ftsukic/tsuki'
 export default function MotionLab() {
   return (
     <LabScreen
-      title="Motion Lab"
-      description="Tune real Reanimated animations through the private v2 Motion runtime."
+      title="动效实验室"
+      description="通过 v2 动效运行时调节 Reanimated 动画。"
     >
-      <LabSection title="Motion Runtime">
-        <Text>
-          Timing, spring, decay, preset, interruption, policy, and shared-value controls are
-          available here.
-        </Text>
+      <LabSection title="动效运行时">
+        <Text>下方提供时序、弹簧、衰减、预设、中断、策略和共享值等动效控制。</Text>
       </LabSection>
       <TimingSpringCompareLab />
       <TimingLab />

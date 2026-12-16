@@ -126,7 +126,11 @@ export const Button = forwardRef<ComponentRef<typeof Pressable>, ButtonProps>(fu
         ? 'text-tsuki-primary'
         : 'text-tsuki-foreground'
   const contentClassName = semanticClassName(classNames, 'content', [
-    'text-sm font-semibold',
+    size === 'small'
+      ? 'text-tsuki-button-content-font-size-small font-semibold'
+      : size === 'large'
+        ? 'text-tsuki-button-content-font-size-large font-semibold'
+        : 'text-tsuki-button-content-font-size font-semibold',
     contentColorClassName,
   ])
   const iconClassName = semanticClassName(classNames, 'icon', hasChildren ? 'mr-2' : undefined)
@@ -140,7 +144,12 @@ export const Button = forwardRef<ComponentRef<typeof Pressable>, ButtonProps>(fu
         style: styles?.icon,
         pointerEvents: 'none',
       } as ViewProps)
-  const content = renderButtonContent(children, styles?.content)
+  const content = renderButtonContent(
+    children,
+    theme.typography.fontFamily
+      ? [{ fontFamily: theme.typography.fontFamily }, styles?.content]
+      : styles?.content,
+  )
   const indicatorColor =
     variant === 'solid'
       ? theme.semantic.colorPrimaryForeground

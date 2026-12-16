@@ -20,6 +20,7 @@ function renderContent(
   textClassName: string | undefined,
   textStyle: AvatarStyles['text'],
   size: number,
+  fontScale: number,
   color: AvatarProps['color'],
 ) {
   if (
@@ -36,7 +37,10 @@ function renderContent(
         style: [
           {
             color,
-            fontSize: Math.max(10, Math.round(size * (characterCount === 1 ? 0.42 : 0.34))),
+            fontSize: Math.max(
+              10,
+              Math.round(size * (characterCount === 1 ? 0.42 : 0.34) * fontScale),
+            ),
             maxWidth: '100%',
             textAlign: 'center',
             includeFontPadding: false,
@@ -145,6 +149,7 @@ export const Avatar = forwardRef<ComponentRef<typeof View>, AvatarProps>(functio
                 semanticClassName(classNames, 'text'),
                 styles?.text,
                 resolvedSize,
+                theme.components.Avatar.fontScale,
                 resolvedColor,
               ),
             )
@@ -164,6 +169,7 @@ export const Avatar = forwardRef<ComponentRef<typeof View>, AvatarProps>(functio
                 semanticClassName(classNames, 'text'),
                 styles?.text,
                 resolvedSize,
+                theme.components.Avatar.fontScale,
                 resolvedColor,
               )
         : null

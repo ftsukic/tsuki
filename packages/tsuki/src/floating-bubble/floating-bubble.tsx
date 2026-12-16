@@ -592,7 +592,11 @@ export const FloatingBubble = forwardRef<FloatingBubbleRef, FloatingBubbleProps>
       position: 'absolute',
       left: 0,
       top: 0,
-      ...(hasCustomChildren ? {} : { width: normalizedSize, height: normalizedSize }),
+      minWidth: normalizedSize,
+      minHeight: normalizedSize,
+      ...(label !== undefined
+        ? { paddingHorizontal: 14 }
+        : { width: normalizedSize, height: normalizedSize }),
     }
     const collapsedDefaultStyle: ViewStyle = collapsed
       ? {
@@ -628,7 +632,13 @@ export const FloatingBubble = forwardRef<FloatingBubbleRef, FloatingBubbleProps>
                 disabled: disabled || accessibilityState?.disabled,
                 expanded: collapsible ? !collapsed : undefined,
               },
-              style: hasCustomChildren ? undefined : { width: '100%', height: '100%' },
+              style: {
+                minWidth: normalizedSize,
+                minHeight: normalizedSize,
+                alignItems: 'center',
+                justifyContent: 'center',
+                ...(hasCustomChildren ? {} : { width: '100%', height: '100%' }),
+              },
             } as PressableProps,
             children !== undefined || (renderCollapsed && collapsed)
               ? createElement(

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Gesture } from 'react-native-gesture-handler'
 import { withSpring } from 'react-native-reanimated'
+import { StyleSheet } from 'react-native'
 import type { PanGestureInstance } from '../gesture/types'
 import { FloatingBubble, TsukiProvider } from '..'
 import type { FloatingBubbleProps, FloatingBubbleRef } from '..'
@@ -60,6 +61,24 @@ it('applies the animated position to an outer Reanimated Animated.View', async (
     /createElement\(\s*Animated\.View,\s*\{[\s\S]*?style:\s*\[bubbleDefaultStyle,\s*animatedStyle,/,
   )
   expect(translation()).toEqual([{ translateX: 40 }, { translateY: 70 }])
+})
+
+it('keeps short custom children inside the default circular size', async () => {
+  await wrapper({ children: '+' })
+  const bubble = screen.getByTestId('bubble')
+
+  expect(StyleSheet.flatten(bubble.parent?.props.style)).toMatchObject({
+    width: 56,
+    height: 56,
+    minWidth: 56,
+    minHeight: 56,
+  })
+  expect(StyleSheet.flatten(bubble.props.style)).toMatchObject({
+    minWidth: 56,
+    minHeight: 56,
+    alignItems: 'center',
+    justifyContent: 'center',
+  })
 })
 
 it('initializes from defaultOffset on the first render and ignores later defaultOffset changes', async () => {

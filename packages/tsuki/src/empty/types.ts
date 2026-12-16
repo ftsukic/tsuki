@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { StyleProp, TextStyle, ViewProps, ViewStyle } from 'react-native'
+import type { ImageSourcePropType, StyleProp, TextStyle, ViewProps, ViewStyle } from 'react-native'
 import type { ClassNames } from '../types/style'
 
 export type EmptyImagePreset = 'default' | 'search' | 'network' | 'error'
@@ -15,7 +15,8 @@ export interface EmptyStyles {
 }
 
 export interface EmptyProps extends Omit<ViewProps, 'children' | 'style'> {
-  image?: EmptyImagePreset | ReactNode | null
+  image?: EmptyImagePreset | ImageSourcePropType | ReactNode | null
+  imageSize?: number | [number, number]
   imageAccessibilityLabel?: string
   title?: ReactNode
   description?: ReactNode

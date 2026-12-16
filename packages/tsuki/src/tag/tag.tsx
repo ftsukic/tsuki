@@ -11,12 +11,21 @@ import { useTsukiTheme } from '../theme/theme'
 import { getTagTextColor, getTagToneStyle, tagVariants } from './style'
 import type { TagProps } from './types'
 
-function getTextStyle(size: NonNullable<TagProps['size']>) {
-  return size === 'small'
-    ? { fontSize: 11, lineHeight: 14 }
-    : size === 'large'
-      ? { fontSize: 14, lineHeight: 18 }
-      : { fontSize: 12, lineHeight: 16 }
+function getTextStyle(
+  size: NonNullable<TagProps['size']>,
+  theme: ReturnType<typeof useTsukiTheme>,
+) {
+  const fontSize =
+    size === 'small'
+      ? theme.components.Tag.fontSizeSmall
+      : size === 'large'
+        ? theme.components.Tag.fontSizeLarge
+        : theme.components.Tag.fontSize
+  return {
+    fontSize,
+    lineHeight: fontSize + (size === 'small' ? 3 : 4),
+    fontFamily: theme.typography.fontFamily,
+  }
 }
 
 export const Tag = forwardRef<ComponentRef<typeof Pressable>, TagProps>(function Tag(
@@ -46,7 +55,7 @@ export const Tag = forwardRef<ComponentRef<typeof Pressable>, TagProps>(function
   const isDisabled = Boolean(disabled)
   const tagToneStyle = getTagToneStyle(theme, variant, tone, isDisabled)
   const contentColor = getTagTextColor(theme, variant, tone)
-  const textStyle = getTextStyle(size)
+  const textStyle = getTextStyle(size, theme)
   const rootClassName = semanticClassName(
     classNames,
     'root',

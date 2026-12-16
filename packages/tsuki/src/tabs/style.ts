@@ -47,7 +47,11 @@ export function getTabLabelClassName(type: TabsType, active: boolean, disabled: 
         ? 'font-semibold text-tsuki-foreground'
         : 'text-tsuki-muted'
 
-  return ['text-sm', active && !disabled && type === 'line' ? 'font-semibold' : '', colorClassName]
+  return [
+    'text-tsuki-tabs-font-size',
+    active && !disabled && type === 'line' ? 'font-semibold' : '',
+    colorClassName,
+  ]
     .filter(Boolean)
     .join(' ')
 }

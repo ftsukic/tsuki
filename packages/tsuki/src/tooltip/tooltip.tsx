@@ -245,7 +245,7 @@ function TooltipBubble({
         View,
         bubbleProps,
         renderTextContent(content, {
-          className: cn('text-xs text-tsuki-background', classNames?.text),
+          className: cn('text-tsuki-tooltip-font-size text-tsuki-background', classNames?.text),
           style: styles?.text,
         }),
       )}

@@ -18,7 +18,7 @@ it('renders native text and forwards native props and ref', async () => {
     selectable: true,
     numberOfLines: 2,
     ellipsizeMode: 'tail',
-    className: 'text-tsuki-foreground text-base',
+    className: 'text-tsuki-foreground text-tsuki-text-body-font-size',
   })
   expect(typeof ref.current?.measure).toBe('function')
   fireEvent.press(text)
@@ -39,10 +39,14 @@ it('lets explicit variant typography override parent context while preserving in
   )
 
   expect(screen.getByText('Inherited').props.className).toBe(
-    'text-tsuki-primary text-2xl font-bold',
+    'text-tsuki-primary text-tsuki-text-heading-font-size font-bold',
   )
-  expect(screen.getByText('Inner scope').props.className).toBe('text-base text-tsuki-muted')
-  expect(screen.getByText('Override').props.className).toBe('text-2xl font-bold text-red-500')
+  expect(screen.getByText('Inner scope').props.className).toBe(
+    'text-tsuki-text-body-font-size text-tsuki-muted',
+  )
+  expect(screen.getByText('Override').props.className).toBe(
+    'text-tsuki-text-heading-font-size font-bold text-red-500',
+  )
 })
 
 it('cascades through nested native Text nodes and lets the deepest child override', async () => {
@@ -63,8 +67,8 @@ it('cascades through nested native Text nodes and lets the deepest child overrid
   const inner = screen.getByTestId('inner')
   expect(middle.parent).toBe(outer)
   expect(inner.parent).toBe(middle)
-  expect(middle.props.className).toBe('text-base text-tsuki-primary font-bold')
-  expect(inner.props.className).toBe('text-base font-bold text-red-500')
+  expect(middle.props.className).toBe('text-tsuki-text-body-font-size text-tsuki-primary font-bold')
+  expect(inner.props.className).toBe('text-tsuki-text-body-font-size font-bold text-red-500')
 })
 
 it('supplies Button content classes to nested Text with local overrides', async () => {
@@ -85,14 +89,16 @@ it('supplies Button content classes to nested Text with local overrides', async 
   )
 
   expect(screen.getByTestId('label').props.className).toBe(
-    'text-sm font-semibold text-tsuki-primary-foreground',
+    'text-tsuki-button-content-font-size font-semibold text-tsuki-primary-foreground',
   )
   expect(screen.getByText('deletion').props.className).toBe(
-    'text-sm font-semibold text-tsuki-primary-foreground',
+    'text-tsuki-button-content-font-size font-semibold text-tsuki-primary-foreground',
   )
-  expect(screen.getByText('Custom').props.className).toBe('text-sm font-medium text-red-500')
+  expect(screen.getByText('Custom').props.className).toBe(
+    'text-tsuki-button-content-font-size font-medium text-red-500',
+  )
   expect(screen.getByText('Outlined').props.className).toBe(
-    'text-sm font-semibold text-tsuki-foreground',
+    'text-tsuki-button-content-font-size font-semibold text-tsuki-foreground',
   )
 })
 
@@ -114,7 +120,7 @@ it.each([
   }
   expect(ancestor?.elementType).toBe(Text)
   expect(label.props).toMatchObject({
-    className: `text-sm font-semibold ${colorClassName}`,
+    className: `text-tsuki-button-content-font-size font-semibold ${colorClassName}`,
     style: labelStyle,
   })
 })

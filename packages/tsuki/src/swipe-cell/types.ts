@@ -3,35 +3,62 @@ import type {
   ColorValue,
   PressableProps as NativePressableProps,
   StyleProp,
+  TextStyle,
   View,
   ViewProps,
   ViewStyle,
 } from 'react-native'
+import type { ClassNames } from '../types'
+export type { SwipeCellThemeTokens } from '../theme/types'
 
 export type SwipeCellSide = 'left' | 'right'
+export type SwipeCellOpenStyleType = 'layer' | 'push'
 
 export type SwipeCellActionColor = 'default' | 'primary' | 'success' | 'warning' | 'danger'
+
+export type SwipeCellSlot = 'root' | 'content' | 'actions' | 'action' | 'actionLabel'
+export type SwipeCellClassNames = ClassNames<SwipeCellSlot>
+
+export interface SwipeCellStyles {
+  root?: StyleProp<ViewStyle>
+  content?: StyleProp<ViewStyle>
+  actions?: StyleProp<ViewStyle>
+  action?: StyleProp<ViewStyle>
+  actionLabel?: StyleProp<TextStyle>
+}
+
+/** Compatibility alias for the beta.1 semantic styles type. */
+export type SwipeCellSemanticStyles = SwipeCellStyles
 
 export interface SwipeCellActionItem {
   key?: Key
   text?: ReactNode
-  /** @deprecated Use `text` instead. */
+  icon?: ReactNode
+  /** Compatibility alias for `text`. */
   label?: ReactNode
   color?: SwipeCellActionColor
   backgroundColor?: ColorValue
   textColor?: ColorValue
   width?: number
   disabled?: boolean
+  className?: string
   onPress?: NativePressableProps['onPress']
 }
 
-export interface SwipeCellActionProps extends Omit<NativePressableProps, 'children' | 'style'> {
+export interface SwipeCellActionProps extends Omit<
+  NativePressableProps,
+  'children' | 'style' | 'className'
+> {
   children?: ReactNode
+  icon?: ReactNode
   color?: SwipeCellActionColor
   backgroundColor?: ColorValue
   textColor?: ColorValue
   width?: number
+  className?: string
+  classNames?: SwipeCellClassNames
   style?: NativePressableProps['style']
+  styles?: SwipeCellStyles
 }
 
 export interface SwipeCellRef {
@@ -41,18 +68,9 @@ export interface SwipeCellRef {
   measure?: View['measure']
 }
 
-export interface SwipeCellSemanticStyles {
-  root?: StyleProp<ViewStyle>
-  content?: StyleProp<ViewStyle>
-  actions?: StyleProp<ViewStyle>
-}
-
-/**
- * @deprecated Use `SwipeCell` only while migrating off the beta.1 surface.
- * This component is a compatibility port and does not receive new styling.
- */
-export interface SwipeCellProps extends Omit<ViewProps, 'children' | 'style'> {
+export interface SwipeCellProps extends Omit<ViewProps, 'children' | 'style' | 'className'> {
   className?: string
+  classNames?: SwipeCellClassNames
   id?: string
   children?: ReactNode
   actions?: SwipeCellActionItem[]
@@ -63,18 +81,21 @@ export interface SwipeCellProps extends Omit<ViewProps, 'children' | 'style'> {
   onLeftActionPress?: NativePressableProps['onPress']
   onRightActionPress?: NativePressableProps['onPress']
   closeOnActionPress?: boolean
-  /** Apply resistance beyond the measured action width. Defaults to false. */
+  /** Apply resistance beyond the measured action width. Defaults to true. */
   overshoot?: boolean
+  openStyleType?: SwipeCellOpenStyleType
+  threshold?: number
+  dampRate?: number
   /** Content travel at full reveal in points. */
   contentDragLimit?: number
+  disabled?: boolean
   style?: StyleProp<ViewStyle>
-  styles?: SwipeCellSemanticStyles
+  styles?: SwipeCellStyles
   onOpenStart?: () => void
   onOpen?: () => void
   onClose?: () => void
 }
 
-/** @deprecated Use `SwipeCellGroup` only while migrating off the beta.1 surface. */
 export interface SwipeCellGroupProps extends Omit<ViewProps, 'children'> {
   children?: ReactNode
   className?: string

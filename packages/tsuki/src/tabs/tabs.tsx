@@ -99,7 +99,9 @@ function renderBadge(
     return createElement(
       View,
       { className, style, testID } as ViewWithClassName,
-      renderTextContent(badge, { className: 'text-[10px] font-semibold text-white' }),
+      renderTextContent(badge, {
+        className: 'text-tsuki-tabs-badge-font-size font-semibold text-white',
+      }),
     )
   }
 

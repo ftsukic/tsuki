@@ -18,6 +18,7 @@ export function Toast({
   forbidClick = false,
   closeOnPress = false,
   closeOnPressOverlay = false,
+  iconSize,
   closeOnBack,
   className,
   classNames,
@@ -85,7 +86,7 @@ export function Toast({
     if (!isVisible || !Number.isFinite(resolvedDuration) || resolvedDuration <= 0) return
     const timer = setTimeout(close, resolvedDuration)
     return () => clearTimeout(timer)
-  }, [close, isVisible, resolvedDuration])
+  }, [close, isVisible, resolvedDuration, type, viewProps.message])
 
   return (
     <OverlayPortal
@@ -103,6 +104,7 @@ export function Toast({
         closeOnPress={closeOnPress}
         className={className}
         classNames={classNames}
+        iconSize={iconSize}
         onPress={close}
         position={position}
         style={style}

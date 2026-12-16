@@ -1,6 +1,6 @@
 import { createElement, useContext } from 'react'
 import type { ReactNode } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
 import type { ColorValue, PressableProps, StyleProp, ViewProps, ViewStyle } from 'react-native'
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import { Icon } from '../icon'
@@ -17,6 +17,7 @@ interface ToastContentProps extends Omit<ViewProps, 'children' | 'style' | 'clas
   position?: ToastPosition
   message?: ReactNode
   icon?: ToastIcon
+  iconSize?: number
   loadingType?: LoadingType
   closeOnPress?: boolean
   onPress?: () => void
@@ -69,13 +70,12 @@ export function ToastMask({
   return createElement(Pressable, props as PressableProps & { className?: string })
 }
 
-const TOAST_EDGE_OFFSET = 56
-
 export function ToastContent({
   type = 'text',
   position = 'middle',
   message,
   icon,
+  iconSize = 36,
   loadingType = 'circular',
   closeOnPress = false,
   onPress,
@@ -92,58 +92,80 @@ export function ToastContent({
 }: ToastContentProps) {
   const theme = useTsukiTheme()
   const safeAreaInsets = useContext(SafeAreaInsetsContext)
+  const { height: windowHeight } = useWindowDimensions()
+  const edgeOffset = Math.round(windowHeight * 0.2)
   const positionOffsetStyle =
     position === 'top'
-      ? { paddingTop: (safeAreaInsets?.top ?? 0) + TOAST_EDGE_OFFSET }
+      ? { paddingTop: Math.max((safeAreaInsets?.top ?? 0) + 16, edgeOffset) }
       : position === 'bottom'
-        ? { paddingBottom: (safeAreaInsets?.bottom ?? 0) + TOAST_EDGE_OFFSET }
+        ? { paddingBottom: Math.max((safeAreaInsets?.bottom ?? 0) + 16, edgeOffset) }
         : undefined
   const rootClassName = semanticClassName(classNames, 'root', [
     'absolute inset-0 flex-col items-center',
     position === 'top' ? 'justify-start' : position === 'bottom' ? 'justify-end' : 'justify-center',
   ])
-  const containerClassName = semanticClassName(
-    classNames,
-    'container',
-    'max-w-[280px] flex-col items-center rounded-tsuki-toast bg-tsuki-toast-background px-4 py-3',
-    className,
-  )
-  const messageClassName = semanticClassName(
-    classNames,
-    'message',
-    'text-center text-sm text-tsuki-toast-text',
-  )
   const resolvedIcon =
     icon !== undefined
       ? icon
       : type === 'success'
         ? createElement(Icon, {
             name: 'CheckOutlined',
-            size: 24,
-            color: theme.semantic.colorSuccess,
+            size: iconSize,
+            color: theme.components.Toast.textColor,
           })
         : type === 'fail'
           ? createElement(Icon, {
-              name: 'CloseOutlined',
-              size: 24,
-              color: theme.semantic.colorDanger,
+              name: 'ExclamationOutlined',
+              size: iconSize,
+              color: theme.components.Toast.textColor,
             })
           : type === 'loading'
-            ? createElement(Loading, { type: loadingType, color: theme.components.Toast.textColor })
+            ? createElement(Loading, {
+                type: loadingType,
+                size: iconSize === 36 ? 30 : iconSize,
+                color: theme.components.Toast.textColor,
+                style: { padding: 4 },
+              })
             : null
-  const iconContent =
-    resolvedIcon == null || resolvedIcon === false
-      ? null
-      : createElement(
-          View,
-          {
-            className: semanticClassName(classNames, 'icon', 'mb-2 items-center'),
-            pointerEvents: 'none',
-            style: styles?.icon,
-          } as ViewProps & { className?: string },
-          renderTextContent(resolvedIcon),
-        )
-  const renderedMessage = renderTextContent(message, { style: styles?.message })
+  const hasIcon = resolvedIcon != null && resolvedIcon !== false
+  const hasMessage =
+    message !== undefined && message !== null && message !== false && message !== ''
+  const containerClassName = semanticClassName(
+    classNames,
+    'container',
+    [
+      'flex-col items-center justify-center rounded-tsuki-toast bg-tsuki-toast-background',
+      hasIcon ? 'w-[120px] min-h-[120px] p-4' : 'min-w-[96px] max-w-[70%] px-3 py-2',
+    ],
+    className,
+  )
+  const messageClassName = semanticClassName(
+    classNames,
+    'message',
+    'text-center text-tsuki-toast-font-size text-tsuki-toast-text',
+  )
+  const iconContent = !hasIcon
+    ? null
+    : createElement(
+        View,
+        {
+          className: semanticClassName(classNames, 'icon', 'items-center'),
+          pointerEvents: 'none',
+          style: styles?.icon,
+        } as ViewProps & { className?: string },
+        renderTextContent(resolvedIcon),
+      )
+  const fontSize = theme.components.Toast.fontSize
+  const renderedMessage = renderTextContent(message, {
+    style: [
+      {
+        fontSize,
+        lineHeight: Math.max(20, fontSize + 6),
+        ...(hasIcon && hasMessage ? { marginTop: 8 } : {}),
+      },
+      styles?.message,
+    ],
+  })
   const content = createElement(
     TextClassContext.Provider,
     { value: messageClassName },

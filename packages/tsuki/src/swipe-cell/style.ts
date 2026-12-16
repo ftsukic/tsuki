@@ -16,6 +16,7 @@ export interface SwipeCellTokens {
   actionPaddingHorizontal: number
   actionFontSize: number
   actionLineHeight: number
+  animationDuration: number
 }
 
 export interface SwipeCellResolvedStyles {
@@ -27,8 +28,17 @@ export interface SwipeCellResolvedStyles {
   actionLabel: TextStyle
 }
 
+function positiveOr(value: number | undefined, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : fallback
+}
+
+function nonNegativeOr(value: number | undefined, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback
+}
+
 export function getSwipeCellTokens(theme: ResolvedTheme): SwipeCellTokens {
   const { semantic, components } = theme
+  const token = components.SwipeCell
 
   return {
     backgroundColor: semantic.colorSurface,
@@ -40,10 +50,11 @@ export function getSwipeCellTokens(theme: ResolvedTheme): SwipeCellTokens {
     actionDangerBackgroundColor: semantic.colorDanger,
     actionTextColor: semantic.colorPrimaryForeground,
     actionHeight: components.Cell.minHeight,
-    actionMinWidth: 72,
-    actionPaddingHorizontal: components.Surface.padding,
-    actionFontSize: components.Cell.fontSize,
-    actionLineHeight: components.Cell.lineHeight,
+    actionMinWidth: positiveOr(token?.actionMinWidth, 72),
+    actionPaddingHorizontal: nonNegativeOr(token?.actionPaddingHorizontal, 16),
+    actionFontSize: positiveOr(token?.actionFontSize, 15),
+    actionLineHeight: positiveOr(token?.actionLineHeight, 22),
+    animationDuration: nonNegativeOr(token?.animationDuration, 300),
   }
 }
 
@@ -80,8 +91,6 @@ export function getSwipeCellStyles(tokens: SwipeCellTokens): SwipeCellResolvedSt
       right: 0,
       bottom: 0,
       left: 0,
-      flexDirection: 'row',
-      justifyContent: 'space-between',
     },
     actionSlot: {
       flexDirection: 'row',
@@ -91,6 +100,8 @@ export function getSwipeCellStyles(tokens: SwipeCellTokens): SwipeCellResolvedSt
       backgroundColor: tokens.backgroundColor,
     },
     action: {
+      position: 'relative',
+      overflow: 'hidden',
       minHeight: tokens.actionHeight,
       minWidth: tokens.actionMinWidth,
       alignSelf: 'stretch',

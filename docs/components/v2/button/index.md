@@ -59,13 +59,16 @@ import { Button, Icon } from '@ftsukic/tsuki'
 
 可通过 `TsukiProvider` 或局部 `ConfigProvider` 覆盖 `theme.components.Button`，也可在 NativeWind 主题中使用相应变量。组件 token 类型为 `ButtonThemeTokens`。
 
-| Token             | 默认值 | 说明                                                          |
-| ----------------- | ------ | ------------------------------------------------------------- |
-| `borderRadius`    | `8`    | `--tsuki-button-border-radius`，默认按钮圆角。                |
-| `height`          | `44`   | `--tsuki-button-height`，中等尺寸及相关语义类使用的高度。     |
-| `disabledOpacity` | `0.4`  | `--tsuki-button-disabled-opacity`，禁用或加载状态的不透明度。 |
+| Token                  | 默认值 | 说明                                                          |
+| ---------------------- | ------ | ------------------------------------------------------------- |
+| `borderRadius`         | `8`    | `--tsuki-button-border-radius`，默认按钮圆角。                |
+| `height`               | `44`   | `--tsuki-button-height`，中等尺寸及相关语义类使用的高度。     |
+| `disabledOpacity`      | `0.4`  | `--tsuki-button-disabled-opacity`，禁用或加载状态的不透明度。 |
+| `contentFontSizeSmall` | `14`   | 小尺寸按钮文字字号。                                          |
+| `contentFontSize`      | `14`   | 中尺寸及默认按钮文字字号。                                    |
+| `contentFontSizeLarge` | `14`   | 大尺寸按钮文字字号。                                          |
 
-颜色使用 `semantic.colorPrimary`、`semantic.colorPrimaryForeground`、`semantic.colorForeground` 等语义 token。Button 的 NativeWind 类名需要宿主应用加载适用的 Tsuki NativeWind bridge。
+颜色使用 `semantic.colorPrimary`、`semantic.colorPrimaryForeground`、`semantic.colorForeground` 等语义 token。三个字号 token 会随全局 `typography.fontScale` 缩放；显式组件 token 覆盖保持原值。Button 的 NativeWind 类名需要宿主应用加载适用的 Tsuki NativeWind bridge。
 
 ## 无障碍
 

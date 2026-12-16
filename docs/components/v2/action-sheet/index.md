@@ -52,12 +52,13 @@ export function ShareAction({
 | `closeOnSelect` | `boolean` | `true` | 选择可用操作后请求关闭面板。 |
 | `closeOnPressOverlay` | `boolean` | `true` | 点击始终存在的遮罩时请求关闭面板。 |
 | `safeAreaInsetBottom` | `boolean` | `true` | 将底部安全区内边距加入面板。 |
+| `safeAreaPlacement` | `'content' \| 'wrapper'` | `'content'` | `'content'` 保持贴底面板的背景延伸；悬浮卡片可指定 `'wrapper'` 将 spacer 放在卡片外。 |
 | `className`、`classNames` | — | — | 面板类名及语义插槽类名。 |
 | `style`、`styles` | — | — | 面板原生样式及语义插槽原生样式。 |
 
 每个 `ActionSheetAction` 包含必填的 `name: ReactNode`，并可设置 `description`、`color`、`disabled`、`loading`、`destructive` 和 `onPress(action, index)`。加载项和禁用项都不能选择；加载项还会显示 Loading 指示器。`destructive` 默认使用 `semantic.colorDanger`，显式 `color` 优先。操作回调先于关闭请求触发。
 
-`classNames` 和 `styles` 使用同一组精确插槽键：`root`、`mask`、`wrapper`、`container`、`body`、`header`、`title`、`description`、`actionList`、`action`、`actionName`、`actionDescription`、`actionDivider`、`customContent`、`cancelGap`、`cancelDivider`、`cancel`、`cancelText`。`className` 和 `style` 设置 Popup 面板容器；具名插槽由 `classNames` 与 `styles` 控制。
+`classNames` 使用 `root`、`mask`、`wrapper`、`container`、`body`、`header`、`title`、`description`、`actionList`、`action`、`actionName`、`actionDescription`、`actionDivider`、`customContent`、`cancelGap`、`cancelDivider`、`cancel`、`cancelText` 插槽。`ActionSheetStyles` 还保留兼容的 `item`、`label`、`footer` 和 `cancelLabel` 样式槽位；对应的新样式槽位优先。`className` 和 `style` 设置 Popup 面板容器。
 
 ## 命令式 API
 
@@ -127,15 +128,17 @@ function AppContent() {
 
 可在最近的 `TsukiProvider` 或 `ConfigProvider` 中覆盖 `components.ActionSheet`：
 
-| Token               | 默认值                                | 说明                           |
-| ------------------- | ------------------------------------- | ------------------------------ |
-| `backgroundColor`   | light: `'#ffffff'`；dark: `'#1f2937'` | 面板背景色。                   |
-| `borderRadius`      | `16`                                  | 顶部圆角。                     |
-| `itemMinHeight`     | `52`                                  | 操作项和取消行的最小高度。     |
-| `cancelGap`         | `8`                                   | 操作列表与取消区域之间的间距。 |
-| `animationDuration` | `240` ms                              | 底部进入和退出过渡时长。       |
+| Token | 默认值 | 说明 |
+| --- | --- | --- |
+| `backgroundColor` | light: `'#ffffff'`；dark: `'#1f2937'` | 面板背景色。 |
+| `borderRadius` | `16` | 顶部圆角。 |
+| `itemMinHeight` | `52` | 操作项和取消行的最小高度。 |
+| `cancelGap` | `8` | 操作列表与取消区域之间的间距。 |
+| `animationDuration` | `240` ms | 底部进入和退出过渡时长。 |
+| `titleFontSize`, `descriptionFontSize` | `16`, `14` | 标题与说明字号。 |
+| `actionFontSize`, `contentFontSize` | `16`, `16` | 操作项与自定义内容字号。 |
 
-NativeWind v4 与 v5 提供 `bg-tsuki-actionsheet-background`、`rounded-t-tsuki-actionsheet`、`rounded-tsuki-actionsheet`、`min-h-tsuki-actionsheet-item`、`mt-tsuki-actionsheet-cancel-gap` 和 `duration-tsuki-actionsheet`。操作文字、说明、分隔线与按压反馈使用 `semantic.colorForeground`、`colorMuted`、`colorBorder`、`colorDanger` 和 `colorSurface`。
+NativeWind v4 与 v5 提供 `bg-tsuki-actionsheet-background`、`rounded-t-tsuki-actionsheet`、`rounded-tsuki-actionsheet`、`min-h-tsuki-actionsheet-item`、`mt-tsuki-actionsheet-cancel-gap`、字号类和 `duration-tsuki-actionsheet`。操作文字、说明、分隔线与按压反馈使用 `semantic.colorForeground`、`colorMuted`、`colorBorder`、`colorDanger` 和 `colorSurface`。
 
 ## 无障碍
 

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react-native'
-import { StyleSheet, Platform } from 'react-native'
-import { Input, SearchBar } from '..'
+import { StyleSheet, Platform, TextInput } from 'react-native'
+import { Input, SearchBar, TsukiProvider } from '..'
 
 const originalPlatformDescriptor = Object.getOwnPropertyDescriptor(Platform, 'OS')
 
@@ -30,17 +30,22 @@ describe('single-line TextInput alignment', () => {
       </>,
     )
 
-    for (const field of [screen.getByTestId('input'), screen.getByTestId('search')]) {
-      expect(field.props.textAlignVertical).toBe('center')
-      expect(field.props.includeFontPadding).toBe(false)
+    for (const [field, expectedHeight] of [
+      [screen.getByTestId('input'), 44],
+      [screen.getByTestId('search'), 36],
+    ] as const) {
+      expect(field.props.textAlignVertical).toBeUndefined()
+      expect(field.props.includeFontPadding).toBeUndefined()
       expect(StyleSheet.flatten(field.props.style)).toMatchObject({
+        height: expectedHeight,
+        lineHeight: 20,
         paddingTop: 0,
-        paddingBottom: 0,
+        paddingBottom: 6.4,
       })
     }
   })
 
-  it('removes native single-line lineHeight from styles without losing other styles', async () => {
+  it('uses the measured iOS frame and baseline compensation with explicit font styles', async () => {
     await render(
       <>
         <Input
@@ -56,15 +61,19 @@ describe('single-line TextInput alignment', () => {
       </>,
     )
 
-    for (const field of [screen.getByTestId('input'), screen.getByTestId('search')]) {
+    for (const [field, expectedHeight] of [
+      [screen.getByTestId('input'), 44],
+      [screen.getByTestId('search'), 36],
+    ] as const) {
       const style = StyleSheet.flatten(field.props.style)
       expect(style).toMatchObject({
         fontSize: 16,
         color: '#123456',
+        height: expectedHeight,
+        lineHeight: 20,
         paddingTop: 0,
-        paddingBottom: 0,
+        paddingBottom: 6.4,
       })
-      expect(style.lineHeight).toBeUndefined()
       expect(field.props.className).toContain('text-base')
       expect(field.props.className).toContain('leading-6')
     }
@@ -81,13 +90,13 @@ describe('single-line TextInput alignment', () => {
     const style = StyleSheet.flatten(screen.getByTestId('padded-input').props.style)
     expect(style).toMatchObject({
       paddingTop: 0,
-      paddingBottom: 0,
+      paddingBottom: 6.4,
       paddingHorizontal: 8,
       paddingLeft: 4,
       paddingRight: 8,
     })
     expect(style.padding).toBeUndefined()
-    expect(style.lineHeight).toBeUndefined()
+    expect(style.lineHeight).toBe(20)
   })
 
   it('renders unbordered Input as a transparent, natural-height inline control', async () => {
@@ -121,6 +130,7 @@ describe('single-line TextInput alignment', () => {
   })
 
   it('preserves multiline alignment and lineHeight', async () => {
+    setPlatform('android')
     await render(
       <Input testID="multiline" multiline styles={{ input: { fontSize: 16, lineHeight: 24 } }} />,
     )
@@ -129,6 +139,102 @@ describe('single-line TextInput alignment', () => {
     expect(field.props.textAlignVertical).toBe('top')
     expect(field.props.includeFontPadding).toBeUndefined()
     expect(StyleSheet.flatten(field.props.style)).toMatchObject({ fontSize: 16, lineHeight: 24 })
+  })
+
+  it('uses an injected native single-line adapter without RN font compensation', async () => {
+    await render(
+      <TsukiProvider
+        theme={{ singleLineTextInput: { Component: TextInput, mode: 'native-single-line' } }}
+      >
+        <Input
+          testID="native-input"
+          styles={{ input: { fontFamily: 'Native Sans', lineHeight: 24, paddingTop: 10 } }}
+        />
+        <SearchBar
+          testID="native-search"
+          styles={{ input: { fontFamily: 'Native Sans', lineHeight: 24, paddingBottom: 10 } }}
+        />
+      </TsukiProvider>,
+    )
+    for (const field of [screen.getByTestId('native-input'), screen.getByTestId('native-search')]) {
+      const style = StyleSheet.flatten(field.props.style)
+      expect(style).toMatchObject({
+        flex: 1,
+        minWidth: 0,
+        height: '100%',
+        color: expect.any(String),
+        fontSize: 16,
+        fontFamily: 'Native Sans',
+        paddingTop: 0,
+        paddingBottom: 0,
+      })
+      expect(style.lineHeight).toBeUndefined()
+      expect(field.props.className).toBeUndefined()
+    }
+  })
+
+  it('keeps Android RN TextInput alignment props with the native adapter configured', async () => {
+    setPlatform('android')
+    await render(
+      <TsukiProvider
+        theme={{ singleLineTextInput: { Component: TextInput, mode: 'native-single-line' } }}
+      >
+        <Input
+          testID="android-native-input"
+          cursorColor="#123456"
+          textAlignVertical="bottom"
+          {...({ includeFontPadding: true } as object)}
+        />
+        <SearchBar
+          testID="android-native-search"
+          cursorColor="#234567"
+          textAlignVertical="top"
+          {...({ includeFontPadding: true } as object)}
+        />
+      </TsukiProvider>,
+    )
+    for (const field of [
+      screen.getByTestId('android-native-input'),
+      screen.getByTestId('android-native-search'),
+    ]) {
+      const style = StyleSheet.flatten(field.props.style)
+      expect(field.props.cursorColor).toMatch(/^#/)
+      expect(field.props.textAlignVertical).toMatch(/^(top|bottom)$/)
+      expect(field.props.includeFontPadding).toBe(true)
+      expect(style).toMatchObject({ flex: 1, minWidth: 0, height: '100%' })
+      expect(style.lineHeight).toBeUndefined()
+      expect(style.paddingTop).toBe(0)
+      expect(field.props.className).toContain('flex-1')
+    }
+  })
+
+  it('keeps Android RN TextInput alignment props and normalization by default', async () => {
+    setPlatform('android')
+    await render(
+      <>
+        <Input testID="android-input" />
+        <SearchBar testID="android-search" />
+      </>,
+    )
+    for (const testID of ['android-input', 'android-search']) {
+      const field = screen.getByTestId(testID)
+      const style = StyleSheet.flatten(field.props.style)
+      expect(field.props.textAlignVertical).toBe('center')
+      expect(field.props.includeFontPadding).toBe(false)
+      expect(style.lineHeight).toBeUndefined()
+      expect(style.paddingTop).toBe(0)
+      expect(style.paddingBottom).toBe(0)
+      expect(style.paddingLeft).toBe(0)
+      expect(style.paddingRight).toBe(0)
+    }
+  })
+
+  it('allows explicit Android horizontal padding to override zero defaults', async () => {
+    setPlatform('android')
+    await render(<Input testID="android-explicit-padding" styles={{ input: { paddingLeft: 8 } }} />)
+    const style = StyleSheet.flatten(screen.getByTestId('android-explicit-padding').props.style)
+    expect(style.paddingLeft).toBe(8)
+    expect(style.paddingRight).toBe(0)
   })
 
   it('preserves lineHeight on web for Input and SearchBar', async () => {
@@ -153,6 +259,7 @@ describe('single-line TextInput alignment', () => {
   })
 
   it('respects explicit vertical alignment and centers only single-line showCount rows', async () => {
+    setPlatform('android')
     await render(
       <>
         <Input testID="bottom-input" textAlignVertical="bottom" />

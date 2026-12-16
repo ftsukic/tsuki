@@ -1,6 +1,6 @@
 /**
- * @title Custom Class
- * @description NativeWind utilities on the root and sections.
+ * @title 自定义类名
+ * @description 在根节点和各内容分区使用 NativeWind 工具类。
  */
 
 import { Card, Text } from '@ftsukic/tsuki'

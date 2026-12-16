@@ -27,6 +27,7 @@ export interface ToastProps extends Omit<ViewProps, 'children' | 'style' | 'clas
   position?: ToastPosition
   message?: ReactNode
   icon?: ToastIcon
+  iconSize?: number
   loadingType?: LoadingType
   duration?: number
   overlay?: boolean

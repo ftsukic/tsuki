@@ -1,19 +1,17 @@
 /**
- * @title Popup composition
- * @description Presents DatePicker in the shared bottom Popup and closes on confirmation.
+ * @title 弹窗组合
+ * @description 在底部 Popup 中展示 DatePicker，并在确认后关闭弹窗。
  */
 import { useState } from 'react'
-import { DatePicker, Popup, Text } from '@ftsukic/tsuki'
-import { Pressable, View } from 'react-native'
+import { Button, DatePicker, Popup } from '@ftsukic/tsuki'
+import { View } from 'react-native'
 
 export default function PopupExample() {
   const [visible, setVisible] = useState(false)
   const [value, setValue] = useState(new Date(2026, 5, 15))
   return (
     <View>
-      <Pressable onPress={() => setVisible(true)}>
-        <Text>Choose a date</Text>
-      </Pressable>
+      <Button onPress={() => setVisible(true)}>选择日期</Button>
       <Popup
         visible={visible}
         onVisibleChange={setVisible}

@@ -55,8 +55,8 @@ function DeleteButton() {
 | `onConfirm`, `onCancel` | `() => void` | — | 对应业务回调，在 `beforeClose` 之前调用。 |
 | `initialFocusRef`, `returnFocusRef` | `RefObject<ComponentRef<typeof View> \| null>` | — | 打开和关闭时可选的无障碍焦点目标。 |
 | `className`, `style` | `string`, `StyleProp<ViewStyle>` | — | 设置对话框面板。 |
-| `classNames` | `DialogClassNames` | — | `root`、`mask`、`container`、`header`、`title`、`body`、`message`、`footer`、`cancelButton`、`confirmButton` 的 NativeWind 类。 |
-| `styles` | `DialogStyles` | — | 上述语义槽位对应的 React Native 样式。 |
+| `classNames` | `DialogClassNames` | — | `root`、`mask`、`container`、`header`、`title`、`body`、`message`、`footer`、按钮及按钮文字槽位的 NativeWind 类。 |
+| `styles` | `DialogStyles` | — | 面板、标题/正文、页脚、按钮和按钮文字槽位对应的 React Native 样式。 |
 | React Native View 属性 | `ViewProps` | — | 继承 View 属性并应用于对话框面板，也包含 `testID` 和无障碍属性。 |
 
 Dialog 继承 React Native `ViewProps`，属性应用于面板，ref 指向面板原生 View。面板受视口约束；较长正文在面板内滚动。异步 `beforeClose` 执行期间，当前操作显示加载状态，Registry 将条目标记为忙碌，并阻止重复操作、遮罩点击和 Android Back。
@@ -110,19 +110,25 @@ function AppRoot() {
 
 ## 样式与主题
 
-| Token               | 默认值                         | 说明                           |
-| ------------------- | ------------------------------ | ------------------------------ |
-| `width`             | `320`                          | 面板宽度。                     |
-| `borderRadius`      | `12`                           | 面板圆角。                     |
-| `backgroundColor`   | 浅色 `#ffffff`；深色 `#1f2937` | 面板背景。                     |
-| `overlayColor`      | `rgba(0, 0, 0, 0.45)`          | 遮罩颜色。                     |
-| `titleFontSize`     | `16`                           | 标题字号。                     |
-| `messageFontSize`   | `14`                           | 正文字号。                     |
-| `contentPadding`    | `20`                           | 标题、正文和操作区域的内边距。 |
-| `buttonHeight`      | `48`                           | 操作按钮高度。                 |
-| `animationDuration` | `200ms`                        | 过渡动画时长。                 |
+| Token | 默认值 | 说明 |
+| --- | --- | --- |
+| `width` | `320` | 面板宽度。 |
+| `borderRadius` | `12` | 面板圆角。 |
+| `backgroundColor` | 浅色 `#ffffff`；深色 `#1f2937` | 面板背景。 |
+| `overlayColor` | `rgba(0, 0, 0, 0.45)` | 遮罩颜色。 |
+| `titleFontSize` | `16` | 标题字号。 |
+| `messageFontSize` | `14` | 正文字号。 |
+| `contentPadding` | `20` | 标题、正文和操作区域的内边距。 |
+| `buttonHeight` | `48` | 操作按钮高度。 |
+| `buttonBorderRadius` | `24` | `round-button` 按钮圆角。 |
+| `cancelButtonColor` | 浅色 `#f2f3f5`；深色 `#3d3d40` | 取消胶囊填充色。 |
+| `cancelButtonTextColor` | 浅色 `#1d2129`；深色 `#f2f3f5` | 取消按钮文字色。 |
+| `cancelButtonBorderColor`, `cancelButtonBorderWidth` | `transparent`, `0` | 取消胶囊边框色和宽度。 |
+| `confirmButtonColor` | 浅色 `#165dff`；深色 `#3c7eff` | 确认胶囊填充色。 |
+| `footerGap`, `footerPadding` | `8`, `20` | 圆角按钮间距、页脚水平和底部内边距。 |
+| `animationDuration` | `200ms` | 过渡动画时长。 |
 
-在 `ConfigProvider` 中通过 `components.Dialog` 覆盖 token。NativeWind v4/v5 包含 `w-tsuki-dialog`、`rounded-tsuki-dialog`、`bg-tsuki-dialog-background`、`bg-tsuki-dialog-overlay`、内容内边距和文字类。按钮区域使用 `h-tsuki-dialog-button` 和 `min-h-tsuki-dialog-button`。动画通过独立过渡层执行。
+`theme="round-button"` 使用浅灰取消胶囊和主题色实心确认胶囊。通过 `components.Dialog` 可配置高度、圆角、取消颜色和边框、确认颜色及页脚间距。默认 `theme="default"` 保留原有按钮布局。NativeWind v4/v5 包含 `w-tsuki-dialog`、`rounded-tsuki-dialog`、`bg-tsuki-dialog-background`、`bg-tsuki-dialog-overlay`、内容内边距和文字类。按钮区域使用 `h-tsuki-dialog-button` 和 `min-h-tsuki-dialog-button`。动画通过独立过渡层执行。
 
 ## 无障碍
 

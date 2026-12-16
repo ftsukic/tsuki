@@ -1,34 +1,181 @@
 import {
   forwardRef,
+  Children,
   useCallback,
   useContext,
   useEffect,
   useId,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from 'react'
 import type { ReactNode } from 'react'
-import { View } from 'react-native'
-import type { GestureResponderEvent, LayoutChangeEvent, PressableProps } from 'react-native'
+import { Pressable, View } from 'react-native'
+import type {
+  ColorValue,
+  GestureResponderEvent,
+  LayoutChangeEvent,
+  PressableProps,
+  StyleProp,
+  ViewStyle,
+} from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
   cancelAnimation,
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
-  withTiming,
 } from 'react-native-reanimated'
-import { scheduleOnRN } from 'react-native-worklets'
+import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets'
+import { useMotionConfig } from '../motion/useMotionConfig'
+import { createMotionTimingOnUI } from '../motion/animation'
+import { MOTION_EASING } from '../motion/easing'
 import { isHarmony } from '../style/harmony/is-harmony'
 import { resolveClassName } from '../style/harmony/resolve-class-name'
+import { semanticClassName } from '../style/semantic'
+import { renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme'
 import { SwipeCellAction } from './swipe-cell-action'
 import { SwipeCellGroupContext } from './context'
-import { getSwipeCellStyles, getSwipeCellTokens } from './style'
-import type { SwipeCellActionItem, SwipeCellProps, SwipeCellRef, SwipeCellSide } from './types'
+import { getSwipeCellActionBackgroundColor, getSwipeCellStyles, getSwipeCellTokens } from './style'
+import type {
+  SwipeCellActionItem,
+  SwipeCellClassNames,
+  SwipeCellProps,
+  SwipeCellRef,
+  SwipeCellSide,
+  SwipeCellOpenStyleType,
+  SwipeCellStyles,
+} from './types'
 
-const SETTLE_DURATION = 200
+const BOUNCE_BUFFER_WIDTH = 64
+
+function animateSwipeCellOnUI(
+  target: number,
+  side: SwipeCellSide | null,
+  duration: number,
+  shouldAnimate: boolean,
+  translateX: SharedValue<number>,
+  animationGeneration: SharedValue<number>,
+  openSideShared: SharedValue<number>,
+  finishOpen: (side: SwipeCellSide) => void,
+  finishClose: () => void,
+) {
+  'worklet'
+
+  cancelAnimation(translateX)
+  animationGeneration.value += 1
+  const generation = animationGeneration.value
+  translateX.value = createMotionTimingOnUI(
+    target,
+    { duration, easing: side ? MOTION_EASING.swipeOpen : MOTION_EASING.standard },
+    shouldAnimate && duration > 0,
+    (finished) => {
+      'worklet'
+      if (!finished || animationGeneration.value !== generation) return
+      openSideShared.value = side === 'left' ? -1 : side === 'right' ? 1 : 0
+      if (side) scheduleOnRN(finishOpen, side)
+      else scheduleOnRN(finishClose)
+    },
+  )
+}
+
+function SwipeCellAnimatedAction({
+  testID,
+  side,
+  index,
+  count,
+  translateX,
+  widths,
+  totalWidth,
+  openStyleType,
+  children,
+  backgroundColor,
+  onLayout,
+}: {
+  testID?: string
+  side: SwipeCellSide
+  index: number
+  count: number
+  translateX: SharedValue<number>
+  widths: SharedValue<number[]>
+  totalWidth: SharedValue<number>
+  openStyleType: SwipeCellOpenStyleType
+  children: ReactNode
+  backgroundColor: ColorValue
+  onLayout: (width: number) => void
+}) {
+  const animatedStyle = useAnimatedStyle(() => {
+    const measured = widths.value
+    const total = totalWidth.value || measured.reduce((sum, value) => sum + value, 0)
+    const tx = side === 'right' ? Math.min(0, translateX.value) : Math.max(0, translateX.value)
+    let delta = 0
+    let zIndex = 0
+    if (side === 'right') {
+      let prefix = 0
+      for (let item = 0; item < index; item += 1) prefix += measured[item] ?? 0
+      delta =
+        openStyleType === 'layer'
+          ? total > 0
+            ? (tx + total) * (1 - prefix / total)
+            : 0
+          : tx + total
+      zIndex = index + 1
+    } else {
+      let suffix = 0
+      for (let item = index + 1; item < count; item += 1) suffix += measured[item] ?? 0
+      delta =
+        openStyleType === 'layer'
+          ? total > 0
+            ? (tx - total) * (1 - suffix / total)
+            : 0
+          : tx - total
+      zIndex = count - index
+    }
+    return { zIndex, transform: [{ translateX: delta }] }
+  })
+
+  return (
+    <Animated.View
+      testID={testID}
+      onLayout={(event) => onLayout(event.nativeEvent.layout.width)}
+      style={[{ flexDirection: 'row', alignSelf: 'stretch' }, animatedStyle]}
+    >
+      <View
+        testID={testID ? `${testID}-bounce-buffer` : undefined}
+        pointerEvents="none"
+        style={
+          side === 'right'
+            ? {
+                position: 'absolute',
+                top: 0,
+                bottom: 0,
+                left: '100%',
+                marginLeft: -1,
+                width: BOUNCE_BUFFER_WIDTH,
+                backgroundColor,
+              }
+            : {
+                position: 'absolute',
+                top: 0,
+                bottom: 0,
+                right: '100%',
+                marginRight: -1,
+                width: BOUNCE_BUFFER_WIDTH,
+                backgroundColor,
+              }
+        }
+      />
+      {children}
+    </Animated.View>
+  )
+}
+
+function viewClassProps(className?: string, style?: StyleProp<ViewStyle>) {
+  return isHarmony() ? { style: [resolveClassName(className).view, style] } : { className, style }
+}
 
 function isVisibleAction(action: ReactNode) {
   return action !== null && action !== undefined && action !== false
@@ -49,6 +196,8 @@ function renderActionItems(
   actions: SwipeCellActionItem[],
   close: () => void,
   closeOnActionPress: boolean,
+  classNames: SwipeCellClassNames | undefined,
+  styles: SwipeCellStyles | undefined,
 ) {
   return actions.map((action, index) => (
     <SwipeCellAction
@@ -56,8 +205,12 @@ function renderActionItems(
       color={action.color}
       backgroundColor={action.backgroundColor}
       textColor={action.textColor}
+      icon={action.icon}
       width={action.width}
       disabled={action.disabled}
+      className={action.className}
+      classNames={classNames}
+      styles={styles}
       onPress={wrapActionPress(action.onPress, close, closeOnActionPress)}
     >
       {action.text ?? action.label}
@@ -70,25 +223,78 @@ function renderSingleAction(
   onPress: PressableProps['onPress'],
   close: () => void,
   closeOnActionPress: boolean,
+  classNames: SwipeCellClassNames | undefined,
+  styles: SwipeCellStyles | undefined,
 ) {
   if (!isVisibleAction(action)) return null
   return (
-    <SwipeCellAction onPress={wrapActionPress(onPress, close, closeOnActionPress)}>
+    <SwipeCellAction
+      classNames={classNames}
+      styles={styles}
+      onPress={wrapActionPress(onPress, close, closeOnActionPress)}
+    >
       {action}
     </SwipeCellAction>
   )
 }
 
-/**
- * @deprecated Use `SwipeCell` only while migrating off the beta.1 surface.
- * Compatibility port of the beta.1 swipe row.
- */
+function renderAnimatedActions(
+  testID: string | undefined,
+  children: ReactNode,
+  items: SwipeCellActionItem[] | undefined,
+  side: SwipeCellSide,
+  translateX: SharedValue<number>,
+  widths: SharedValue<number[]>,
+  widthsRef: { current: number[] },
+  totalWidth: SharedValue<number>,
+  totalWidthRef: { current: number },
+  openStyleType: SwipeCellOpenStyleType,
+  tokens: ReturnType<typeof getSwipeCellTokens>,
+) {
+  const elements = Children.toArray(children)
+  return elements.map((child, index) => {
+    const action = items?.[index]
+    const color = action?.color
+    const backgroundColor =
+      action?.backgroundColor ?? getSwipeCellActionBackgroundColor(tokens, color)
+    return (
+      <SwipeCellAnimatedAction
+        key={action?.key ?? index}
+        testID={testID ? `${testID}-${side}-action-item-${index}` : undefined}
+        side={side}
+        index={index}
+        count={elements.length}
+        translateX={translateX}
+        widths={widths}
+        totalWidth={totalWidth}
+        openStyleType={openStyleType}
+        backgroundColor={backgroundColor}
+        onLayout={(width) => {
+          const next = Array.from({ length: elements.length }, (_, itemIndex) =>
+            itemIndex === index ? width : (widthsRef.current[itemIndex] ?? 0),
+          )
+          widthsRef.current = next
+          widths.value = [...next]
+          if (next.every((itemWidth) => itemWidth > 0)) {
+            const total = next.reduce((sum, itemWidth) => sum + itemWidth, 0)
+            totalWidthRef.current = total
+            totalWidth.value = total
+          }
+        }}
+      >
+        {child}
+      </SwipeCellAnimatedAction>
+    )
+  })
+}
+
 export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function SwipeCell(
   {
     id: explicitId,
     children,
     actions,
     className,
+    classNames,
     leftActions,
     rightActions,
     leftAction,
@@ -96,13 +302,18 @@ export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function Swipe
     onLeftActionPress,
     onRightActionPress,
     closeOnActionPress = true,
-    overshoot = false,
+    overshoot = true,
+    openStyleType = 'layer',
+    threshold = 0.15,
+    dampRate = 15,
     contentDragLimit,
+    disabled = false,
     style,
     styles: semanticStyles,
     onOpenStart,
     onOpen,
     onClose,
+    accessibilityState,
     testID,
     ...viewProps
   },
@@ -111,6 +322,8 @@ export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function Swipe
   const theme = useTsukiTheme()
   const tokens = useMemo(() => getSwipeCellTokens(theme), [theme])
   const resolvedStyles = useMemo(() => getSwipeCellStyles(tokens), [tokens])
+  const { shouldAnimate, durationScale } = useMotionConfig()
+  const settleDuration = Math.max(0, Math.round(tokens.animationDuration * durationScale))
   const contentLimit =
     contentDragLimit !== undefined && Number.isFinite(contentDragLimit)
       ? Math.max(0, contentDragLimit)
@@ -126,7 +339,20 @@ export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function Swipe
   const startX = useSharedValue(0)
   const leftWidth = useSharedValue(0)
   const rightWidth = useSharedValue(0)
+  const leftItemWidths = useSharedValue<number[]>([])
+  const rightItemWidths = useSharedValue<number[]>([])
+  const leftItemWidthsRef = useRef<number[]>([])
+  const rightItemWidthsRef = useRef<number[]>([])
+  const leftWidthRef = useRef(0)
+  const rightWidthRef = useRef(0)
+  const animationGeneration = useSharedValue(0)
+  const openSideShared = useSharedValue(0)
   const active = useSharedValue(false)
+  const resolvedThreshold = Math.max(
+    0.05,
+    Math.min(0.95, Number.isFinite(threshold) ? threshold : 0.15),
+  )
+  const resolvedDampRate = Number.isFinite(dampRate) && dampRate > 0 ? dampRate : 15
 
   const resolvedRightActions = actions ?? rightActions
   const hasLeftAction =
@@ -135,11 +361,15 @@ export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function Swipe
     resolvedRightActions !== undefined
       ? resolvedRightActions.length > 0
       : isVisibleAction(rightAction)
+  const leftActionCount = hasLeftAction ? (leftActions?.length ?? 1) : 0
+  const rightActionCount = hasRightAction ? (resolvedRightActions?.length ?? 1) : 0
+  const gestureEnabled = !disabled && (hasLeftAction || hasRightAction)
 
   const notifyOpenStart = useCallback(() => {
+    if (disabled) return
     onOpenStart?.()
     group?.requestOpen(cellId)
-  }, [cellId, group, onOpenStart])
+  }, [cellId, disabled, group, onOpenStart])
 
   const finishOpen = useCallback(
     (side: SwipeCellSide) => {
@@ -159,13 +389,28 @@ export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function Swipe
 
   const animateTo = useCallback(
     (target: number, side: SwipeCellSide | null) => {
-      translateX.value = withTiming(target, { duration: SETTLE_DURATION }, (finished) => {
-        if (!finished) return
-        if (side) scheduleOnRN(finishOpen, side)
-        else scheduleOnRN(finishClose)
-      })
+      scheduleOnUI(
+        animateSwipeCellOnUI,
+        target,
+        side,
+        settleDuration,
+        shouldAnimate,
+        translateX,
+        animationGeneration,
+        openSideShared,
+        finishOpen,
+        finishClose,
+      )
     },
-    [finishClose, finishOpen, translateX],
+    [
+      animationGeneration,
+      finishClose,
+      finishOpen,
+      openSideShared,
+      settleDuration,
+      shouldAnimate,
+      translateX,
+    ],
   )
 
   const close = useCallback(() => {
@@ -173,17 +418,17 @@ export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function Swipe
     animateTo(0, null)
   }, [animateTo])
 
-  const resolveOpenSide = useCallback(
-    (side: SwipeCellSide): SwipeCellSide | null => {
-      if ((side === 'left' ? leftWidth.value : rightWidth.value) > 0) return side
-      const fallback = side === 'left' ? 'right' : 'left'
-      return (fallback === 'left' ? leftWidth.value : rightWidth.value) > 0 ? fallback : null
-    },
-    [leftWidth, rightWidth],
-  )
+  const resolveOpenSide = useCallback((side: SwipeCellSide): SwipeCellSide | null => {
+    if ((side === 'left' ? leftWidthRef.current : rightWidthRef.current) > 0) return side
+    const fallback = side === 'left' ? 'right' : 'left'
+    return (fallback === 'left' ? leftWidthRef.current : rightWidthRef.current) > 0
+      ? fallback
+      : null
+  }, [])
 
   const open = useCallback(
     (side: SwipeCellSide = 'right') => {
+      if (disabled) return
       if (!hasLeftAction && !hasRightAction) {
         close()
         return
@@ -197,70 +442,110 @@ export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function Swipe
       }
 
       pendingOpenRef.current = null
-      const width = resolvedSide === 'left' ? leftWidth.value : rightWidth.value
+      const width = resolvedSide === 'left' ? leftWidthRef.current : rightWidthRef.current
       animateTo(resolvedSide === 'left' ? width : -width, resolvedSide)
+    },
+    [animateTo, close, disabled, hasLeftAction, hasRightAction, notifyOpenStart, resolveOpenSide],
+  )
+
+  const handleActionLayout = useCallback(
+    (side: SwipeCellSide, event: LayoutChangeEvent, count: number) => {
+      const width = Number.isFinite(event.nativeEvent.layout.width)
+        ? Math.max(0, event.nativeEvent.layout.width)
+        : 0
+      const itemWidthsRef = side === 'left' ? leftItemWidthsRef : rightItemWidthsRef
+      const itemWidths = side === 'left' ? leftItemWidths : rightItemWidths
+      if (itemWidthsRef.current.length !== count) {
+        const nextWidths = Array.from(
+          { length: count },
+          (_, index) => itemWidthsRef.current[index] ?? 0,
+        )
+        itemWidthsRef.current = nextWidths
+        itemWidths.value = [...nextWidths]
+      }
+      if (count === 1 && width > 0) {
+        itemWidthsRef.current = [width]
+        itemWidths.value = [width]
+      }
+      const measuredWidths = itemWidthsRef.current
+      const measuredTotal =
+        measuredWidths.length === count && measuredWidths.every((itemWidth) => itemWidth > 0)
+          ? measuredWidths.reduce((sum, itemWidth) => sum + itemWidth, 0)
+          : width
+      const widthShared = side === 'left' ? leftWidth : rightWidth
+      const widthRef = side === 'left' ? leftWidthRef : rightWidthRef
+      widthRef.current = measuredTotal
+      widthShared.value = measuredTotal
+
+      if (pendingOpenRef.current === side && measuredTotal > 0) {
+        pendingOpenRef.current = null
+        animateTo(side === 'left' ? measuredTotal : -measuredTotal, side)
+      }
     },
     [
       animateTo,
-      close,
-      hasLeftAction,
-      hasRightAction,
+      leftItemWidths,
+      leftItemWidthsRef,
       leftWidth,
-      notifyOpenStart,
-      resolveOpenSide,
+      rightItemWidths,
+      rightItemWidthsRef,
       rightWidth,
     ],
   )
 
-  const handleActionLayout = useCallback(
-    (side: SwipeCellSide, event: LayoutChangeEvent) => {
-      const width = Number.isFinite(event.nativeEvent.layout.width)
-        ? Math.max(0, event.nativeEvent.layout.width)
-        : 0
-      if (side === 'left') leftWidth.value = width
-      else rightWidth.value = width
-
-      if (pendingOpenRef.current === side && width > 0) {
-        pendingOpenRef.current = null
-        animateTo(side === 'left' ? width : -width, side)
-      }
-    },
-    [animateTo, leftWidth, rightWidth],
-  )
-
   const pan = useMemo(() => {
+    const enabled = gestureEnabled
+    const duration = settleDuration
+    const animate = shouldAnimate
     const settle = (target: number, side: SwipeCellSide | null) => {
       'worklet'
-      translateX.value = withTiming(target, { duration: SETTLE_DURATION }, (finished) => {
-        if (!finished) return
-        if (side) scheduleOnRN(finishOpen, side)
-        else scheduleOnRN(finishClose)
-      })
+      animateSwipeCellOnUI(
+        target,
+        side,
+        duration,
+        animate,
+        translateX,
+        animationGeneration,
+        openSideShared,
+        finishOpen,
+        finishClose,
+      )
     }
 
     const gesture = Gesture.Pan()
-      .enabled(hasLeftAction || hasRightAction)
+      .enabled(enabled)
       .activeOffsetX([-10, 10])
       .failOffsetY([-10, 10])
       .onStart(() => {
         'worklet'
+        if (!enabled) return
+        cancelAnimation(translateX)
+        animationGeneration.value += 1
         startX.value = translateX.value
         active.value = true
         scheduleOnRN(notifyOpenStart)
       })
       .onUpdate((event) => {
         'worklet'
-        if (!active.value) return
+        if (!enabled || !active.value) return
         const left = leftWidth.value
         const right = rightWidth.value
         let next = startX.value + event.translationX
-        if (next > left) next = left + (next - left) * (overshoot ? 0.3 : 0)
-        if (next < -right) next = -right + (next + right) * (overshoot ? 0.3 : 0)
+        if (left <= 0 && next > 0) next = 0
+        else if (next > left) {
+          if (!overshoot) next = left
+          else next = Math.min(next, left + Math.min(48, Math.abs(next) / resolvedDampRate))
+        }
+        if (right <= 0 && next < 0) next = 0
+        else if (next < -right) {
+          if (!overshoot) next = -right
+          else next = Math.max(next, -right - Math.min(48, Math.abs(next) / resolvedDampRate))
+        }
         translateX.value = next
       })
       .onEnd((event, success) => {
         'worklet'
-        if (!active.value) return
+        if (!enabled || !active.value) return
         active.value = false
         const left = leftWidth.value
         const right = rightWidth.value
@@ -268,10 +553,50 @@ export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function Swipe
         let target = 0
         let side: SwipeCellSide | null = null
         if (success) {
-          if (left > 0 && (event.velocityX > 500 || current > left / 2)) {
+          if (openSideShared.value === 1) {
+            if (
+              left > 0 &&
+              current > 0 &&
+              (current > left * resolvedThreshold || event.velocityX > 500)
+            ) {
+              target = left
+              side = 'left'
+            } else if (
+              right > 0 &&
+              current < -right * (1 - resolvedThreshold) &&
+              event.velocityX <= 500
+            ) {
+              target = -right
+              side = 'right'
+            }
+          } else if (openSideShared.value === -1) {
+            if (
+              right > 0 &&
+              current < 0 &&
+              (Math.abs(current) > right * resolvedThreshold || event.velocityX < -500)
+            ) {
+              target = -right
+              side = 'right'
+            } else if (
+              left > 0 &&
+              current > left * (1 - resolvedThreshold) &&
+              event.velocityX >= -500
+            ) {
+              target = left
+              side = 'left'
+            }
+          } else if (
+            left > 0 &&
+            current > 0 &&
+            (current > left * resolvedThreshold || event.velocityX > 500)
+          ) {
             target = left
             side = 'left'
-          } else if (right > 0 && (event.velocityX < -500 || current < -right / 2)) {
+          } else if (
+            right > 0 &&
+            current < 0 &&
+            (Math.abs(current) > right * resolvedThreshold || event.velocityX < -500)
+          ) {
             target = -right
             side = 'right'
           }
@@ -280,17 +605,33 @@ export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function Swipe
       })
       .onFinalize(() => {
         'worklet'
-        if (!active.value) return
+        if (!enabled || !active.value) return
         active.value = false
         const left = leftWidth.value
         const right = rightWidth.value
         const current = translateX.value
         let target = 0
         let side: SwipeCellSide | null = null
-        if (left > 0 && current > left / 2) {
+        if (openSideShared.value === 1) {
+          if (left > 0 && current > left * resolvedThreshold) {
+            target = left
+            side = 'left'
+          } else if (right > 0 && current < -right * (1 - resolvedThreshold)) {
+            target = -right
+            side = 'right'
+          }
+        } else if (openSideShared.value === -1) {
+          if (right > 0 && current < -right * resolvedThreshold) {
+            target = -right
+            side = 'right'
+          } else if (left > 0 && current > left * (1 - resolvedThreshold)) {
+            target = left
+            side = 'left'
+          }
+        } else if (left > 0 && current > left * resolvedThreshold) {
           target = left
           side = 'left'
-        } else if (right > 0 && current < -right / 2) {
+        } else if (right > 0 && current < -right * resolvedThreshold) {
           target = -right
           side = 'right'
         }
@@ -301,15 +642,20 @@ export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function Swipe
     return gesture
   }, [
     active,
+    animationGeneration,
+    resolvedDampRate,
     finishClose,
     finishOpen,
-    hasLeftAction,
-    hasRightAction,
+    gestureEnabled,
     leftWidth,
     notifyOpenStart,
     overshoot,
+    openSideShared,
     rightWidth,
+    settleDuration,
+    shouldAnimate,
     startX,
+    resolvedThreshold,
     testID,
     translateX,
   ])
@@ -326,6 +672,46 @@ export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function Swipe
     if (!group) return undefined
     return group.register(cellId, close)
   }, [cellId, close, group])
+
+  useLayoutEffect(() => {
+    const nextLeftWidths = Array.from(
+      { length: leftActionCount },
+      (_, index) => leftItemWidthsRef.current[index] ?? 0,
+    )
+    const nextRightWidths = Array.from(
+      { length: rightActionCount },
+      (_, index) => rightItemWidthsRef.current[index] ?? 0,
+    )
+    leftItemWidthsRef.current = nextLeftWidths
+    rightItemWidthsRef.current = nextRightWidths
+    leftItemWidths.value = [...nextLeftWidths]
+    rightItemWidths.value = [...nextRightWidths]
+    const nextLeftWidth =
+      nextLeftWidths.length > 0 && nextLeftWidths.every((width) => width > 0)
+        ? nextLeftWidths.reduce((sum, width) => sum + width, 0)
+        : 0
+    const nextRightWidth =
+      nextRightWidths.length > 0 && nextRightWidths.every((width) => width > 0)
+        ? nextRightWidths.reduce((sum, width) => sum + width, 0)
+        : 0
+    leftWidthRef.current = nextLeftWidth
+    rightWidthRef.current = nextRightWidth
+    leftWidth.value = nextLeftWidth
+    rightWidth.value = nextRightWidth
+  }, [leftActionCount, leftItemWidths, leftWidth, rightActionCount, rightItemWidths, rightWidth])
+
+  useEffect(() => {
+    if (!disabled) return
+    pendingOpenRef.current = null
+    scheduleOnUI(() => {
+      'worklet'
+      animationGeneration.value += 1
+      openSideShared.value = 0
+      cancelAnimation(translateX)
+      if (translateX.value !== 0) translateX.value = 0
+    })
+    if (openSideRef.current !== null) finishClose()
+  }, [animationGeneration, disabled, finishClose, openSideShared, translateX])
 
   useEffect(
     () => () => {
@@ -346,54 +732,120 @@ export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function Swipe
 
   const renderedLeftActions =
     leftActions !== undefined
-      ? renderActionItems(leftActions, close, closeOnActionPress)
-      : renderSingleAction(leftAction, onLeftActionPress, close, closeOnActionPress)
+      ? renderActionItems(leftActions, close, closeOnActionPress, classNames, semanticStyles)
+      : renderSingleAction(
+          leftAction,
+          onLeftActionPress,
+          close,
+          closeOnActionPress,
+          classNames,
+          semanticStyles,
+        )
   const renderedRightActions =
     resolvedRightActions !== undefined
-      ? renderActionItems(resolvedRightActions, close, closeOnActionPress)
-      : renderSingleAction(rightAction, onRightActionPress, close, closeOnActionPress)
+      ? renderActionItems(
+          resolvedRightActions,
+          close,
+          closeOnActionPress,
+          classNames,
+          semanticStyles,
+        )
+      : renderSingleAction(
+          rightAction,
+          onRightActionPress,
+          close,
+          closeOnActionPress,
+          classNames,
+          semanticStyles,
+        )
+
+  const animatedLeftActions = renderAnimatedActions(
+    testID,
+    renderedLeftActions,
+    leftActions,
+    'left',
+    translateX,
+    leftItemWidths,
+    leftItemWidthsRef,
+    leftWidth,
+    leftWidthRef,
+    openStyleType,
+    tokens,
+  )
+  const animatedRightActions = renderAnimatedActions(
+    testID,
+    renderedRightActions,
+    resolvedRightActions,
+    'right',
+    translateX,
+    rightItemWidths,
+    rightItemWidthsRef,
+    rightWidth,
+    rightWidthRef,
+    openStyleType,
+    tokens,
+  )
+
+  const rootClassName = semanticClassName(classNames, 'root', undefined, className)
+  const actionsClassName = semanticClassName(classNames, 'actions')
+  const contentClassName = semanticClassName(classNames, 'content')
 
   return (
     <View
       {...viewProps}
       ref={rootRef}
       collapsable={false}
+      accessibilityState={disabled ? { ...accessibilityState, disabled: true } : accessibilityState}
       testID={testID}
       {...(isHarmony()
         ? {
             style: [
               resolvedStyles.root,
-              resolveClassName(className).view,
+              resolveClassName(rootClassName).view,
               semanticStyles?.root,
               style,
             ],
           }
-        : { className, style: [resolvedStyles.root, semanticStyles?.root, style] })}
+        : {
+            className: rootClassName || undefined,
+            style: [resolvedStyles.root, semanticStyles?.root, style],
+          })}
     >
-      <View pointerEvents="box-none" style={[resolvedStyles.actions, semanticStyles?.actions]}>
+      <View
+        pointerEvents="box-none"
+        {...viewClassProps(actionsClassName || undefined, [
+          resolvedStyles.actions,
+          semanticStyles?.actions,
+        ])}
+      >
         {hasLeftAction ? (
           <View
             testID={testID ? `${testID}-left-action` : undefined}
             pointerEvents={actionSide === 'left' ? 'auto' : 'none'}
             accessibilityElementsHidden={actionSide !== 'left'}
             importantForAccessibility={actionSide === 'left' ? 'auto' : 'no-hide-descendants'}
-            onLayout={(event) => handleActionLayout('left', event)}
-            style={resolvedStyles.actionSlot}
+            onLayout={(event) => handleActionLayout('left', event, leftActionCount)}
+            style={[
+              resolvedStyles.actionSlot,
+              { position: 'absolute', top: 0, bottom: 0, left: 0 },
+            ]}
           >
-            {renderedLeftActions}
+            {animatedLeftActions}
           </View>
         ) : null}
-        <View pointerEvents="none" style={{ flex: 1 }} />
         {hasRightAction ? (
           <View
             testID={testID ? `${testID}-right-action` : undefined}
             pointerEvents={actionSide === 'right' ? 'auto' : 'none'}
             accessibilityElementsHidden={actionSide !== 'right'}
             importantForAccessibility={actionSide === 'right' ? 'auto' : 'no-hide-descendants'}
-            onLayout={(event) => handleActionLayout('right', event)}
-            style={resolvedStyles.actionSlot}
+            onLayout={(event) => handleActionLayout('right', event, rightActionCount)}
+            style={[
+              resolvedStyles.actionSlot,
+              { position: 'absolute', top: 0, bottom: 0, right: 0 },
+            ]}
           >
-            {renderedRightActions}
+            {animatedRightActions}
           </View>
         ) : null}
       </View>
@@ -401,9 +853,28 @@ export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function Swipe
         <Animated.View
           accessible={false}
           testID={testID ? `${testID}-motion` : undefined}
-          style={[resolvedStyles.content, semanticStyles?.content, animatedContentStyle]}
+          {...(isHarmony()
+            ? {
+                style: [
+                  resolvedStyles.content,
+                  resolveClassName(contentClassName).view,
+                  semanticStyles?.content,
+                  animatedContentStyle,
+                ],
+              }
+            : {
+                className: contentClassName || undefined,
+                style: [resolvedStyles.content, semanticStyles?.content, animatedContentStyle],
+              })}
         >
-          {children}
+          {renderTextContent(children)}
+          {actionSide !== null && !disabled ? (
+            <Pressable
+              testID={testID ? `${testID}-close-overlay` : undefined}
+              onPress={close}
+              style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+            />
+          ) : null}
         </Animated.View>
       </GestureDetector>
     </View>

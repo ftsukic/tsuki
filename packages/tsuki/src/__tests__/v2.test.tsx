@@ -6,11 +6,13 @@ import {
   Input,
   Portal,
   serializeTheme,
+  Text as TsukiText,
   TsukiProvider,
   useTsukiTheme,
 } from '..'
 import type { ResolvedTheme, ThemeScopeKind, ThemeScopeRenderer } from '..'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View, Platform } from 'react-native'
+import { renderTextContent } from '../text/render-text'
 
 function ThemeProbe({ testID }: { testID: string }) {
   const theme = useTsukiTheme()
@@ -85,8 +87,169 @@ describe('Tsuki v2 theme scopes', () => {
       '--tsuki-input-height': '44px',
       '--tsuki-switch-animation-duration': '180ms',
       '--tsuki-checkbox-disabled-opacity': '0.4',
+      '--tsuki-avatar-font-scale': '1',
+      '--tsuki-button-content-font-size': '14px',
       '--tsuki-radio-dot-size': '10px',
     })
+  })
+
+  it('keeps component font token defaults on their original baseline', async () => {
+    let resolved: ResolvedTheme | undefined
+    function CaptureDefaults() {
+      resolved = useTsukiTheme()
+      return null
+    }
+
+    await render(
+      <TsukiProvider scheme="light">
+        <CaptureDefaults />
+      </TsukiProvider>,
+    )
+
+    expect(resolved?.components.Text).toMatchObject({
+      bodyFontSize: 16,
+      bodySmFontSize: 14,
+      labelFontSize: 14,
+      captionFontSize: 12,
+      titleFontSize: 20,
+      headingFontSize: 24,
+    })
+    expect(resolved?.components.Button).toMatchObject({
+      contentFontSizeSmall: 14,
+      contentFontSize: 14,
+      contentFontSizeLarge: 14,
+    })
+    expect(resolved?.components.ActionSheet).toMatchObject({
+      titleFontSize: 16,
+      descriptionFontSize: 14,
+      actionFontSize: 16,
+      contentFontSize: 16,
+    })
+    expect(resolved?.components.SearchBar).toMatchObject({ fontSize: 16, cancelFontSize: 14 })
+    expect(resolved?.components.Segmented).toMatchObject({
+      smallFontSize: 12,
+      fontSize: 14,
+      largeFontSize: 14,
+    })
+    expect(resolved?.components.Picker).toMatchObject({ itemFontSize: 14, toolbarFontSize: 14 })
+    expect(resolved?.components.Tag).toMatchObject({
+      fontSizeSmall: 11,
+      fontSize: 12,
+      fontSizeLarge: 14,
+    })
+    expect(resolved?.components.Tabs).toMatchObject({ fontSize: 14, badgeFontSize: 10 })
+    expect(resolved?.components.Tooltip.fontSize).toBe(12)
+  })
+
+  it('resolves typography scale, preserves explicit component font overrides, and inherits platform font family', async () => {
+    let resolved: ResolvedTheme | undefined
+    function CaptureTypography() {
+      resolved = useTsukiTheme()
+      return null
+    }
+    await render(
+      <TsukiProvider
+        theme={{
+          typography: { fontScale: { default: 2 }, fontFamily: { default: 'Example Sans' } },
+          components: { Button: { contentFontSize: 30 }, Avatar: { fontScale: 3 } },
+        }}
+      >
+        <ConfigProvider theme={{ typography: { fontScale: 1.5 } }}>
+          <CaptureTypography />
+        </ConfigProvider>
+      </TsukiProvider>,
+    )
+    expect(resolved?.typography).toEqual({ fontScale: 1.5, fontFamily: 'Example Sans' })
+    expect(resolved?.components.Button.contentFontSize).toBe(30)
+    expect(resolved?.components.Button.contentFontSizeSmall).toBe(21)
+    expect(resolved?.components.Cell.lineHeight).toBe(33)
+    expect(resolved?.components.Avatar.fontScale).toBe(3)
+  })
+
+  it('scales nested typography directly from the unscaled baseline', async () => {
+    let resolved: ResolvedTheme | undefined
+    function CaptureTypography() {
+      resolved = useTsukiTheme()
+      return null
+    }
+
+    await render(
+      <TsukiProvider theme={{ typography: { fontScale: 1.125 } }}>
+        <ConfigProvider theme={{ typography: { fontScale: 1.25 } }}>
+          <CaptureTypography />
+        </ConfigProvider>
+      </TsukiProvider>,
+    )
+
+    expect(resolved?.typography.fontScale).toBe(1.25)
+    expect(resolved?.components.Button.contentFontSizeSmall).toBe(17.5)
+    expect(resolved?.components.Cell.lineHeight).toBe(27.5)
+    expect(resolved?.components.Text.headingFontSize).toBe(30)
+  })
+
+  it('falls back to the inherited typography scale for invalid fontScale values', async () => {
+    const resolved: ResolvedTheme[] = []
+    function CaptureTypography() {
+      resolved.push(useTsukiTheme())
+      return null
+    }
+
+    await render(
+      <TsukiProvider theme={{ typography: { fontScale: 1.5 } }}>
+        <ConfigProvider theme={{ typography: { fontScale: Number.NaN } }}>
+          <CaptureTypography />
+        </ConfigProvider>
+        <ConfigProvider theme={{ typography: { fontScale: 0 } }}>
+          <CaptureTypography />
+        </ConfigProvider>
+      </TsukiProvider>,
+    )
+
+    expect(resolved.slice(-2).map((theme) => theme.typography.fontScale)).toEqual([1.5, 1.5])
+    expect(resolved.slice(-2).map((theme) => theme.components.Button.contentFontSizeSmall)).toEqual(
+      [21, 21],
+    )
+  })
+
+  it('resolves platform typography values and applies font family to Text helpers with style precedence', async () => {
+    const originalPlatform = Object.getOwnPropertyDescriptor(Platform, 'OS')
+    Object.defineProperty(Platform, 'OS', {
+      configurable: true,
+      enumerable: originalPlatform?.enumerable ?? true,
+      writable: true,
+      value: 'android',
+    })
+
+    try {
+      await render(
+        <TsukiProvider
+          theme={{
+            typography: {
+              fontScale: { ios: 2, android: 1.25, default: 1.5 },
+              fontFamily: { ios: 'iOS Sans', android: 'Android Sans', default: 'Fallback Sans' },
+            },
+          }}
+        >
+          <TsukiText testID="theme-font">Theme font</TsukiText>
+          <TsukiText testID="explicit-font" style={{ fontFamily: 'Explicit Sans' }}>
+            Explicit font
+          </TsukiText>
+          {renderTextContent('Helper text', { testID: 'helper-font' })}
+        </TsukiProvider>,
+      )
+
+      expect(StyleSheet.flatten(screen.getByTestId('theme-font').props.style).fontFamily).toBe(
+        'Android Sans',
+      )
+      expect(StyleSheet.flatten(screen.getByTestId('explicit-font').props.style).fontFamily).toBe(
+        'Explicit Sans',
+      )
+      expect(StyleSheet.flatten(screen.getByTestId('helper-font').props.style).fontFamily).toBe(
+        'Android Sans',
+      )
+    } finally {
+      if (originalPlatform) Object.defineProperty(Platform, 'OS', originalPlatform)
+    }
   })
 
   it('updates the resolved theme when the scheme and override change', async () => {
@@ -490,8 +653,16 @@ describe('Tsuki v2 foundation components', () => {
     expect(input.props.accessibilityHint).toBe('Enter a number. Amount is required')
     expect(input.props.defaultValue).toBe('4')
     expect(input.parent?.props.className).toContain('border-tsuki-danger')
-    expect(screen.getByText('$').parent?.props.className).toBe('mr-1')
-    expect(screen.getByText('USD').parent?.props.className).toBe('ml-1')
+    for (const [text, spacing] of [
+      ['$', 'mr-1'],
+      ['USD', 'ml-1'],
+    ] as const) {
+      const className = String(screen.getByText(text).parent?.props.className ?? '')
+      expect(className).toContain(spacing)
+      for (const token of ['flex-row', 'items-center', 'justify-center', 'shrink-0']) {
+        expect(className).toContain(token)
+      }
+    }
   })
 
   it('applies disabled opacity classes to Button and Input and adapts Input height for multiline', async () => {

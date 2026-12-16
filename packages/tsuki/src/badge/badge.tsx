@@ -4,6 +4,7 @@ import { View } from 'react-native'
 import type { LayoutChangeEvent, ViewProps } from 'react-native'
 import { renderTextContent } from '../text/render-text'
 import { semanticClassName } from '../style/semantic'
+import { useTsukiTheme } from '../theme/theme'
 import {
   BADGE_BORDER_CLASS_NAME,
   BADGE_CONTENT_CLASS_NAME,
@@ -37,6 +38,7 @@ export const Badge = forwardRef<ComponentRef<typeof View>, BadgeProps>(function 
   },
   ref,
 ) {
+  const theme = useTsukiTheme()
   const hasChildren = Children.toArray(children).some((child) => child !== '')
   const validMaxCount = Number.isFinite(maxCount) && maxCount >= 0 ? maxCount : 99
   const validCount = typeof count === 'number' && Number.isFinite(count) ? count : undefined
@@ -92,7 +94,9 @@ export const Badge = forwardRef<ComponentRef<typeof View>, BadgeProps>(function 
           : renderTextContent(displayValue, {
               accessible: false,
               className: contentClassName,
-              style: styles?.content,
+              style: theme.typography.fontFamily
+                ? [{ fontFamily: theme.typography.fontFamily }, styles?.content]
+                : styles?.content,
             }),
       )
     : null

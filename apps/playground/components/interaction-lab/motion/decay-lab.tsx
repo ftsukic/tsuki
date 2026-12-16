@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
-import { useToken } from '@ftsukic/tsuki'
-import { useMotionValue } from '@tsuki-v2/motion/useMotionValue'
+import { useTsukiTheme } from '@ftsukic/tsuki'
+import { useMotionValue } from "@tsuki-v2/motion/useMotionValue"
 import { LabSection } from '../common/lab-screen'
 import { ParameterControl } from '../common/parameter-control'
 import { ResetButton } from '../common/reset-button'
 import { ValueDisplay } from '../common/value-display'
 
 export function DecayLab() {
-  const { token } = useToken()
+  const { semantic: token } = useTsukiTheme()
   const [velocity, setVelocity] = useState(900)
   const [deceleration, setDeceleration] = useState(0.94)
   const [bound, setBound] = useState(96)
@@ -23,7 +23,7 @@ export function DecayLab() {
   const play = () => {
     controller.cancel()
     controller.value.set(0)
-    setStatus('Decaying')
+    setStatus('正在衰减')
     controller.decay(
       {
         velocity: velocity * direction,
@@ -32,21 +32,21 @@ export function DecayLab() {
         rubberBandEffect: true,
         rubberBandFactor: 0.65,
       },
-      (finished) => setStatus(finished ? 'Decay settled' : 'Interrupted'),
+      (finished) => setStatus(finished ? '衰减动画已稳定' : '动画已中断'),
     )
   }
   const reset = () => {
     controller.cancel()
     controller.value.set(0)
-    setStatus('Ready')
+    setStatus('就绪')
   }
 
   return (
     <LabSection
-      title="Decay"
-      description="Initial velocity, deceleration, and elastic bounds are passed to the Motion decay primitive."
+      title="衰减动画"
+      description="初始速度、减速度和弹性边界会传递给 Motion 衰减动画原语。"
     >
-      <View style={[styles.track, { backgroundColor: token.colorBgLayout }]}>
+      <View style={[styles.track, { backgroundColor: token.colorBackground }]}>
         <View
           style={[
             styles.bound,
@@ -64,7 +64,7 @@ export function DecayLab() {
         />
       </View>
       <ParameterControl
-        label="Velocity"
+        label="速度"
         value={velocity}
         onChange={setVelocity}
         min={200}
@@ -73,7 +73,7 @@ export function DecayLab() {
         suffix=" px/s"
       />
       <ParameterControl
-        label="Deceleration"
+        label="减速度"
         value={deceleration}
         onChange={setDeceleration}
         min={0.86}
@@ -82,7 +82,7 @@ export function DecayLab() {
         decimals={2}
       />
       <ParameterControl
-        label="Boundary"
+        label="边界"
         value={bound}
         onChange={setBound}
         min={48}
@@ -92,13 +92,13 @@ export function DecayLab() {
       />
       <View style={styles.actions}>
         <ResetButton
-          label={direction === 1 ? 'Direction: right' : 'Direction: left'}
+          label={direction === 1 ? '方向：右' : '方向：左'}
           onPress={() => setDirection(direction === 1 ? -1 : 1)}
         />
-        <ResetButton label="Decay" onPress={play} />
-        <ResetButton label="Reset" onPress={reset} />
+        <ResetButton label="衰减动画" onPress={play} />
+        <ResetButton label="重置" onPress={reset} />
       </View>
-      <ValueDisplay label="Target / completion" value={'±' + bound + ' px · ' + status} />
+      <ValueDisplay label="目标值 / 完成状态" value={'±' + bound + ' px · ' + status} />
     </LabSection>
   )
 }

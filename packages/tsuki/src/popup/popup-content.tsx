@@ -35,6 +35,7 @@ interface PopupContentProps {
   keyboardAvoiding: boolean
   safeAreaInsetTop: boolean
   safeAreaInsetBottom: boolean
+  safeAreaPlacement?: 'content' | 'wrapper'
   topSafeAreaInset: number
   bottomSafeAreaInset: number
   testID?: string
@@ -64,6 +65,7 @@ export function PopupContent({
   keyboardAvoiding,
   safeAreaInsetTop,
   safeAreaInsetBottom,
+  safeAreaPlacement = 'content',
   topSafeAreaInset,
   bottomSafeAreaInset,
   testID,
@@ -235,7 +237,7 @@ export function PopupContent({
                 closeIcon ?? <Icon name="CloseOutlined" size={18} />,
               )
             : null,
-          bottomInset > 0
+          bottomInset > 0 && safeAreaPlacement === 'content'
             ? createElement(NativeView, {
                 accessibilityElementsHidden: true,
                 importantForAccessibility: 'no-hide-descendants',
@@ -244,6 +246,15 @@ export function PopupContent({
               } as ViewProps)
             : null,
         ),
+        bottomInset > 0 && safeAreaPlacement === 'wrapper'
+          ? createElement(NativeView, {
+              accessibilityElementsHidden: true,
+              importantForAccessibility: 'no-hide-descendants',
+              pointerEvents: 'none',
+              style: [popupLayoutStyles.safeAreaSpacer, { height: bottomInset }],
+              testID: testID ? `${testID}-safe-area` : undefined,
+            } as ViewProps)
+          : null,
       )}
     </KeyboardAvoidingView>,
   )

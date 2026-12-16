@@ -29,6 +29,7 @@ export function Popup({
   keyboardAvoiding = false,
   safeAreaInsetTop = false,
   safeAreaInsetBottom = false,
+  safeAreaPlacement,
   className,
   classNames,
   style,
@@ -108,6 +109,7 @@ export function Popup({
         position={position}
         round={round}
         safeAreaInsetBottom={safeAreaInsetBottom}
+        safeAreaPlacement={safeAreaPlacement}
         safeAreaInsetTop={safeAreaInsetTop}
         scrollable={scrollable}
         style={style}

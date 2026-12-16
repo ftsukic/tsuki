@@ -1,7 +1,7 @@
-import { createElement, forwardRef } from 'react'
-import type { ComponentRef, ReactNode, RefAttributes } from 'react'
-import { View } from 'react-native'
-import type { ViewProps } from 'react-native'
+import { createElement, forwardRef, isValidElement } from 'react'
+import type { ComponentRef, RefAttributes } from 'react'
+import { Image, View } from 'react-native'
+import type { ImageSourcePropType, ViewProps } from 'react-native'
 import { semanticClassName } from '../style/semantic'
 import { renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme/theme'
@@ -11,8 +11,40 @@ import type { EmptyImagePreset, EmptyProps } from './types'
 
 const IMAGE_PRESETS: EmptyImagePreset[] = ['default', 'search', 'network', 'error']
 
-function isImagePreset(image: ReactNode): image is EmptyImagePreset {
+function isImagePreset(image: unknown): image is EmptyImagePreset {
   return typeof image === 'string' && IMAGE_PRESETS.includes(image as EmptyImagePreset)
+}
+
+function isRemoteImageUri(image: unknown): image is string {
+  return typeof image === 'string' && /^(https?:\/\/|data:image\/)/i.test(image)
+}
+
+function isImageSource(image: unknown): image is ImageSourcePropType {
+  if (typeof image === 'number') return true
+  if (Array.isArray(image)) {
+    return image.every(
+      (item) =>
+        typeof item === 'object' && item !== null && 'uri' in item && typeof item.uri === 'string',
+    )
+  }
+  return (
+    typeof image === 'object' &&
+    image !== null &&
+    !isValidElement(image) &&
+    'uri' in image &&
+    typeof image.uri === 'string'
+  )
+}
+
+function hasDimensionClass(className: string | undefined, axis: 'width' | 'height') {
+  return (
+    className?.split(/\s+/).some((classToken) => {
+      const utility = classToken.split(':').at(-1)?.replace(/^!/, '').replace(/!$/, '')
+      return axis === 'width'
+        ? /^(w-|min-w-|max-w-|size-)/.test(utility ?? '')
+        : /^(h-|min-h-|max-h-|size-)/.test(utility ?? '')
+    }) ?? false
+  )
 }
 
 export const Empty = forwardRef<ComponentRef<typeof View>, EmptyProps>(function Empty(
@@ -21,6 +53,7 @@ export const Empty = forwardRef<ComponentRef<typeof View>, EmptyProps>(function 
     description,
     image = 'default',
     imageAccessibilityLabel,
+    imageSize = 140,
     title,
     className,
     classNames,
@@ -34,7 +67,10 @@ export const Empty = forwardRef<ComponentRef<typeof View>, EmptyProps>(function 
   const { semantic } = useTsukiTheme()
   const hasImage = image !== null && image !== false && image !== ''
   const imagePreset = isImagePreset(image) ? image : undefined
+  const [imageWidth, imageHeight] =
+    typeof imageSize === 'number' ? [imageSize, imageSize] : imageSize
   const imageLabel = imageAccessibilityLabel?.trim() || undefined
+  const hasTitle = title !== undefined && title !== null && title !== false && title !== ''
 
   return createElement(
     View,
@@ -59,12 +95,32 @@ export const Empty = forwardRef<ComponentRef<typeof View>, EmptyProps>(function 
                 : 'no-hide-descendants'
               : undefined,
             className: semanticClassName(classNames, 'image', EMPTY_CLASS_NAMES.image),
-            style: styles?.image,
+            style: [
+              {
+                width: hasDimensionClass(classNames?.image, 'width') ? undefined : imageWidth,
+                height: hasDimensionClass(classNames?.image, 'height') ? undefined : imageHeight,
+              },
+              styles?.image,
+            ],
           } as ViewProps & { className?: string },
-          imagePreset ? <EmptyArtwork preset={imagePreset} /> : renderTextContent(image),
+          imagePreset ? (
+            <EmptyArtwork preset={imagePreset} />
+          ) : isValidElement(image) ? (
+            image
+          ) : isRemoteImageUri(image) || isImageSource(image) ? (
+            <Image
+              accessible={imageLabel !== undefined}
+              accessibilityLabel={imageLabel}
+              source={isRemoteImageUri(image) ? { uri: image } : image}
+              resizeMode="contain"
+              style={{ height: '100%', width: '100%' }}
+            />
+          ) : (
+            renderTextContent(image)
+          ),
         )
       : null,
-    title !== undefined && title !== null && title !== false && title !== ''
+    hasTitle
       ? renderTextContent(title, {
           accessibilityRole: 'header',
           className: semanticClassName(classNames, 'title', EMPTY_CLASS_NAMES.title),
@@ -73,7 +129,11 @@ export const Empty = forwardRef<ComponentRef<typeof View>, EmptyProps>(function 
       : null,
     description !== undefined && description !== null && description !== false && description !== ''
       ? renderTextContent(description, {
-          className: semanticClassName(classNames, 'description', EMPTY_CLASS_NAMES.description),
+          className: semanticClassName(
+            classNames,
+            'description',
+            `${hasTitle ? 'mt-2 ' : ''}${EMPTY_CLASS_NAMES.description}`,
+          ),
           style: [{ color: semantic.colorMuted }, styles?.description],
         })
       : null,
