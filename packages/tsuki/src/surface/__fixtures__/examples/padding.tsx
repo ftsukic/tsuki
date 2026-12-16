@@ -1,13 +1,27 @@
 /**
- * @title 内边距
- * @description 增加容器内边距，让文字与边缘保持更大距离。
+ * @title 内边距对比
+ * @description 对比紧凑、默认和宽松内边距下内容块与表面边缘的距离。
  */
-import { Surface, Text } from '@ftsukic/tsuki'
+import { Surface, Text, useTsukiTheme } from '@ftsukic/tsuki'
+import { View } from 'react-native'
 
 export default function Padding() {
+  const { semantic } = useTsukiTheme()
+  const examples = [
+    { label: '紧凑 · 8dp', padding: 8 },
+    { label: '默认 · 16dp', padding: 16 },
+    { label: '宽松 · 24dp', padding: 24 },
+  ]
+
   return (
-    <Surface padding={24}>
-      <Text>内边距为 24 dp</Text>
-    </Surface>
+    <View style={{ gap: 10 }}>
+      {examples.map(({ label, padding }) => (
+        <Surface key={label} bordered padding={padding}>
+          <View style={{ backgroundColor: semantic.colorFill, borderRadius: 8, padding: 10 }}>
+            <Text style={{ color: semantic.colorForeground, fontWeight: '600' }}>{label}</Text>
+          </View>
+        </Surface>
+      ))}
+    </View>
   )
 }

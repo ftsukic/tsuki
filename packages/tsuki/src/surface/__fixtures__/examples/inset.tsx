@@ -1,18 +1,31 @@
 /**
- * @title 内缩间距
- * @description 比较全宽表面与使用主题水平内缩间距的表面。
+ * @title 水平缩进
+ * @description 在父容器边界内对比贴边表面与按主题间距缩进的表面。
  */
-import { Surface, Text } from '@ftsukic/tsuki'
+import { Surface, Text, useTsukiTheme } from '@ftsukic/tsuki'
 import { View } from 'react-native'
 
 export default function Inset() {
+  const { semantic } = useTsukiTheme()
+
   return (
-    <View style={{ gap: 12 }}>
+    <View
+      style={{
+        gap: 10,
+        paddingVertical: 12,
+        backgroundColor: semantic.colorFill,
+        borderColor: semantic.colorBorder,
+        borderWidth: 1,
+      }}
+    >
+      <Text style={{ color: semantic.colorMuted, fontSize: 12, marginHorizontal: 8 }}>
+        父容器边界参考
+      </Text>
       <Surface bordered>
-        <Text>未启用 inset</Text>
+        <Text style={{ color: semantic.colorForeground }}>未启用 inset：左右贴合边界</Text>
       </Surface>
       <Surface bordered inset>
-        <Text>启用主题水平缩进</Text>
+        <Text style={{ color: semantic.colorForeground }}>启用 inset：左右各缩进主题间距</Text>
       </Surface>
     </View>
   )

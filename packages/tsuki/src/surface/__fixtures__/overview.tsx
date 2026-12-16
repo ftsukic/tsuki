@@ -10,48 +10,47 @@ import Theme from './examples/theme'
 export default function SurfaceOverview() {
   return (
     <FixtureOverview
-      fullBleedExamples
       items={[
         {
           id: 'basic',
           title: '基础表面',
-          description: '使用主题表面色、圆角和默认内边距承载内容。',
+          description: '对比默认表面容器与自定义底色和大圆角的表面。',
           render: () => <Basic />,
         },
         {
           id: 'overflow',
           title: '内容裁剪',
-          description: '并排比较隐藏和可见溢出对圆角边界的影响。',
+          description: '上下对比隐藏与显示溢出，观察内容是否被圆角边界裁剪。',
           render: () => <Overflow />,
         },
         {
           id: 'bordered',
-          title: '自定义边框',
-          description: '调整边框颜色与宽度，并用 gap 区分子内容。',
+          title: '边框与间距',
+          description: '对比主题细边框与主色粗边框，并观察子内容之间的间距。',
           render: () => <Bordered />,
         },
         {
           id: 'padding',
-          title: '内边距',
-          description: '扩大内边距，观察内容与容器边界的距离。',
+          title: '内边距对比',
+          description: '对比紧凑、默认和宽松内边距下内容块与边缘的距离。',
           render: () => <Padding />,
         },
         {
           id: 'inset',
           title: '水平缩进',
-          description: '比较全宽表面与使用主题间距的 inset 表面。',
+          description: '在父容器边界内对比贴边表面与按主题间距缩进的表面。',
           render: () => <Inset />,
         },
         {
           id: 'theme',
           title: '局部主题',
-          description: '在当前配色方案中覆盖表面内边距和圆角。',
+          description: '对比默认内边距和圆角与局部覆盖后的更大尺寸。',
           render: () => <Theme />,
         },
         {
           id: 'custom-class',
           title: 'NativeWind 类名',
-          description: '通过语义类设置主题安全的表面、边框和文字样式。',
+          description: '使用语义类构建包含标题、说明和提示标签的主题安全卡片。',
           render: () => <CustomClass />,
         },
       ]}
