@@ -99,7 +99,7 @@ export function DialogActions({
         disabled={cancelButtonDisabled || busy}
         loading={pendingAction === 'cancel'}
         onPress={onCancel}
-        pressFeedback="opacity"
+        pressFeedback="overlay"
         size="medium"
         testID="dialog-cancel-button"
         variant="ghost"
@@ -134,7 +134,7 @@ export function DialogActions({
         disabled={confirmButtonDisabled || busy}
         loading={pendingAction === 'confirm'}
         onPress={onConfirm}
-        pressFeedback="opacity"
+        pressFeedback="overlay"
         size="medium"
         testID="dialog-confirm-button"
         variant={roundButtons ? 'solid' : 'ghost'}

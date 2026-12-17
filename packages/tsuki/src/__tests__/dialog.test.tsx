@@ -3,10 +3,8 @@
 import { useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native'
-import * as Reanimated from 'react-native-reanimated'
 import { Pressable, StyleSheet, Text } from 'react-native'
 import { ConfigProvider, Dialog, Portal, TsukiProvider } from '..'
-import { PRESS_FEEDBACK_PRESETS } from '../motion/presets'
 import { useOverlayRuntime } from '../overlay/use-overlay-runtime'
 import type { OverlayRegistry } from '../overlay/types'
 
@@ -352,23 +350,28 @@ it('lets button styles override themed round-button heights without stretching t
   )
 })
 
-it.each(['default', 'round-button'] as const)(
-  'uses opacity press feedback for Dialog action buttons with the %s theme',
-  async (theme) => {
-    const useAnimatedStyle = Reanimated.useAnimatedStyle as jest.Mock
-    useAnimatedStyle.mockClear()
+it.each([
+  ['default', 'light', 'rgba(0, 0, 0, 0.12)'],
+  ['round-button', 'light', 'rgba(0, 0, 0, 0.12)'],
+  ['default', 'dark', 'rgba(255, 255, 255, 0.1)'],
+  ['round-button', 'dark', 'rgba(255, 255, 255, 0.1)'],
+] as const)(
+  'uses overlay press feedback for Dialog action buttons with the %s theme in %s mode',
+  async (theme, scheme, overlayColor) => {
     await render(
-      <TsukiProvider scheme="light" theme={{ motion: { reducedMotion: 'always' } }}>
+      <TsukiProvider scheme={scheme}>
         <Dialog defaultVisible showCancelButton theme={theme} />
       </TsukiProvider>,
     )
 
-    await fireEvent(screen.getByTestId('dialog-cancel-button'), 'pressIn')
-    await fireEvent(screen.getByTestId('dialog-confirm-button'), 'pressIn')
-    const pressedOpacityStyles = useAnimatedStyle.mock.calls
-      .map(([updater]) => (updater as () => { opacity?: number })())
-      .filter((style) => style.opacity === PRESS_FEEDBACK_PRESETS.opacity.pressedValue)
-    expect(pressedOpacityStyles).toHaveLength(2)
+    const overlays = screen.getAllByTestId('tsuki-press-feedback-overlay', {
+      includeHiddenElements: true,
+    })
+    expect(overlays).toHaveLength(2)
+    for (const overlay of overlays)
+      expect(StyleSheet.flatten(overlay.props.style)).toMatchObject({
+        backgroundColor: overlayColor,
+      })
   },
 )
 
