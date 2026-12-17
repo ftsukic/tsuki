@@ -1,5 +1,13 @@
 # @ftsukic/tsuki
 
+## 1.0.0-beta.5
+
+### Patch Changes
+
+- b6d583c: Use the IME-aware input by default for single-line Input and SearchBar on iOS, keep HarmonyOS on React Native TextInput, and correct iOS vertical padding alignment.
+- Use themed overlay press feedback for Dialog action buttons and let round-button heights be overridden freely.
+- Improve active contrast for Segmented and Tabs (card/capsule) in dark mode with dedicated indicator background tokens.
+
 ## 1.0.0-beta.4
 
 ### Minor Changes
