@@ -3,8 +3,10 @@
 import { useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native'
+import * as Reanimated from 'react-native-reanimated'
 import { Pressable, StyleSheet, Text } from 'react-native'
 import { ConfigProvider, Dialog, Portal, TsukiProvider } from '..'
+import { PRESS_FEEDBACK_PRESETS } from '../motion/presets'
 import { useOverlayRuntime } from '../overlay/use-overlay-runtime'
 import type { OverlayRegistry } from '../overlay/types'
 
@@ -256,35 +258,37 @@ it('uses NativeWind theme classes so className and classNames override default D
 
 it('renders configurable round-button capsules and their text style slots', async () => {
   await render(
-    <TsukiProvider
-      theme={{
-        components: {
-          Dialog: {
-            buttonHeight: 52,
-            buttonBorderRadius: 26,
-            cancelButtonColor: '#eeeeee',
-            cancelButtonTextColor: '#333333',
-            cancelButtonBorderColor: '#999999',
-            cancelButtonBorderWidth: 1,
-            confirmButtonColor: '#123456',
-            footerGap: 12,
-            footerPadding: 24,
+    <TsukiProvider scheme="light">
+      <ConfigProvider
+        theme={{
+          components: {
+            Dialog: {
+              buttonHeight: 52,
+              buttonBorderRadius: 26,
+              cancelButtonColor: '#eeeeee',
+              cancelButtonTextColor: '#333333',
+              cancelButtonBorderColor: '#999999',
+              cancelButtonBorderWidth: 1,
+              confirmButtonColor: '#123456',
+              footerGap: 12,
+              footerPadding: 24,
+            },
           },
-        },
-      }}
-    >
-      <Dialog
-        defaultVisible
-        theme="round-button"
-        showCancelButton
-        cancelButtonText="Cancel"
-        confirmButtonText="Confirm"
-        classNames={{ cancelButtonText: 'cancel-label', confirmButtonText: 'confirm-label' }}
-        styles={{
-          cancelButtonText: { fontWeight: '600' },
-          confirmButtonText: { letterSpacing: 1 },
         }}
-      />
+      >
+        <Dialog
+          defaultVisible
+          theme="round-button"
+          showCancelButton
+          cancelButtonText="Cancel"
+          confirmButtonText="Confirm"
+          classNames={{ cancelButtonText: 'cancel-label', confirmButtonText: 'confirm-label' }}
+          styles={{
+            cancelButtonText: { fontWeight: '600' },
+            confirmButtonText: { letterSpacing: 1 },
+          }}
+        />
+      </ConfigProvider>
     </TsukiProvider>,
   )
 
@@ -307,6 +311,9 @@ it('renders configurable round-button capsules and their text style slots', asyn
       backgroundColor: '#123456',
     },
   )
+  expect(screen.getByTestId('dialog-footer').props.className).not.toContain(
+    'min-h-tsuki-dialog-button',
+  )
   expect(screen.getByText('Cancel').props.className).toContain('cancel-label')
   expect(screen.getByText('Confirm').props.className).toContain('confirm-label')
   expect(StyleSheet.flatten(screen.getByText('Cancel').props.style)).toMatchObject({
@@ -317,6 +324,53 @@ it('renders configurable round-button capsules and their text style slots', asyn
     letterSpacing: 1,
   })
 })
+
+it('lets button styles override themed round-button heights without stretching the footer', async () => {
+  await render(
+    <TsukiProvider scheme="light">
+      <ConfigProvider theme={{ components: { Dialog: { buttonHeight: 48 } } }}>
+        <Dialog
+          defaultVisible
+          theme="round-button"
+          showCancelButton
+          styles={{ cancelButton: { height: 36 }, confirmButton: { height: 36 } }}
+        />
+      </ConfigProvider>
+    </TsukiProvider>,
+  )
+
+  expect(StyleSheet.flatten(screen.getByTestId('dialog-cancel-button').props.style)).toMatchObject({
+    height: 36,
+  })
+  expect(StyleSheet.flatten(screen.getByTestId('dialog-confirm-button').props.style)).toMatchObject(
+    {
+      height: 36,
+    },
+  )
+  expect(screen.getByTestId('dialog-footer').props.className).not.toContain(
+    'min-h-tsuki-dialog-button',
+  )
+})
+
+it.each(['default', 'round-button'] as const)(
+  'uses opacity press feedback for Dialog action buttons with the %s theme',
+  async (theme) => {
+    const useAnimatedStyle = Reanimated.useAnimatedStyle as jest.Mock
+    useAnimatedStyle.mockClear()
+    await render(
+      <TsukiProvider scheme="light" theme={{ motion: { reducedMotion: 'always' } }}>
+        <Dialog defaultVisible showCancelButton theme={theme} />
+      </TsukiProvider>,
+    )
+
+    await fireEvent(screen.getByTestId('dialog-cancel-button'), 'pressIn')
+    await fireEvent(screen.getByTestId('dialog-confirm-button'), 'pressIn')
+    const pressedOpacityStyles = useAnimatedStyle.mock.calls
+      .map(([updater]) => (updater as () => { opacity?: number })())
+      .filter((style) => style.opacity === PRESS_FEEDBACK_PRESETS.opacity.pressedValue)
+    expect(pressedOpacityStyles).toHaveLength(2)
+  },
+)
 
 it('uses semantic Button text classes for default action labels', async () => {
   await render(

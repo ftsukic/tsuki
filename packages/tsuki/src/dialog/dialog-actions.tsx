@@ -60,7 +60,7 @@ export function DialogActions({
           classNames,
           'footer',
           roundButtons
-            ? 'flex-row gap-2 min-h-tsuki-dialog-button px-tsuki-dialog-content pb-tsuki-dialog-content'
+            ? 'flex-row gap-2 px-tsuki-dialog-content pb-tsuki-dialog-content'
             : 'flex-row min-h-tsuki-dialog-button border-t border-tsuki-border',
         ),
         roundButtons
@@ -99,6 +99,7 @@ export function DialogActions({
         disabled={cancelButtonDisabled || busy}
         loading={pendingAction === 'cancel'}
         onPress={onCancel}
+        pressFeedback="opacity"
         size="medium"
         testID="dialog-cancel-button"
         variant="ghost"
@@ -133,6 +134,7 @@ export function DialogActions({
         disabled={confirmButtonDisabled || busy}
         loading={pendingAction === 'confirm'}
         onPress={onConfirm}
+        pressFeedback="opacity"
         size="medium"
         testID="dialog-confirm-button"
         variant={roundButtons ? 'solid' : 'ghost'}
