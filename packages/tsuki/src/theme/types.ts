@@ -1,5 +1,6 @@
 import type { ComponentType, ForwardRefExoticComponent, ReactNode } from 'react'
 import type { TextInputProps } from 'react-native'
+import type { ButtonPressFeedback } from '../button/types'
 
 export type ThemeScheme = 'light' | 'dark'
 
@@ -47,6 +48,8 @@ export interface ButtonThemeTokens {
   contentFontSizeSmall: number
   contentFontSize: number
   contentFontSizeLarge: number
+  /** Optional interaction default; undefined keeps the variant-specific behavior. */
+  pressFeedback?: ButtonPressFeedback
 }
 
 export interface InputThemeTokens {

@@ -15,6 +15,7 @@ export function serializeTheme(theme: ResolvedTheme): ThemeVariables {
 
   for (const [component, tokens] of Object.entries(theme.components)) {
     for (const [token, value] of Object.entries(tokens)) {
+      if (component === 'Button' && token === 'pressFeedback') continue
       variables[`--tsuki-${component.toLowerCase()}-${toKebabCase(token)}`] =
         typeof value === 'number' && !UNITLESS_TOKENS.has(token)
           ? token === 'rotate'

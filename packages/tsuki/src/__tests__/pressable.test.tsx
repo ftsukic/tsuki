@@ -526,6 +526,7 @@ it('defaults link Button pressFeedback to opacity while allowing explicit overri
         <Button variant="link" testOnly_pressed>
           Link default
         </Button>
+        <Button testOnly_pressed>Solid default</Button>
         <Button variant="link" pressFeedback="scale" testOnly_pressed>
           Link scale
         </Button>
@@ -537,6 +538,59 @@ it('defaults link Button pressFeedback to opacity while allowing explicit overri
   expect(styleOf(linkDefault).opacity).toBeCloseTo(PRESS_FEEDBACK_PRESETS.opacity.pressedValue)
   expect(styleOf(linkDefault).transform).toBeUndefined()
 
+  const solidDefault = screen.getByRole('button', { name: 'Solid default' })
+  expect(styleOf(solidDefault).transform).toEqual([{ scale: 0.98 }])
+  expect(styleOf(solidDefault).opacity).toBeUndefined()
+
   const linkScale = screen.getByRole('button', { name: 'Link scale' })
   expect(styleOf(linkScale).transform).toEqual([{ scale: 0.98 }])
+})
+
+it('resolves Button pressFeedback from provider themes before variant defaults', async () => {
+  await render(
+    <TsukiProvider theme={{ components: { Button: { pressFeedback: 'overlay' } } }}>
+      <Button testID="provider-button" testOnly_pressed>
+        Provider
+      </Button>
+      <TsukiProvider theme={{ semantic: { colorPrimary: '#123456' } }}>
+        <Button testID="inherited-button" testOnly_pressed>
+          Inherited
+        </Button>
+        <TsukiProvider theme={{ components: { Button: { pressFeedback: 'opacity' } } }}>
+          <Button testID="nested-button" testOnly_pressed>
+            Nested override
+          </Button>
+        </TsukiProvider>
+      </TsukiProvider>
+      <Button testID="explicit-scale-button" pressFeedback="scale" testOnly_pressed>
+        Explicit scale
+      </Button>
+      <Button testID="explicit-none-button" pressFeedback="none" testOnly_pressed>
+        Explicit none
+      </Button>
+    </TsukiProvider>,
+  )
+
+  expect(
+    screen.getAllByTestId('tsuki-press-feedback-overlay', { includeHiddenElements: true }),
+  ).toHaveLength(2)
+  expect(String(screen.getByTestId('provider-button').props.className).split(/\s+/)).toContain(
+    'overflow-hidden',
+  )
+  expect(String(screen.getByTestId('inherited-button').props.className).split(/\s+/)).toContain(
+    'overflow-hidden',
+  )
+
+  const nestedButton = screen.getByTestId('nested-button')
+  expect(styleOf(nestedButton).opacity).toBeCloseTo(PRESS_FEEDBACK_PRESETS.opacity.pressedValue)
+  expect(styleOf(nestedButton).transform).toBeUndefined()
+
+  const explicitScaleButton = screen.getByTestId('explicit-scale-button')
+  expect(styleOf(explicitScaleButton).transform).toEqual([{ scale: 0.98 }])
+  expect(String(explicitScaleButton.props.className).split(/\s+/)).not.toContain('overflow-hidden')
+
+  const explicitNoneButton = screen.getByTestId('explicit-none-button')
+  expect(styleOf(explicitNoneButton).transform).toBeUndefined()
+  expect(styleOf(explicitNoneButton).opacity).toBeUndefined()
+  expect(String(explicitNoneButton.props.className).split(/\s+/)).not.toContain('overflow-hidden')
 })

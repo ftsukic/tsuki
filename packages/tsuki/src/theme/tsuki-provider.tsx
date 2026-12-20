@@ -27,18 +27,15 @@ export interface TsukiProviderProps extends PropsWithChildren {
   renderThemeScope?: ThemeScopeRenderer
 }
 
-export function TsukiProvider({
-  children,
-  scheme = 'light',
-  theme,
-  renderThemeScope,
-}: TsukiProviderProps) {
+export function TsukiProvider({ children, scheme, theme, renderThemeScope }: TsukiProviderProps) {
+  const parentTheme = useContext(ThemeContext)
   const inheritedRegistry = useContext(OverlayRegistryContext)
   const inheritedThemeScope = useContext(OverlayThemeScopeContext)
   const inheritedGeometry = useContext(OverlayHostGeometryContext)
   const inheritedRenderer = useContext(ThemeScopeRendererContext)
   const effectiveRenderer = renderThemeScope ?? inheritedRenderer
   const isNested = inheritedRegistry !== null
+  const effectiveScheme = scheme ?? (isNested ? parentTheme.scheme : 'light')
 
   const [ownedRegistry] = useState(() => (isNested ? null : createOverlayRegistry()))
   const [ownedHostEnabled, setOwnedHostEnabled] = useState(true)
@@ -79,8 +76,14 @@ export function TsukiProvider({
   const onRootHostLayout = inheritedGeometry?.onRootHostLayout ?? onOwnedRootHostLayout
 
   const value = useMemo<ResolvedTheme>(
-    () => mergeTheme(getDefaultTheme(scheme), theme),
-    [scheme, theme],
+    () =>
+      mergeTheme(
+        isNested && effectiveScheme === parentTheme.scheme
+          ? parentTheme
+          : getDefaultTheme(effectiveScheme),
+        theme,
+      ),
+    [effectiveScheme, isNested, parentTheme, theme],
   )
   const variables = useMemo(() => serializeTheme(value), [value])
 

@@ -41,7 +41,7 @@ import { Button, Icon } from '@ftsukic/tsuki'
 | `variant` | `ButtonVariant` | `'solid'` | 外观：`'solid'`、`'outlined'`、`'ghost'` 或 `'link'`。 |
 | `size` | `ButtonSize` | `'medium'` | 尺寸：`'small'`、`'medium'` 或 `'large'`。 |
 | `shape` | `ButtonShape` | `'default'` | 形状：`'default'`、`'round'` 或 `'circle'`。圆形按钮适合与图标搭配。 |
-| `pressFeedback` | `ButtonPressFeedback` | `'scale'`；链接变体为 `'opacity'` | 按压反馈：缩放、透明度、覆盖层或无反馈。缩放比例为 `0.98`，并遵循主题 Motion 配置。 |
+| `pressFeedback` | `ButtonPressFeedback` | Provider 配置；否则 `'scale'`，链接变体为 `'opacity'` | 按压反馈：缩放、透明度、覆盖层或无反馈。单个 Button 属性优先于 Provider 配置；缩放比例为 `0.98`，并遵循主题 Motion 配置。 |
 | `onPress` | `PressableProps['onPress']` | — | 继承的按压回调；其他 Pressable 回调和无障碍属性也会传递。 |
 | `loading` | `boolean` | `false` | 显示主题色活动指示器并阻止按压；加载指示器会替换 `icon`，但保留按钮文字，并设置无障碍 busy 状态。 |
 | `disabled` | `boolean` | `false` | 阻止按压并设置无障碍 disabled 状态。与 `loading` 同时启用时也保持禁用。 |
@@ -51,7 +51,7 @@ import { Button, Icon } from '@ftsukic/tsuki'
 | `style` | `StyleProp<ViewStyle>` | — | 根 Pressable 的原生样式，在根插槽原生样式之后应用。 |
 | `styles` | `ButtonStyles` | — | 根 `ViewStyle`、内容 `TextStyle`、图标容器 `ViewStyle` 的原生插槽样式。 |
 
-`shape="circle"` 会移除水平内边距，并按尺寸设置宽度（`small` 为 `36`、`medium` 使用按钮高度、`large` 为 `48`）。`variant="link"` 配合 `shape="default"` 或 `shape="round"` 时使用紧凑高度和零水平内边距；配合 `shape="circle"` 时仍采用圆形图标按钮几何。链接变体默认使用透明度反馈，并在未指定 `hitSlop` 时扩展触摸区域。
+`shape="circle"` 会移除水平内边距，并按尺寸设置宽度（`small` 为 `36`、`medium` 使用按钮高度、`large` 为 `48`）。`variant="link"` 配合 `shape="default"` 或 `shape="round"` 时使用紧凑高度和零水平内边距；配合 `shape="circle"` 时仍采用圆形图标按钮几何。未设置 Provider 的 Button 反馈配置时，链接变体默认使用透明度反馈，其他变体默认缩放；链接变体在未指定 `hitSlop` 时扩展触摸区域。
 
 公开类型包括 `ButtonProps`、`ButtonVariant`、`ButtonSize`、`ButtonShape`、`ButtonPressFeedback`、`ButtonClassNames`、`ButtonStyles` 和 `ButtonThemeTokens`。`Button` 的 ref 指向 Pressable 根节点。
 
@@ -59,14 +59,15 @@ import { Button, Icon } from '@ftsukic/tsuki'
 
 可通过 `TsukiProvider` 或局部 `ConfigProvider` 覆盖 `theme.components.Button`，也可在 NativeWind 主题中使用相应变量。组件 token 类型为 `ButtonThemeTokens`。
 
-| Token                  | 默认值 | 说明                                                          |
-| ---------------------- | ------ | ------------------------------------------------------------- |
-| `borderRadius`         | `8`    | `--tsuki-button-border-radius`，默认按钮圆角。                |
-| `height`               | `44`   | `--tsuki-button-height`，中等尺寸及相关语义类使用的高度。     |
-| `disabledOpacity`      | `0.4`  | `--tsuki-button-disabled-opacity`，禁用或加载状态的不透明度。 |
-| `contentFontSizeSmall` | `14`   | 小尺寸按钮文字字号。                                          |
-| `contentFontSize`      | `14`   | 中尺寸及默认按钮文字字号。                                    |
-| `contentFontSizeLarge` | `14`   | 大尺寸按钮文字字号。                                          |
+| Token | 默认值 | 说明 |
+| --- | --- | --- |
+| `borderRadius` | `8` | `--tsuki-button-border-radius`，默认按钮圆角。 |
+| `height` | `44` | `--tsuki-button-height`，中等尺寸及相关语义类使用的高度。 |
+| `disabledOpacity` | `0.4` | `--tsuki-button-disabled-opacity`，禁用或加载状态的不透明度。 |
+| `pressFeedback` | 未设置 | Button 默认按压反馈模式；未设置时按 Button 变体选择。该运行时配置不会序列化为 CSS 变量。 |
+| `contentFontSizeSmall` | `14` | 小尺寸按钮文字字号。 |
+| `contentFontSize` | `14` | 中尺寸及默认按钮文字字号。 |
+| `contentFontSizeLarge` | `14` | 大尺寸按钮文字字号。 |
 
 颜色使用 `semantic.colorPrimary`、`semantic.colorPrimaryForeground`、`semantic.colorForeground` 等语义 token。三个字号 token 会随全局 `typography.fontScale` 缩放；显式组件 token 覆盖保持原值。Button 的 NativeWind 类名需要宿主应用加载适用的 Tsuki NativeWind bridge。
 
