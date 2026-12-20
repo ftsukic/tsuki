@@ -35,6 +35,11 @@ function styleOf(node: { props: { style?: StyleProp<ViewStyle> } }) {
   return StyleSheet.flatten(node.props.style)
 }
 
+function feedbackStyleOf(node: { parent: { props: { style?: StyleProp<ViewStyle> } } | null }) {
+  if (!node.parent) throw new Error('Expected the Pressable to be inside its feedback wrapper')
+  return styleOf(node.parent)
+}
+
 function animatedStyleUpdater(index = 0) {
   const updater = useAnimatedStyle.mock.calls[index]?.[0]
 
@@ -231,10 +236,12 @@ it('implements the five feedback modes', async () => {
         </PressableRuntime>,
       ),
     )
-    const rootStyle = styleOf(screen.getByTestId('pressable'))
+    const pressable = screen.getByTestId('pressable')
+    const rootStyle = styleOf(pressable)
+    const animatedStyle = feedbackStyleOf(pressable)
 
-    if (feedback.mode === 'opacity') expect(rootStyle.opacity).toBe(0.9)
-    if (feedback.mode === 'scale') expect(rootStyle.transform).toEqual([{ scale: 0.98 }])
+    if (feedback.mode === 'opacity') expect(animatedStyle.opacity).toBe(0.9)
+    if (feedback.mode === 'scale') expect(animatedStyle.transform).toEqual([{ scale: 0.98 }])
     if (feedback.mode === 'background') {
       const background = view.root?.queryAll(
         (instance) => instance.props.testID === 'tsuki-press-feedback-background',
@@ -371,7 +378,7 @@ it('updates immediately for Reduced Motion, disabled Motion, and zero duration s
         motion,
       ),
     )
-    expect(styleOf(screen.getByTestId('pressable')).transform).toEqual([{ scale: 0.98 }])
+    expect(feedbackStyleOf(screen.getByTestId('pressable')).transform).toEqual([{ scale: 0.98 }])
     expect(withSpring).not.toHaveBeenCalled()
     expect(withTiming).not.toHaveBeenCalled()
     await view.unmount()
@@ -472,9 +479,11 @@ it('keeps Button feedback, style order, accessibility, and Cell feedback behavio
 
   const button = screen.getByRole('button', { name: 'Save' })
   expect(button.props.className).toContain('custom-button')
+  expect(button.parent?.props.className).toBeUndefined()
   expect(styleOf(button).opacity).toBe(0.8)
   expect(styleOf(button).backgroundColor).toBe('#0000ff')
-  expect(styleOf(button).transform).toEqual([{ scale: 1 }])
+  expect(styleOf(button).transform).toBeUndefined()
+  expect(feedbackStyleOf(button).transform).toEqual([{ scale: 1 }])
   await user.press(button)
   expect(onPress).toHaveBeenCalledTimes(1)
 
@@ -505,8 +514,10 @@ it('supports switching Button pressFeedback modes between scale, opacity, overla
   )
 
   const opacityButton = screen.getByRole('button', { name: 'Opacity' })
-  expect(styleOf(opacityButton).opacity).toBeCloseTo(PRESS_FEEDBACK_PRESETS.opacity.pressedValue)
-  expect(styleOf(opacityButton).transform).toBeUndefined()
+  expect(feedbackStyleOf(opacityButton).opacity).toBeCloseTo(
+    PRESS_FEEDBACK_PRESETS.opacity.pressedValue,
+  )
+  expect(feedbackStyleOf(opacityButton).transform).toBeUndefined()
 
   const overlayButton = screen.getByRole('button', { name: 'Overlay' })
   expect(String(overlayButton.props.className).split(/\s+/)).toContain('overflow-hidden')
@@ -535,15 +546,17 @@ it('defaults link Button pressFeedback to opacity while allowing explicit overri
   )
 
   const linkDefault = screen.getByRole('button', { name: 'Link default' })
-  expect(styleOf(linkDefault).opacity).toBeCloseTo(PRESS_FEEDBACK_PRESETS.opacity.pressedValue)
-  expect(styleOf(linkDefault).transform).toBeUndefined()
+  expect(feedbackStyleOf(linkDefault).opacity).toBeCloseTo(
+    PRESS_FEEDBACK_PRESETS.opacity.pressedValue,
+  )
+  expect(feedbackStyleOf(linkDefault).transform).toBeUndefined()
 
   const solidDefault = screen.getByRole('button', { name: 'Solid default' })
-  expect(styleOf(solidDefault).transform).toEqual([{ scale: 0.98 }])
-  expect(styleOf(solidDefault).opacity).toBeUndefined()
+  expect(feedbackStyleOf(solidDefault).transform).toEqual([{ scale: 0.98 }])
+  expect(feedbackStyleOf(solidDefault).opacity).toBeUndefined()
 
   const linkScale = screen.getByRole('button', { name: 'Link scale' })
-  expect(styleOf(linkScale).transform).toEqual([{ scale: 0.98 }])
+  expect(feedbackStyleOf(linkScale).transform).toEqual([{ scale: 0.98 }])
 })
 
 it('resolves Button pressFeedback from provider themes before variant defaults', async () => {
@@ -582,11 +595,13 @@ it('resolves Button pressFeedback from provider themes before variant defaults',
   )
 
   const nestedButton = screen.getByTestId('nested-button')
-  expect(styleOf(nestedButton).opacity).toBeCloseTo(PRESS_FEEDBACK_PRESETS.opacity.pressedValue)
-  expect(styleOf(nestedButton).transform).toBeUndefined()
+  expect(feedbackStyleOf(nestedButton).opacity).toBeCloseTo(
+    PRESS_FEEDBACK_PRESETS.opacity.pressedValue,
+  )
+  expect(feedbackStyleOf(nestedButton).transform).toBeUndefined()
 
   const explicitScaleButton = screen.getByTestId('explicit-scale-button')
-  expect(styleOf(explicitScaleButton).transform).toEqual([{ scale: 0.98 }])
+  expect(feedbackStyleOf(explicitScaleButton).transform).toEqual([{ scale: 0.98 }])
   expect(String(explicitScaleButton.props.className).split(/\s+/)).not.toContain('overflow-hidden')
 
   const explicitNoneButton = screen.getByTestId('explicit-none-button')

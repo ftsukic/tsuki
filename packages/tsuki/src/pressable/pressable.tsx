@@ -87,7 +87,6 @@ const NativePressableHost = forwardRef<ComponentRef<typeof Pressable>, NativePre
   },
 )
 
-const AnimatedPressableHost = createAnimatedComponent(NativePressableHost)
 const AnimatedView = createAnimatedComponent(View)
 
 export const PressableRuntime = forwardRef<ComponentRef<typeof Pressable>, PressableRuntimeProps>(
@@ -258,13 +257,16 @@ export const PressableRuntime = forwardRef<ComponentRef<typeof Pressable>, Press
       onPressIn: handlePressIn,
       onPressOut: handlePressOut,
       pressableStyle: style,
-      style: feedbackStyle,
       styleConflicts,
       testOnly_pressed,
     } as NativePressableHostProps & { ref?: Ref<ComponentRef<typeof Pressable>> }
     hostProps.children = children
 
-    return createElement(AnimatedPressableHost, hostProps)
+    const pressable = createElement(NativePressableHost, hostProps)
+    if (mode === 'scale' || mode === 'opacity') {
+      return createElement(AnimatedView, { style: feedbackStyle }, pressable)
+    }
+    return pressable
   },
 )
 
