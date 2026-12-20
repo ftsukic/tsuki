@@ -169,6 +169,8 @@ describe('single-line TextInput alignment', () => {
     for (const testID of ['harmony-input', 'harmony-multiline', 'harmony-search']) {
       expect(screen.getByTestId(testID).props.nativeID).toBeUndefined()
     }
+    expect(screen.getByTestId('harmony-input').props.className).toContain('text-tsuki-foreground')
+    expect(screen.getByTestId('harmony-search').props.className).toContain('text-tsuki-foreground')
     expect(
       StyleSheet.flatten(screen.getByTestId('harmony-input').props.style).lineHeight,
     ).toBeUndefined()

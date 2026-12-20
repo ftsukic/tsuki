@@ -2,8 +2,6 @@ import { createElement, forwardRef } from 'react'
 import type { ComponentRef, RefAttributes } from 'react'
 import { View } from 'react-native'
 import type { ViewProps } from 'react-native'
-import { isHarmony } from '../style/harmony/is-harmony'
-import { resolveClassName } from '../style/harmony/resolve-class-name'
 import type { FlexProps } from './types'
 
 /**
@@ -34,9 +32,8 @@ export const Flex = forwardRef<ComponentRef<typeof View>, FlexProps>(function Fl
   const rootProps = {
     ...viewProps,
     ref,
-    ...(isHarmony()
-      ? { style: [layoutStyle, resolveClassName(className).view, style] }
-      : { className, style: [layoutStyle, style] }),
+    className,
+    style: [layoutStyle, style],
   } as ViewProps & RefAttributes<ComponentRef<typeof View>>
 
   return createElement(View, rootProps)

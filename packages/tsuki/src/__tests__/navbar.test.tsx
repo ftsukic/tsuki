@@ -1,7 +1,26 @@
 import { render, screen, userEvent } from '@testing-library/react-native'
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
-import { processColor, StyleSheet, Text, View } from 'react-native'
+import { Platform, processColor, StyleSheet, Text, View } from 'react-native'
 import { ConfigProvider, Navbar, TsukiProvider, useTsukiTheme } from '..'
+
+const originalPlatformDescriptor = Object.getOwnPropertyDescriptor(Platform, 'OS')
+
+function setPlatform(os: string) {
+  Object.defineProperty(Platform, 'OS', {
+    configurable: true,
+    enumerable: originalPlatformDescriptor?.enumerable ?? true,
+    writable: true,
+    value: os,
+  })
+}
+
+afterEach(() => {
+  if (originalPlatformDescriptor) {
+    Object.defineProperty(Platform, 'OS', originalPlatformDescriptor)
+  } else {
+    Reflect.deleteProperty(Platform, 'OS')
+  }
+})
 
 function styleOf(id: string) {
   return StyleSheet.flatten(screen.getByTestId(id).props.style)
@@ -257,6 +276,23 @@ it('applies semantic class overrides and gives style precedence to style over st
     fontSize: 22,
   })
   expect(screen.getByTestId('navbar-title-text').props.className).toContain('text-violet-600')
+})
+
+it('passes Navbar className and text slots through on HarmonyOS', async () => {
+  setPlatform('harmony')
+  await render(
+    <Navbar
+      className="bg-emerald-500"
+      classNames={{ titleText: 'text-violet-600' }}
+      testID="harmony-navbar"
+      title="Harmony"
+    />,
+  )
+
+  expect(screen.getByTestId('harmony-navbar').props.className).toContain('bg-emerald-500')
+  expect(screen.getByTestId('harmony-navbar-title-text').props.className).toContain(
+    'text-violet-600',
+  )
 })
 
 it('resolves component tokens and semantic colors through ConfigProvider and TsukiProvider', async () => {

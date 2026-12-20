@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native'
-import { Pressable, StyleSheet, Text } from 'react-native'
+import { Platform, Pressable, StyleSheet, Text } from 'react-native'
 import { ConfigProvider, Dialog, Portal, TsukiProvider } from '..'
 import { useOverlayRuntime } from '../overlay/use-overlay-runtime'
 import type { OverlayRegistry } from '../overlay/types'
@@ -16,9 +16,36 @@ jest.mock('../overlay/transition', () => {
   }
 })
 
+const originalPlatformDescriptor = Object.getOwnPropertyDescriptor(Platform, 'OS')
+
+function setPlatform(os: string) {
+  Object.defineProperty(Platform, 'OS', {
+    configurable: true,
+    enumerable: originalPlatformDescriptor?.enumerable ?? true,
+    writable: true,
+    value: os,
+  })
+}
+
 afterEach(() => {
   cleanup()
   jest.restoreAllMocks()
+  if (originalPlatformDescriptor) {
+    Object.defineProperty(Platform, 'OS', originalPlatformDescriptor)
+  } else {
+    Reflect.deleteProperty(Platform, 'OS')
+  }
+})
+
+it('keeps Dialog mask className active on HarmonyOS', async () => {
+  setPlatform('harmony')
+  const view = await render(
+    <TsukiProvider>
+      <Dialog defaultVisible classNames={{ mask: 'bg-emerald-500' }} />
+    </TsukiProvider>,
+  )
+
+  expect(testNodeProps(view, 'dialog-mask').className).toContain('bg-emerald-500')
 })
 
 it('keeps an uncontrolled Dialog mounted through exit and invokes confirm, beforeClose, afterOpen, and afterClose', async () => {

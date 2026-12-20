@@ -3,8 +3,6 @@ import { View } from 'react-native'
 import type { StyleProp, TextStyle, ViewProps } from 'react-native'
 import { Icon } from '../icon'
 import { cn } from '../style/cn'
-import { isHarmony } from '../style/harmony/is-harmony'
-import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { semanticClassName } from '../style/semantic'
 import { useTsukiTheme } from '../theme/theme'
 import { hasContent, renderCellText } from './normalize'
@@ -24,7 +22,7 @@ const alignments = {
 const arrowRotation = { up: -90, down: 90, left: undefined, right: undefined }
 
 function textClassProps(className: string, style?: StyleProp<TextStyle>) {
-  return isHarmony() ? { style: [resolveClassName(className).text, style] } : { className, style }
+  return { className, style }
 }
 
 export function CellLayout({
@@ -87,9 +85,8 @@ export function CellLayout({
     const className = semanticClassName(classNames, slot, baseClasses)
     return {
       ...extra,
-      ...(isHarmony()
-        ? { style: [resolveClassName(className).view, styles?.[slot]] }
-        : { className, style: styles?.[slot] }),
+      className,
+      style: styles?.[slot],
     } as ViewProps
   }
 

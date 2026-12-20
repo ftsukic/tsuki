@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from '@testing-library/react-native'
-import { Platform, StyleSheet } from 'react-native'
+import { Platform } from 'react-native'
 import { Button } from '..'
 
 const originalPlatformDescriptor = Object.getOwnPropertyDescriptor(Platform, 'OS')
@@ -22,15 +22,16 @@ afterEach(async () => {
   }
 })
 
-it('resolves className into style on HarmonyOS and keeps className elsewhere', async () => {
+it('passes NativeWind classes through on HarmonyOS', async () => {
   setPlatform('harmony')
-  await render(<Button testID="harmony-button">Harmony button</Button>)
+  await render(
+    <Button className="bg-emerald-500" testID="harmony-button">
+      Harmony button
+    </Button>,
+  )
 
   const harmonyButton = screen.getByTestId('harmony-button')
-  expect(harmonyButton.props.className).toBeUndefined()
-  expect(StyleSheet.flatten(harmonyButton.props.style)).toMatchObject({
-    backgroundColor: '#165dff',
-  })
+  expect(harmonyButton.props.className).toContain('bg-emerald-500')
 
   setPlatform('ios')
   await render(<Button testID="ios-button">Native button</Button>)

@@ -3,8 +3,6 @@ import type { ReactNode, RefAttributes } from 'react'
 import { View } from 'react-native'
 import type { StyleProp, TextStyle, ViewProps } from 'react-native'
 import { semanticClassName } from '../style/semantic'
-import { isHarmony } from '../style/harmony/is-harmony'
-import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { renderTextContent } from '../text/render-text'
 import { TextClassContext } from '../text/context'
 import { useTsukiTheme } from '../theme/theme'
@@ -79,9 +77,8 @@ export const Loading = forwardRef<View, LoadingProps>(function Loading(
       ref,
       accessibilityRole: accessibilityRole ?? 'progressbar',
       accessibilityState: { busy: true, ...accessibilityState },
-      ...(isHarmony()
-        ? { style: [styles?.root, resolveClassName(rootClassName).view, style] }
-        : { className: rootClassName, style: [styles?.root, style] }),
+      className: rootClassName,
+      style: [styles?.root, style],
     } as ViewProps & RefAttributes<View>,
     type === 'spinner'
       ? createElement(SpinnerIndicator, indicatorProps)

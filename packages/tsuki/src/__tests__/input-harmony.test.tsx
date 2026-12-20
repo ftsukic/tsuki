@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from '@testing-library/react-native'
-import { Platform, StyleSheet, TextInput } from 'react-native'
+import { Platform, TextInput } from 'react-native'
 import { Input, TsukiProvider } from '..'
 
 const originalPlatformDescriptor = Object.getOwnPropertyDescriptor(Platform, 'OS')
@@ -22,13 +22,13 @@ afterEach(async () => {
   }
 })
 
-it('resolves className into style on HarmonyOS and keeps className elsewhere', async () => {
+it('passes NativeWind classes through on HarmonyOS', async () => {
   setPlatform('harmony')
   await render(<Input testID="harmony-input" accessibilityLabel="Harmony input" />)
 
   const harmonyInput = screen.getByTestId('harmony-input')
-  expect(harmonyInput.props.className).toBeUndefined()
-  expect(StyleSheet.flatten(harmonyInput.props.style)).toMatchObject({ color: '#1D2129' })
+  expect(harmonyInput.props.className).toContain('text-tsuki-foreground')
+  expect(harmonyInput.parent?.props.className).toContain('bg-tsuki-surface')
 
   setPlatform('ios')
   await render(

@@ -16,8 +16,6 @@ import type {
   ViewProps,
   ViewStyle,
 } from 'react-native'
-import { isHarmony } from '../style/harmony/is-harmony'
-import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { semanticClassName } from '../style/semantic'
 import { renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme/theme'
@@ -36,10 +34,6 @@ function hasContent(content: ReactNode): boolean {
   if (content === null || content === undefined || typeof content === 'boolean') return false
   if (typeof content === 'string') return content.length > 0
   return true
-}
-
-function slotClassProps(className: string, style?: StyleProp<ViewStyle>) {
-  return isHarmony() ? { style: [resolveClassName(className).view, style] } : { className, style }
 }
 
 export const DialogContent = forwardRef<NativeView, DialogContentProps>(
@@ -111,13 +105,11 @@ export const DialogContent = forwardRef<NativeView, DialogContentProps>(
       ? createElement(
           View,
           {
-            ...slotClassProps(
-              semanticClassName(classNames, 'header', [
-                'px-tsuki-dialog-content pt-tsuki-dialog-content',
-                bodyVisible ? 'pb-1' : 'pb-tsuki-dialog-content',
-              ]),
-              styles?.header,
-            ),
+            className: semanticClassName(classNames, 'header', [
+              'px-tsuki-dialog-content pt-tsuki-dialog-content',
+              bodyVisible ? 'pb-1' : 'pb-tsuki-dialog-content',
+            ]),
+            style: styles?.header,
             testID: 'dialog-header',
           } as ViewProps,
           titleNode,
@@ -128,10 +120,8 @@ export const DialogContent = forwardRef<NativeView, DialogContentProps>(
       ? createElement(
           ScrollView,
           {
-            ...slotClassProps(semanticClassName(classNames, 'body', 'shrink'), [
-              { maxHeight: maxBodyHeight },
-              styles?.body,
-            ]),
+            className: semanticClassName(classNames, 'body', 'shrink'),
+            style: [{ maxHeight: maxBodyHeight }, styles?.body],
             contentContainerStyle: {
               paddingHorizontal: contentPadding,
               paddingTop: titleVisible ? 0 : contentPadding,
@@ -151,10 +141,8 @@ export const DialogContent = forwardRef<NativeView, DialogContentProps>(
           createElement(
             View,
             {
-              ...slotClassProps(
-                semanticClassName(classNames, 'footer', 'flex-row'),
-                styles?.footer,
-              ),
+              className: semanticClassName(classNames, 'footer', 'flex-row'),
+              style: styles?.footer,
               testID: 'dialog-footer',
             } as ViewProps,
             renderTextContent(footer),
@@ -183,20 +171,18 @@ export const DialogContent = forwardRef<NativeView, DialogContentProps>(
       {
         ...panelProps,
         accessibilityRole: panelProps.accessibilityRole ?? 'alert',
-        ...slotClassProps(
-          semanticClassName(
-            classNames,
-            'container',
-            'w-tsuki-dialog max-w-[90%] overflow-hidden rounded-tsuki-dialog bg-tsuki-dialog-background',
-            className,
-          ),
-          [
-            { maxHeight: maxContainerHeight },
-            width !== undefined ? { width } : undefined,
-            styles?.container,
-            style,
-          ],
+        className: semanticClassName(
+          classNames,
+          'container',
+          'w-tsuki-dialog max-w-[90%] overflow-hidden rounded-tsuki-dialog bg-tsuki-dialog-background',
+          className,
         ),
+        style: [
+          { maxHeight: maxContainerHeight },
+          width !== undefined ? { width } : undefined,
+          styles?.container,
+          style,
+        ],
         ref,
         testID: testID ?? 'dialog-container',
       } as ViewProps & RefAttributes<NativeView>,
@@ -208,10 +194,8 @@ export const DialogContent = forwardRef<NativeView, DialogContentProps>(
     const root = createElement(
       View,
       {
-        ...slotClassProps(
-          semanticClassName(classNames, 'root', 'flex-1 items-center justify-center'),
-          styles?.root,
-        ),
+        className: semanticClassName(classNames, 'root', 'flex-1 items-center justify-center'),
+        style: styles?.root,
         pointerEvents: 'box-none',
         testID: 'tsuki-dialog-root',
       } as ViewProps,
@@ -247,10 +231,8 @@ export function DialogMask({
   return createElement(Pressable, {
     accessible: false,
     accessibilityElementsHidden: true,
-    ...slotClassProps(
-      semanticClassName(classNames, 'mask', 'absolute inset-0 bg-tsuki-dialog-overlay'),
-      style,
-    ),
+    className: semanticClassName(classNames, 'mask', 'absolute inset-0 bg-tsuki-dialog-overlay'),
+    style,
     importantForAccessibility: 'no-hide-descendants',
     onPress: closeOnClick ? closeOnPress : undefined,
     pointerEvents: 'auto',

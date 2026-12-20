@@ -5,8 +5,6 @@ import { ActivityIndicator, View } from 'react-native'
 import type { Pressable, StyleProp, TextStyle, ViewProps } from 'react-native'
 import { PressableRuntime } from '../pressable/pressable'
 import type { PressFeedback, PressableRuntimeProps } from '../pressable/types'
-import { isHarmony } from '../style/harmony/is-harmony'
-import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { semanticClassName } from '../style/semantic'
 import { TextClassContext } from '../text/context'
 import { renderTextContent } from '../text/render-text'
@@ -134,16 +132,11 @@ export const Button = forwardRef<ComponentRef<typeof Pressable>, ButtonProps>(fu
     contentColorClassName,
   ])
   const iconClassName = semanticClassName(classNames, 'icon', hasChildren ? 'mr-2' : undefined)
-  const iconContainerProps = isHarmony()
-    ? ({
-        style: [resolveClassName(iconClassName).view, styles?.icon],
-        pointerEvents: 'none',
-      } as ViewProps)
-    : ({
-        className: iconClassName,
-        style: styles?.icon,
-        pointerEvents: 'none',
-      } as ViewProps)
+  const iconContainerProps = {
+    className: iconClassName,
+    style: styles?.icon,
+    pointerEvents: 'none',
+  } as ViewProps
   const content = renderButtonContent(
     children,
     theme.typography.fontFamily
@@ -191,9 +184,8 @@ export const Button = forwardRef<ComponentRef<typeof Pressable>, ButtonProps>(fu
       },
       accessibilityRole: accessibilityRole ?? 'button',
       // NativeWind v4 and v5 resolve this inline style after the className utilities.
-      ...(isHarmony()
-        ? { style: [styles?.root, resolveClassName(rootClassName).view, style] }
-        : { className: rootClassName, style: [styles?.root, style] }),
+      className: rootClassName,
+      style: [styles?.root, style],
     } as PressableRuntimeProps & RefAttributes<ComponentRef<typeof Pressable>>,
     leadingContent,
     createElement(TextClassContext.Provider, { value: contentClassName }, content),

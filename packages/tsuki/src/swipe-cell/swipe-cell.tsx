@@ -32,8 +32,6 @@ import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets'
 import { useMotionConfig } from '../motion/useMotionConfig'
 import { createMotionTimingOnUI } from '../motion/animation'
 import { MOTION_EASING } from '../motion/easing'
-import { isHarmony } from '../style/harmony/is-harmony'
-import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { semanticClassName } from '../style/semantic'
 import { renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme'
@@ -174,7 +172,7 @@ function SwipeCellAnimatedAction({
 }
 
 function viewClassProps(className?: string, style?: StyleProp<ViewStyle>) {
-  return isHarmony() ? { style: [resolveClassName(className).view, style] } : { className, style }
+  return { className, style }
 }
 
 function isVisibleAction(action: ReactNode) {
@@ -797,19 +795,11 @@ export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function Swipe
       collapsable={false}
       accessibilityState={disabled ? { ...accessibilityState, disabled: true } : accessibilityState}
       testID={testID}
-      {...(isHarmony()
-        ? {
-            style: [
-              resolvedStyles.root,
-              resolveClassName(rootClassName).view,
-              semanticStyles?.root,
-              style,
-            ],
-          }
-        : {
-            className: rootClassName || undefined,
-            style: [resolvedStyles.root, semanticStyles?.root, style],
-          })}
+      {...viewClassProps(rootClassName || undefined, [
+        resolvedStyles.root,
+        semanticStyles?.root,
+        style,
+      ])}
     >
       <View
         pointerEvents="box-none"
@@ -853,19 +843,10 @@ export const SwipeCell = forwardRef<SwipeCellRef, SwipeCellProps>(function Swipe
         <Animated.View
           accessible={false}
           testID={testID ? `${testID}-motion` : undefined}
-          {...(isHarmony()
-            ? {
-                style: [
-                  resolvedStyles.content,
-                  resolveClassName(contentClassName).view,
-                  semanticStyles?.content,
-                  animatedContentStyle,
-                ],
-              }
-            : {
-                className: contentClassName || undefined,
-                style: [resolvedStyles.content, semanticStyles?.content, animatedContentStyle],
-              })}
+          {...{
+            className: contentClassName || undefined,
+            style: [resolvedStyles.content, semanticStyles?.content, animatedContentStyle],
+          }}
         >
           {renderTextContent(children)}
           {actionSide !== null && !disabled ? (

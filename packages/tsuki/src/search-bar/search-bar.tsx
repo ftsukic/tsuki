@@ -17,8 +17,6 @@ import type {
   ViewStyle,
 } from 'react-native'
 import { Icon } from '../icon'
-import { isHarmony } from '../style/harmony/is-harmony'
-import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { getTextSelectionColor } from '../style/selection-color'
 import { getDefaultSingleLineTextInputAdapter } from '../style/default-single-line-text-input'
 import { omitUnsupportedImeTextInputProps } from '../style/ime-text-input-props'
@@ -33,11 +31,11 @@ import { getSearchBarStyles } from './style'
 import type { SearchBarProps, SearchBarRef } from './types'
 
 function viewClassProps(className?: string, style?: StyleProp<ViewStyle>) {
-  return isHarmony() ? { style: [resolveClassName(className).view, style] } : { className, style }
+  return { className, style }
 }
 
 function textClassProps(className: string, style?: StyleProp<TextStyle>) {
-  return isHarmony() ? { style: [resolveClassName(className).text, style] } : { className, style }
+  return { className, style }
 }
 
 export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function SearchBar(
@@ -174,7 +172,6 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
   const usesNativeSingleLineAdapter =
     customAdapter?.mode === 'native-single-line' && Platform.OS === 'ios'
   const usesReactNativeTextInput = !usesNativeSingleLineAdapter
-  const harmonyInputStyles = isHarmony() ? resolveClassName(inputClassName) : undefined
   const {
     cursorColor,
     selectionHandleColor,
@@ -182,28 +179,16 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
     includeFontPadding,
     ...safeTextInputProps
   } = textInputProps as typeof textInputProps & { includeFontPadding?: boolean }
-  const inputBaseStyle = harmonyInputStyles
-    ? [
-        { ...harmonyInputStyles.text, ...harmonyInputStyles.view },
-        {
-          flex: 1,
-          minWidth: 0,
-          height: '100%' as const,
-          ...(resolvedTextAlign ? { textAlign: resolvedTextAlign } : undefined),
-        },
-        resolvedStyles.input,
-        styles?.input,
-      ]
-    : [
-        {
-          flex: 1,
-          minWidth: 0,
-          height: '100%' as const,
-          ...(resolvedTextAlign ? { textAlign: resolvedTextAlign } : undefined),
-        },
-        resolvedStyles.input,
-        styles?.input,
-      ]
+  const inputBaseStyle = [
+    {
+      flex: 1,
+      minWidth: 0,
+      height: '100%' as const,
+      ...(resolvedTextAlign ? { textAlign: resolvedTextAlign } : undefined),
+    },
+    resolvedStyles.input,
+    styles?.input,
+  ]
   const inputStyle = usesNativeSingleLineAdapter
     ? getNativeSingleLineTextInputStyle(inputBaseStyle, theme.components.SearchBar.fontSize, 36)
     : getSingleLineTextInputStyle(inputBaseStyle, theme.components.SearchBar.fontSize, 36)
@@ -248,13 +233,9 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
       : {}),
     placeholderTextColor: textInputProps.placeholderTextColor ?? theme.semantic.colorMuted,
     ...(resolvedTextAlign ? { textAlign: resolvedTextAlign } : undefined),
-    ...(harmonyInputStyles
-      ? { style: inputStyle }
-      : {
-          className: usesNativeSingleLineAdapter ? undefined : inputClassName,
-          style: inputStyle,
-        }),
-  } as TextInputProps & RefAttributes<ComponentRef<typeof TextInput>>)
+    className: usesNativeSingleLineAdapter ? undefined : inputClassName,
+    style: inputStyle,
+  } as TextInputProps & RefAttributes<ComponentRef<typeof TextInput>> & { className?: string })
   const prefixNode =
     renderedPrefix != null && renderedPrefix !== false
       ? createElement(

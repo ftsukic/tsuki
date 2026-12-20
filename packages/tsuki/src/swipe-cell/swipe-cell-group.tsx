@@ -1,7 +1,5 @@
 import { useCallback, useMemo, useRef } from 'react'
 import { View } from 'react-native'
-import { isHarmony } from '../style/harmony/is-harmony'
-import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { SwipeCellGroupContext } from './context'
 import type { SwipeCellGroupProps } from './types'
 
@@ -22,12 +20,7 @@ export function SwipeCellGroup({ children, className, style, ...viewProps }: Swi
 
   return (
     <SwipeCellGroupContext.Provider value={contextValue}>
-      <View
-        {...viewProps}
-        {...(isHarmony()
-          ? { style: [resolveClassName(className).view, style] }
-          : { className, style })}
-      >
+      <View {...viewProps} {...{ className, style }}>
         {children}
       </View>
     </SwipeCellGroupContext.Provider>

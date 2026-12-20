@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from '@testing-library/react-native'
-import { Platform, StyleSheet } from 'react-native'
+import { Platform } from 'react-native'
 import { Checkbox } from '..'
 
 const originalPlatformDescriptor = Object.getOwnPropertyDescriptor(Platform, 'OS')
@@ -22,16 +22,13 @@ afterEach(async () => {
   }
 })
 
-it('resolves className into style on HarmonyOS and keeps className elsewhere', async () => {
+it('passes NativeWind classes through on HarmonyOS', async () => {
   setPlatform('harmony')
   await render(<Checkbox testID="harmony-checkbox">Harmony checkbox</Checkbox>)
 
   const harmonyCheckbox = screen.getByTestId('harmony-checkbox')
-  expect(harmonyCheckbox.props.className).toBeUndefined()
-  expect(StyleSheet.flatten(harmonyCheckbox.props.style)).toMatchObject({
-    alignSelf: 'flex-start',
-  })
-  expect(screen.getByTestId('harmony-checkbox-indicator').props.className).toBeUndefined()
+  expect(harmonyCheckbox.props.className).toContain('self-start')
+  expect(screen.getByTestId('harmony-checkbox-indicator').props.className).toContain('border')
 
   setPlatform('ios')
   await render(<Checkbox testID="ios-checkbox">Native checkbox</Checkbox>)

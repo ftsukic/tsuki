@@ -2,8 +2,6 @@ import { createElement, forwardRef } from 'react'
 import type { ComponentRef, RefAttributes } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import type { PressableProps, ViewProps } from 'react-native'
-import { isHarmony } from '../style/harmony/is-harmony'
-import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { useTsukiTheme } from '../theme/theme'
 import { getIconDefinition } from './icon-definitions'
 import { renderIcon } from './svg-renderer'
@@ -55,13 +53,7 @@ export const Icon = forwardRef<ComponentRef<typeof View>, IconProps>(function Ic
       svgStyle,
     ],
   })
-  const rootProps = isHarmony()
-    ? {
-        ...viewProps,
-        ref,
-        style: [styles.root, resolveClassName(className).view, style],
-      }
-    : { ...viewProps, ref, className, style: [styles.root, style] }
+  const rootProps = { ...viewProps, ref, className, style: [styles.root, style] }
 
   if (!onPress)
     return createElement(

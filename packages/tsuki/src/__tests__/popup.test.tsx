@@ -3,7 +3,7 @@
 import { StrictMode, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native'
-import { Pressable, Text } from 'react-native'
+import { Platform, Pressable, Text } from 'react-native'
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import { Dialog, Popup, Portal, TsukiProvider, ConfigProvider } from '..'
 import { MOTION_PRESETS } from '../motion/presets'
@@ -27,9 +27,38 @@ jest.mock('../overlay/transition', () => {
   }
 })
 
+const originalPlatformDescriptor = Object.getOwnPropertyDescriptor(Platform, 'OS')
+
+function setPlatform(os: string) {
+  Object.defineProperty(Platform, 'OS', {
+    configurable: true,
+    enumerable: originalPlatformDescriptor?.enumerable ?? true,
+    writable: true,
+    value: os,
+  })
+}
+
 afterEach(() => {
   cleanup()
   jest.restoreAllMocks()
+  if (originalPlatformDescriptor) {
+    Object.defineProperty(Platform, 'OS', originalPlatformDescriptor)
+  } else {
+    Reflect.deleteProperty(Platform, 'OS')
+  }
+})
+
+it('keeps Popup mask className active on HarmonyOS', async () => {
+  setPlatform('harmony')
+  const view = await render(
+    <TsukiProvider>
+      <Popup defaultVisible classNames={{ mask: 'bg-emerald-500' }} testID="harmony-popup">
+        <Text>Popup content</Text>
+      </Popup>
+    </TsukiProvider>,
+  )
+
+  expect(getNodeProps(view, 'harmony-popup-mask').className).toContain('bg-emerald-500')
 })
 
 it('does not mount before visible', async () => {

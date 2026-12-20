@@ -3,8 +3,6 @@ import type { ComponentRef } from 'react'
 import { View } from 'react-native'
 import type { Pressable } from 'react-native'
 import { PressableRuntime } from '../pressable/pressable'
-import { isHarmony } from '../style/harmony/is-harmony'
-import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { semanticClassName } from '../style/semantic'
 import { renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme'
@@ -66,11 +64,6 @@ export const SwipeCellAction = forwardRef<ComponentRef<typeof Pressable>, SwipeC
       typeof style === 'function'
         ? (state: { pressed: boolean }) => [...resolvedStyle, style(state)]
         : resolvedStyle
-    const harmonyStyle = (state: { pressed: boolean }) => [
-      resolveClassName(actionClassName).view,
-      ...(typeof actionStyle === 'function' ? actionStyle(state) : actionStyle),
-    ]
-
     return (
       <PressableRuntime
         ref={ref}
@@ -78,14 +71,8 @@ export const SwipeCellAction = forwardRef<ComponentRef<typeof Pressable>, SwipeC
         {...pressableProps}
         disabled={pressableProps.disabled ?? false}
         feedback={{ mode: 'overlay', color: 'rgba(0, 0, 0, 0.14)' }}
-        {...(isHarmony()
-          ? {
-              style: harmonyStyle,
-            }
-          : {
-              className: actionClassName || undefined,
-              style: actionStyle,
-            })}
+        className={actionClassName || undefined}
+        style={actionStyle}
       >
         {content}
       </PressableRuntime>

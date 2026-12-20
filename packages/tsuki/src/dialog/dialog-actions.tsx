@@ -1,19 +1,13 @@
 import type { ReactNode } from 'react'
 import { createElement } from 'react'
 import { View } from 'react-native'
-import type { StyleProp, ViewProps, ViewStyle } from 'react-native'
+import type { ViewProps } from 'react-native'
 import { Button } from '../button'
 import { cn } from '../style/cn'
-import { isHarmony } from '../style/harmony/is-harmony'
-import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { semanticClassName } from '../style/semantic'
 import { renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme/theme'
 import type { DialogAction, DialogClassNames, DialogStyles, DialogTheme } from './types'
-
-function slotClassProps(className: string, style?: StyleProp<ViewStyle>) {
-  return isHarmony() ? { style: [resolveClassName(className).view, style] } : { className, style }
-}
 
 interface DialogActionsProps {
   theme: DialogTheme
@@ -55,47 +49,43 @@ export function DialogActions({
   return createElement(
     View,
     {
-      ...slotClassProps(
-        semanticClassName(
-          classNames,
-          'footer',
-          roundButtons
-            ? 'flex-row gap-2 px-tsuki-dialog-content pb-tsuki-dialog-content'
-            : 'flex-row min-h-tsuki-dialog-button border-t border-tsuki-border',
-        ),
+      className: semanticClassName(
+        classNames,
+        'footer',
         roundButtons
-          ? [
-              {
-                gap: themeTokens.footerGap,
-                paddingHorizontal: themeTokens.footerPadding,
-                paddingBottom: themeTokens.footerPadding,
-              },
-              styles?.footer,
-            ]
-          : styles?.footer,
+          ? 'flex-row gap-2 px-tsuki-dialog-content pb-tsuki-dialog-content'
+          : 'flex-row min-h-tsuki-dialog-button border-t border-tsuki-border',
       ),
+      style: roundButtons
+        ? [
+            {
+              gap: themeTokens.footerGap,
+              paddingHorizontal: themeTokens.footerPadding,
+              paddingBottom: themeTokens.footerPadding,
+            },
+            styles?.footer,
+          ]
+        : styles?.footer,
       testID: 'dialog-footer',
     } as ViewProps,
     showCancelButton ? (
       <Button
-        {...slotClassProps(
-          cn(
-            'flex-1 min-w-0 h-tsuki-dialog-button',
-            roundButtons ? undefined : 'rounded-none',
-            hasBothButtons && !roundButtons ? 'border-r border-tsuki-border' : undefined,
-            classNames?.cancelButton,
-          ),
-          [
-            {
-              height: themeTokens.buttonHeight,
-              borderRadius: roundButtons ? themeTokens.buttonBorderRadius : 0,
-              borderWidth: roundButtons ? themeTokens.cancelButtonBorderWidth : undefined,
-              borderColor: themeTokens.cancelButtonBorderColor,
-              backgroundColor: roundButtons ? themeTokens.cancelButtonColor : undefined,
-            },
-            styles?.cancelButton,
-          ],
+        className={cn(
+          'flex-1 min-w-0 h-tsuki-dialog-button',
+          roundButtons ? undefined : 'rounded-none',
+          hasBothButtons && !roundButtons ? 'border-r border-tsuki-border' : undefined,
+          classNames?.cancelButton,
         )}
+        style={[
+          {
+            height: themeTokens.buttonHeight,
+            borderRadius: roundButtons ? themeTokens.buttonBorderRadius : 0,
+            borderWidth: roundButtons ? themeTokens.cancelButtonBorderWidth : undefined,
+            borderColor: themeTokens.cancelButtonBorderColor,
+            backgroundColor: roundButtons ? themeTokens.cancelButtonColor : undefined,
+          },
+          styles?.cancelButton,
+        ]}
         disabled={cancelButtonDisabled || busy}
         loading={pendingAction === 'cancel'}
         onPress={onCancel}
@@ -115,22 +105,20 @@ export function DialogActions({
     ) : null,
     showConfirmButton ? (
       <Button
-        {...slotClassProps(
-          cn(
-            'flex-1 min-w-0 h-tsuki-dialog-button',
-            roundButtons ? undefined : 'rounded-none',
-            classNames?.confirmButton,
-          ),
-          [
-            {
-              height: themeTokens.buttonHeight,
-              borderRadius: roundButtons ? themeTokens.buttonBorderRadius : 0,
-              borderWidth: roundButtons ? 0 : undefined,
-              backgroundColor: roundButtons ? themeTokens.confirmButtonColor : undefined,
-            },
-            styles?.confirmButton,
-          ],
+        className={cn(
+          'flex-1 min-w-0 h-tsuki-dialog-button',
+          roundButtons ? undefined : 'rounded-none',
+          classNames?.confirmButton,
         )}
+        style={[
+          {
+            height: themeTokens.buttonHeight,
+            borderRadius: roundButtons ? themeTokens.buttonBorderRadius : 0,
+            borderWidth: roundButtons ? 0 : undefined,
+            backgroundColor: roundButtons ? themeTokens.confirmButtonColor : undefined,
+          },
+          styles?.confirmButton,
+        ]}
         disabled={confirmButtonDisabled || busy}
         loading={pendingAction === 'confirm'}
         onPress={onConfirm}

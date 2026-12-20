@@ -5,8 +5,6 @@ import type { PressableProps, StyleProp, TextStyle, ViewProps, ViewStyle } from 
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import { Divider } from '../divider'
 import { Icon } from '../icon'
-import { isHarmony } from '../style/harmony/is-harmony'
-import { resolveClassName } from '../style/harmony/resolve-class-name'
 import { semanticClassName } from '../style/semantic'
 import { renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme/theme'
@@ -14,11 +12,11 @@ import { getNavbarInsetStyle } from './style'
 import type { NavbarProps } from './types'
 
 function textClassProps(className: string, style?: StyleProp<TextStyle>) {
-  return isHarmony() ? { style: [resolveClassName(className).text, style] } : { className, style }
+  return { className, style }
 }
 
 function viewClassProps(className?: string, style?: StyleProp<ViewStyle>) {
-  return isHarmony() ? { style: [resolveClassName(className).view, style] } : { className, style }
+  return { className, style }
 }
 
 function renderTitleContent(
