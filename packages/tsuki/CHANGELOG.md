@@ -1,5 +1,13 @@
 # @ftsukic/tsuki
 
+## 1.0.0-beta.6
+
+### Patch Changes
+
+- 93cea8d: Allow NativeWind className utilities to resolve on Harmony by removing the generated static class map fallback.
+
+  Allow Button press feedback to be configured through the theme.
+
 ## 1.0.0-beta.5
 
 ### Patch Changes

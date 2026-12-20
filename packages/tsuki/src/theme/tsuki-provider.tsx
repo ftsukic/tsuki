@@ -78,12 +78,10 @@ export function TsukiProvider({ children, scheme, theme, renderThemeScope }: Tsu
   const value = useMemo<ResolvedTheme>(
     () =>
       mergeTheme(
-        isNested && effectiveScheme === parentTheme.scheme
-          ? parentTheme
-          : getDefaultTheme(effectiveScheme),
+        isNested && scheme === undefined ? parentTheme : getDefaultTheme(effectiveScheme),
         theme,
       ),
-    [effectiveScheme, isNested, parentTheme, theme],
+    [effectiveScheme, isNested, parentTheme, scheme, theme],
   )
   const variables = useMemo(() => serializeTheme(value), [value])
 
