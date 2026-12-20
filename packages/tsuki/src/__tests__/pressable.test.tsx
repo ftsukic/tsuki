@@ -559,11 +559,14 @@ it('defaults link Button pressFeedback to opacity while allowing explicit overri
   expect(feedbackStyleOf(linkScale).transform).toEqual([{ scale: 0.98 }])
 })
 
-it('resolves Button pressFeedback from provider themes before variant defaults', async () => {
+it('keeps link opacity ahead of provider feedback while allowing explicit and solid overrides', async () => {
   await render(
     <TsukiProvider theme={{ components: { Button: { pressFeedback: 'overlay' } } }}>
       <Button testID="provider-button" testOnly_pressed>
         Provider
+      </Button>
+      <Button variant="link" testID="provider-link-button" testOnly_pressed>
+        Provider link
       </Button>
       <TsukiProvider theme={{ semantic: { colorPrimary: '#123456' } }}>
         <Button testID="inherited-button" testOnly_pressed>
@@ -581,18 +584,28 @@ it('resolves Button pressFeedback from provider themes before variant defaults',
       <Button testID="explicit-none-button" pressFeedback="none" testOnly_pressed>
         Explicit none
       </Button>
+      <Button testID="explicit-overlay-button" pressFeedback="overlay" testOnly_pressed>
+        Explicit overlay
+      </Button>
     </TsukiProvider>,
   )
 
   expect(
     screen.getAllByTestId('tsuki-press-feedback-overlay', { includeHiddenElements: true }),
-  ).toHaveLength(2)
+  ).toHaveLength(3)
   expect(String(screen.getByTestId('provider-button').props.className).split(/\s+/)).toContain(
     'overflow-hidden',
   )
   expect(String(screen.getByTestId('inherited-button').props.className).split(/\s+/)).toContain(
     'overflow-hidden',
   )
+
+  const providerLinkButton = screen.getByTestId('provider-link-button')
+  expect(feedbackStyleOf(providerLinkButton).opacity).toBeCloseTo(
+    PRESS_FEEDBACK_PRESETS.opacity.pressedValue,
+  )
+  expect(feedbackStyleOf(providerLinkButton).transform).toBeUndefined()
+  expect(String(providerLinkButton.props.className).split(/\s+/)).not.toContain('overflow-hidden')
 
   const nestedButton = screen.getByTestId('nested-button')
   expect(feedbackStyleOf(nestedButton).opacity).toBeCloseTo(
@@ -608,4 +621,7 @@ it('resolves Button pressFeedback from provider themes before variant defaults',
   expect(styleOf(explicitNoneButton).transform).toBeUndefined()
   expect(styleOf(explicitNoneButton).opacity).toBeUndefined()
   expect(String(explicitNoneButton.props.className).split(/\s+/)).not.toContain('overflow-hidden')
+
+  const explicitOverlayButton = screen.getByTestId('explicit-overlay-button')
+  expect(String(explicitOverlayButton.props.className).split(/\s+/)).toContain('overflow-hidden')
 })

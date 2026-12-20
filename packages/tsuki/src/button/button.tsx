@@ -107,8 +107,7 @@ export const Button = forwardRef<ComponentRef<typeof Pressable>, ButtonProps>(fu
   const hasChildren = hasRenderableChildren(children)
   const resolvedPressFeedback =
     pressFeedback ??
-    theme.components.Button.pressFeedback ??
-    (variant === 'link' ? 'opacity' : 'scale')
+    (variant === 'link' ? 'opacity' : (theme.components.Button.pressFeedback ?? 'scale'))
   const resolvedHitSlop = hitSlop ?? (variant === 'link' ? LINK_HIT_SLOP : undefined)
   const rootClassName = semanticClassName(
     classNames,
