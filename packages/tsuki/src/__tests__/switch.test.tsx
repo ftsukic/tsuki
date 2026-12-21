@@ -270,7 +270,7 @@ it('uses preset and numeric geometry, theme values, colors, semantic slots, and 
   const track = screen.getByTestId('themed-switch-track')
   expect(themedSwitch.props.className).toContain('consumer-root-class')
   expect(themedSwitch.props.className).toContain('consumer-root-slot')
-  expect(themedSwitch.props.style).toEqual([[{ opacity: 0.75 }, { opacity: 0.5 }], {}])
+  expect(styleOf(themedSwitch).opacity).toBe(0.5)
   expect(track.props.className).toContain('consumer-track-slot')
   expect(styleOf(track)).toMatchObject({
     width: 60,

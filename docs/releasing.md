@@ -28,7 +28,7 @@ Changesets use the current release branch as `baseBranch`: `0.x` on maintenance 
 4. Wait until CI for that exact release commit is successful.
 5. Create and push the matching annotated version tag (for example, `v0.1.4` or `v1.0.0-beta.0`).
 6. GitHub Actions validates the version, channel and branch ancestry, builds and packs `packages/tsuki/` on `main`, and publishes that workspace with npm Trusted Publishing.
-7. Verify the published version and its channel (`latest` or `next`).
+7. Verify the published version and its channel (`latest` or `beta`).
 
 Do not create or push a release tag while the release commit CI is pending or failing. Create beta GitHub Releases with `--prerelease --latest=false`.
 

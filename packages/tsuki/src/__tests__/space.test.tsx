@@ -5,6 +5,15 @@ import { StyleSheet } from 'react-native'
 import type { View } from 'react-native'
 import { Button, Icon, Space, Text } from '..'
 
+function testIDsInOrder(value: unknown): string[] {
+  if (Array.isArray(value)) return value.flatMap(testIDsInOrder)
+  if (typeof value !== 'object' || value === null) return []
+
+  const node = value as { props?: { testID?: unknown }; children?: unknown }
+  const ownTestID = typeof node.props?.testID === 'string' ? [node.props.testID] : []
+  return [...ownTestID, ...testIDsInOrder(node.children)]
+}
+
 it('renders an empty native row by default and forwards View props and ref', async () => {
   const onLayout = jest.fn()
   const ref = createRef<ComponentRef<typeof View>>()
@@ -70,9 +79,6 @@ it('keeps Fragment, nested Space and component children in their original order'
     screen.getByTestId('inner'),
     screen.getByTestId('last'),
   ])
-  expect(screen.getByTestId('inner').children).toEqual([
-    screen.getByTestId('action'),
-    screen.getByTestId('deep'),
-  ])
+  expect(testIDsInOrder(screen.getByTestId('inner'))).toEqual(['inner', 'action', 'deep', 'icon'])
   expect(screen.getByTestId('deep').children).toEqual([screen.getByTestId('icon')])
 })

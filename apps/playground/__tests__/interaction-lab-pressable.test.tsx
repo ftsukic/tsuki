@@ -18,7 +18,6 @@ it('uses the v2 runtime for all five feedback modes and records native event ord
     </TsukiProvider>,
   )
 
-  const target = screen.getByTestId('pressable-lab-target')
   for (const mode of ['opacity', 'scale', 'background', 'overlay', 'none']) {
     const modeButton = screen.getByTestId('press-feedback-' + mode)
     await fireEvent.press(modeButton)
@@ -27,6 +26,7 @@ it('uses the v2 runtime for all five feedback modes and records native event ord
   }
 
   await fireEvent.press(screen.getByText('清除事件'))
+  const target = screen.getByTestId('pressable-lab-target')
   await fireEvent(target, 'pressIn')
   await fireEvent(target, 'pressOut')
   await fireEvent(target, 'press')
