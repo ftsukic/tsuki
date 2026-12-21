@@ -19,6 +19,7 @@ interface MessageContentProps extends Omit<ViewProps, 'children' | 'style' | 'cl
   loadingType?: 'circular' | 'spinner'
   topOffset?: number
   allowFontScaling?: boolean
+  stacked?: boolean
   className?: string
   classNames?: MessageClassNames
   style?: ViewProps['style']
@@ -26,10 +27,10 @@ interface MessageContentProps extends Omit<ViewProps, 'children' | 'style' | 'cl
 }
 
 const iconNames = {
-  info: 'InfoCircleOutlined',
-  success: 'CheckOutlined',
-  warning: 'ExclamationOutlined',
-  error: 'CloseCircleFilled',
+  info: 'CheckCircleOutlined',
+  success: 'CheckCircleOutlined',
+  warning: 'ExclamationCircleOutlined',
+  error: 'CloseCircleOutlined',
 } as const
 
 export function MessageContent({
@@ -40,6 +41,7 @@ export function MessageContent({
   loadingType = 'circular',
   topOffset,
   allowFontScaling,
+  stacked = false,
   className,
   classNames,
   style,
@@ -98,7 +100,7 @@ export function MessageContent({
   const rootClassName = semanticClassName(
     classNames,
     'root',
-    'absolute inset-x-0 top-0 items-center',
+    stacked ? 'w-full items-center' : 'absolute inset-x-0 top-0 items-center',
     className,
   )
   const containerClassName = semanticClassName(
@@ -127,7 +129,9 @@ export function MessageContent({
     {
       className: rootClassName,
       pointerEvents: 'box-none',
-      style: [StyleSheet.absoluteFill, { paddingTop: safeTop + offset }, styles?.root, style],
+      style: stacked
+        ? [{ width: '100%', alignItems: 'center' }, styles?.root, style]
+        : [StyleSheet.absoluteFill, { paddingTop: safeTop + offset }, styles?.root, style],
       testID: testID ? `${testID}-root` : undefined,
     } as ViewProps & { className?: string },
     createElement(

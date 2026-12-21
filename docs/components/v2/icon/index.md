@@ -42,7 +42,7 @@ import type { IconDefinition, IconName, IconProps } from '@ftsukic/tsuki'
 | `accessibilityLabel` | `string` | — | 根节点的无障碍名称；静态图标据此默认决定 `accessible`。 |
 | `accessibilityRole` | `ViewProps['accessibilityRole']` | 交互模式为 `'button'` | 根节点无障碍角色，可由调用方覆盖。 |
 
-内置 `IconName` 包括 `CheckCircleTwoTone`、`CheckOutlined`、`CloseOutlined`、`DeleteOutlined`、`InfoCircleOutlined`、`LeftOutlined`、`PlusOutlined`、`RightOutlined` 和 `SearchOutlined`。`IconDefinition` 支持静态 AST，也支持 Ant Design 图标包使用的函数式定义。
+内置 `IconName` 包括 `ArrowLeftOutlined`、`CheckCircleOutlined`、`CheckCircleTwoTone`、`CheckOutlined`、`CloseCircleFilled`、`CloseCircleOutlined`、`CloseOutlined`、`DeleteOutlined`、`DownOutlined`、`ExclamationCircleOutlined`、`ExclamationOutlined`、`EyeInvisibleOutlined`、`EyeOutlined`、`InfoCircleOutlined`、`LeftOutlined`、`MinusOutlined`、`PlusOutlined`、`RightOutlined` 和 `SearchOutlined`。`IconDefinition` 支持静态 AST，也支持 Ant Design 图标包使用的函数式定义。
 
 公开类型为 `IconProps`、`IconName` 和 `IconDefinition`。ref 指向根节点：没有 `onPress` 时是 View，提供 `onPress` 时是 Pressable。
 

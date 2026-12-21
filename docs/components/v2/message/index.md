@@ -1,6 +1,6 @@
 # Message 消息提示
 
-`Message` 在安全区下方显示一条短暂的顶部消息。支持 info、success、warning、error 和 loading 类型，可受控显示，也可通过 `createMessageService()` 命令式调用。
+`Message` 在安全区下方显示顶部消息。支持 info、success、warning、error 和 loading 类型，可受控显示，也可通过 `createMessageService()` 命令式调用。命令式调用会把多条消息按创建顺序从上到下排列，最新消息位于底部，消息间距为 8。
 
 - [类型预览：切换五种状态并查看顶部提示。](../../../../packages/tsuki/src/message/__fixtures__/examples/basic.tsx)
 
@@ -14,22 +14,26 @@ import { Message } from '@ftsukic/tsuki'
 
 ## 命令式 API
 
-在 `TsukiProvider` 内挂载 `MessageServiceBridge` 后调用服务；服务关闭动画完成后卸载消息。重复调用会关闭上一条消息。句柄提供 `update(patch)` 与 `close()`，`clear()` 关闭当前消息。
+在 `TsukiProvider` 内挂载 `MessageServiceBridge` 后调用服务。消息以淡入和轻微向下位移动画进入，以淡出和轻微向上位移动画退出；堆叠位置变化时会平滑移动。动画时长跟随 `theme.components.Message.animationDuration`，并遵守 Motion 的 reduced-motion 设置。
+
+`createMessageService({ maxCount })` 限制同时显示的活动消息数量，默认是 5；`service.maxCount` 可读取实际使用的上限。达到上限后会平滑关闭最早的活动消息。`maxCount` 至少为 1。每次调用返回独立句柄：`update(patch)` 和 `close()` 只作用于该条消息，`clear()` 关闭所有活动消息。
 
 ```tsx
-const service = createMessageService()
+const service = createMessageService({ maxCount: 5 })
 
 <TsukiProvider>
   <MessageServiceBridge service={service} />
   <Button onPress={() => service.success({ message: '已保存' })}>保存</Button>
 </TsukiProvider>
 
-service.show({ message: '处理中', duration: 0 })
+const handle = service.show({ message: '处理中', duration: 0 })
 service.info({ message: '提示' })
 service.success({ message: '完成' })
 service.warning({ message: '注意' })
 service.error({ message: '失败' })
 service.loading({ message: '正在加载' })
+handle.update({ message: '处理完成', type: 'success' })
+handle.close()
 service.clear()
 ```
 

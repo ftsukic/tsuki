@@ -41,6 +41,14 @@ it('renders the built-in ArrowLeftOutlined icon', async () => {
   expect(JSON.stringify(view.toJSON())).toContain('RNSVGPath')
 })
 
+it.each(['CheckCircleOutlined', 'CloseCircleOutlined', 'ExclamationCircleOutlined'] as const)(
+  'renders the built-in %s outlined icon',
+  async (name) => {
+    const view = await render(<Icon name={name} />)
+    expect(JSON.stringify(view.toJSON())).toContain('RNSVGPath')
+  },
+)
+
 it('renders recursive SVG shapes, maps attributes and separates root and SVG styles', async () => {
   await render(
     <Icon

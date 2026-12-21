@@ -36,6 +36,11 @@ export interface MessageProps extends Omit<ViewProps, 'children' | 'style' | 'cl
 
 export type MessageOptions = Omit<MessageProps, 'visible' | 'defaultVisible' | 'onVisibleChange'>
 
+export interface MessageServiceOptions {
+  /** Maximum number of active messages kept in the stack. Defaults to 5. */
+  maxCount?: number
+}
+
 export interface MessageHandle {
   update(patch: Partial<MessageOptions>): void
   close(): void
@@ -51,7 +56,9 @@ export interface MessageController {
   clear(): void
 }
 
-export type MessageService = MessageController
+export interface MessageService extends MessageController {
+  readonly maxCount?: number
+}
 
 export interface MessageServiceBridgeProps {
   service: MessageService

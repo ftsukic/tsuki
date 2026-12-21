@@ -69,6 +69,10 @@ it('renders all five types as horizontal top pills below the safe area', async (
     accessibilityRole: 'progressbar',
     accessibilityState: { busy: true },
   })
+  expect(screen.getByTestId('info-icon-content').children.length).toBeGreaterThan(0)
+  expect(screen.getByTestId('success-icon-content').children.length).toBeGreaterThan(0)
+  expect(screen.getByTestId('warning-icon-content').children.length).toBeGreaterThan(0)
+  expect(screen.getByTestId('error-icon-content').children.length).toBeGreaterThan(0)
   expect(StyleSheet.flatten(screen.getByTestId('info').props.style)?.backgroundColor).toBe(
     '#edefff',
   )
@@ -119,31 +123,57 @@ it('uses readable light and dark Message theme defaults', () => {
   })
 })
 
-it('supports imperative show, type shortcuts, update, close, and clear', async () => {
-  const service = createMessageService()
+it('stacks imperative messages and supports individual update, close, and clear', async () => {
+  const service = createMessageService({ maxCount: 3 })
+  expect(service.maxCount).toBe(3)
   expect(() => service.show({ message: 'Unbound' })).toThrow(
     'MessageService requires a mounted MessageServiceBridge inside TsukiProvider.',
   )
 
   const store: RegistryStore = {}
   const afterClose = jest.fn()
+  const afterOpen = jest.fn()
   await render(
-    <TsukiProvider scheme="light">
+    <TsukiProvider scheme="light" theme={{ motion: { reducedMotion: 'always' } }}>
       <MessageServiceBridge service={service} />
       <RegistryCapture store={store} />
     </TsukiProvider>,
   )
 
-  let handle!: MessageHandle
+  let first!: MessageHandle
+  let second!: MessageHandle
+  let third!: MessageHandle
   await act(async () => {
-    handle = service.show({ message: 'First', duration: 0, afterClose })
+    first = service.show({ message: 'First', testID: 'first', duration: 0, afterOpen })
+    second = service.info({ message: 'Second', testID: 'second', duration: 0, afterClose })
+    third = service.success({ message: 'Third', testID: 'third', duration: 0 })
   })
   expect(screen.getByText('First')).toBeTruthy()
-  await act(async () => handle.update({ message: 'Updated', type: 'success' }))
+  expect(screen.getByText('Second')).toBeTruthy()
+  expect(screen.getByText('Third')).toBeTruthy()
+  expect(afterOpen).toHaveBeenCalledTimes(1)
+  expect(StyleSheet.flatten(screen.getByTestId('message-stack').props.style)).toMatchObject({
+    alignItems: 'center',
+    flexDirection: 'column',
+    gap: 8,
+    paddingTop: 52,
+  })
+  expect(
+    screen
+      .getByTestId('message-stack')
+      .children.map((child) => (typeof child === 'string' ? child : child.props.testID)),
+  ).toEqual(['first-stack-item', 'second-stack-item', 'third-stack-item'])
+
+  await act(async () => first.update({ message: 'Updated', type: 'success' }))
   expect(screen.queryByText('First')).toBeNull()
   expect(screen.getByText('Updated')).toBeTruthy()
+  expect(screen.getByText('Second')).toBeTruthy()
+  expect(screen.getByText('Third')).toBeTruthy()
 
-  await closeHandle(handle, store)
+  await act(async () => second.close())
+  expect(screen.queryByText('Second')).toBeNull()
+  expect(screen.getByText('Updated')).toBeTruthy()
+  expect(screen.getByText('Third')).toBeTruthy()
   expect(afterClose).toHaveBeenCalledTimes(1)
 
   const shortcuts = [
@@ -155,17 +185,19 @@ it('supports imperative show, type shortcuts, update, close, and clear', async (
   ]
 
   for (const shortcut of shortcuts) {
-    await act(async () => {
-      handle = shortcut.show()
-    })
+    let handle!: MessageHandle
+    await act(async () => (handle = shortcut.show()))
     expect(screen.getByText(shortcut.message)).toBeTruthy()
-    await closeHandle(handle, store)
+    await act(async () => handle.close())
+    expect(screen.queryByText(shortcut.message)).toBeNull()
   }
 
   await act(async () => {
-    handle = service.loading({ message: 'Clear me', duration: 0 })
+    first = service.loading({ message: 'Clear me', duration: 0 })
+    third = service.info({ message: 'Also clear me', duration: 0 })
   })
   expect(screen.getByText('Clear me')).toBeTruthy()
+  expect(screen.getByText('Also clear me')).toBeTruthy()
   await act(async () => service.clear())
   const exiting = requireRegistry(store).getSnapshot()[0]
   expect(exiting.visible).toBe(false)
@@ -173,14 +205,45 @@ it('supports imperative show, type shortcuts, update, close, and clear', async (
     requireRegistry(store).completeExit(exiting.id, exiting.generation)
   })
   expect(screen.queryByText('Clear me')).toBeNull()
+  expect(screen.queryByText('Also clear me')).toBeNull()
+  await act(async () => {
+    first = service.info({ message: 'After clear', duration: 0 })
+  })
+  expect(screen.getByText('After clear')).toBeTruthy()
+  expect(requireRegistry(store).getSnapshot()[0].visible).toBe(true)
+  await act(async () => {
+    first.close()
+    third.close()
+  })
+})
+
+it('drops the oldest active message when maxCount is exceeded', async () => {
+  const service = createMessageService({ maxCount: 2 })
+  await render(
+    <TsukiProvider theme={{ motion: { reducedMotion: 'always' } }}>
+      <MessageServiceBridge service={service} />
+    </TsukiProvider>,
+  )
+
+  await act(async () => {
+    service.show({ message: 'Oldest', duration: 0 })
+    service.show({ message: 'Middle', duration: 0 })
+    service.show({ message: 'Newest', duration: 0 })
+  })
+
+  expect(screen.queryByText('Oldest')).toBeNull()
+  expect(screen.getByText('Middle')).toBeTruthy()
+  expect(screen.getByText('Newest')).toBeTruthy()
+  expect(screen.getByTestId('message-stack').children).toHaveLength(2)
 })
 
 it('keeps duration zero Message requests open until the handle closes them', async () => {
   jest.useFakeTimers()
   const service = createMessageService()
+  expect(service.maxCount).toBe(5)
   const store: RegistryStore = {}
   await render(
-    <TsukiProvider>
+    <TsukiProvider theme={{ motion: { reducedMotion: 'always' } }}>
       <MessageServiceBridge service={service} />
       <RegistryCapture store={store} />
     </TsukiProvider>,
@@ -197,15 +260,6 @@ it('keeps duration zero Message requests open until the handle closes them', asy
   await act(async () => handle.close())
   expect(requireRegistry(store).getSnapshot()[0].visible).toBe(false)
 })
-
-async function closeHandle(handle: MessageHandle, store: RegistryStore) {
-  await act(async () => handle.close())
-  const exiting = requireRegistry(store).getSnapshot()[0]
-  expect(exiting.visible).toBe(false)
-  await act(async () => {
-    requireRegistry(store).completeExit(exiting.id, exiting.generation)
-  })
-}
 
 function RegistryCapture({ store }: { store: RegistryStore }) {
   store.registry = useOverlayRuntime().registry

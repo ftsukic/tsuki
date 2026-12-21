@@ -1,11 +1,14 @@
 import ArrowLeftOutlined from '@ant-design/icons-svg/lib/asn/ArrowLeftOutlined'
+import CheckCircleOutlined from '@ant-design/icons-svg/lib/asn/CheckCircleOutlined'
 import CheckCircleTwoTone from '@ant-design/icons-svg/lib/asn/CheckCircleTwoTone'
 import CheckOutlined from '@ant-design/icons-svg/lib/asn/CheckOutlined'
+import CloseCircleOutlined from '@ant-design/icons-svg/lib/asn/CloseCircleOutlined'
 import CloseCircleFilled from '@ant-design/icons-svg/lib/asn/CloseCircleFilled'
 import CloseOutlined from '@ant-design/icons-svg/lib/asn/CloseOutlined'
 import DeleteOutlined from '@ant-design/icons-svg/lib/asn/DeleteOutlined'
 import DownOutlined from '@ant-design/icons-svg/lib/asn/DownOutlined'
 import ExclamationOutlined from '@ant-design/icons-svg/lib/asn/ExclamationOutlined'
+import ExclamationCircleOutlined from '@ant-design/icons-svg/lib/asn/ExclamationCircleOutlined'
 import EyeInvisibleOutlined from '@ant-design/icons-svg/lib/asn/EyeInvisibleOutlined'
 import EyeOutlined from '@ant-design/icons-svg/lib/asn/EyeOutlined'
 import InfoCircleOutlined from '@ant-design/icons-svg/lib/asn/InfoCircleOutlined'
@@ -18,13 +21,16 @@ import type { IconDefinition } from '@ant-design/icons-svg/lib/types'
 
 const definitions = {
   ArrowLeftOutlined,
+  CheckCircleOutlined,
   CheckCircleTwoTone,
   CheckOutlined,
+  CloseCircleOutlined,
   CloseCircleFilled,
   CloseOutlined,
   DeleteOutlined,
   DownOutlined,
   ExclamationOutlined,
+  ExclamationCircleOutlined,
   EyeInvisibleOutlined,
   EyeOutlined,
   InfoCircleOutlined,

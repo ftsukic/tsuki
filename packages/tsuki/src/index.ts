@@ -339,6 +339,7 @@ export type {
   MessageProps,
   MessageService,
   MessageServiceBridgeProps,
+  MessageServiceOptions,
   MessageStyles,
   MessageType,
 } from './message'

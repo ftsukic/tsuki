@@ -1,23 +1,25 @@
-import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react'
 import type { OverlayController, OverlayHandle } from '../overlay/controller'
 import type { OverlayRegistry } from '../overlay/types'
-import { useTsukiTheme } from '../theme/theme'
 import { createPopupTransition } from '../overlay/transition/presets'
-import { MessageContent } from './message-content'
-import type { MessageController, MessageHandle, MessageOptions, MessageService } from './types'
+import { MessageStack } from './message-stack'
+import type { MessageStackStore } from './message-stack'
+import type {
+  MessageController,
+  MessageHandle,
+  MessageOptions,
+  MessageService,
+  MessageServiceOptions,
+} from './types'
 
 interface MessageRequest {
   readonly id: number
   options: MessageOptions
-  animationDuration: number
-  readonly listeners: Set<() => void>
-  overlayHandle?: OverlayHandle
+  phase: 'active' | 'exiting'
   closed: boolean
 }
 
 interface MessageServiceRegistration {
   controller: OverlayController
-  getAnimationDuration: () => number
   lease: number
   pending: boolean
 }
@@ -31,7 +33,12 @@ interface MessageServiceBinding {
 interface MessageServiceState {
   binding: MessageServiceBinding | null
   requests: Map<number, MessageRequest>
+  snapshot: readonly MessageRequest[]
+  listeners: Set<() => void>
   nextRequestId: number
+  maxCount: number
+  overlayHandle?: OverlayHandle
+  overlayClosing: boolean
 }
 
 const serviceStates = new WeakMap<MessageService, MessageServiceState>()
@@ -51,88 +58,129 @@ function getActiveRegistration(state: MessageServiceState): MessageServiceRegist
   )
 }
 
-function notifyRequest(request: MessageRequest) {
-  request.listeners.forEach((listener) => listener())
+function publish(state: MessageServiceState) {
+  state.snapshot = [...state.requests.values()]
+  state.listeners.forEach((listener) => listener())
 }
 
-function closeMessageRequest(request: MessageRequest) {
+function closeMessageRequest(state: MessageServiceState, request: MessageRequest) {
   if (request.closed) return
   request.closed = true
-  request.overlayHandle?.close()
+  request.phase = 'exiting'
+  publish(state)
 }
 
-export function openMessageWithController(
-  controller: OverlayController,
-  requests: Map<number, MessageRequest>,
-  nextId: number,
-  options: MessageOptions,
-  animationDuration = 220,
-  onRemove: (request: MessageRequest) => void = (request) => requests.delete(request.id),
-): MessageHandle {
-  for (const previous of requests.values()) closeMessageRequest(previous)
+function finishMessageExit(state: MessageServiceState, id: number) {
+  const request = state.requests.get(id)
+  if (!request || request.phase !== 'exiting') return
 
+  state.requests.delete(id)
+  publish(state)
+  try {
+    request.options.afterClose?.()
+  } finally {
+    if (state.requests.size === 0 && state.overlayHandle && !state.overlayClosing) {
+      state.overlayClosing = true
+      state.overlayHandle.close()
+    }
+  }
+}
+
+function getStackStore(state: MessageServiceState): MessageStackStore {
+  return {
+    subscribe(listener) {
+      state.listeners.add(listener)
+      return () => state.listeners.delete(listener)
+    },
+    getSnapshot() {
+      return state.snapshot
+    },
+  }
+}
+
+function ensureStackOverlay(state: MessageServiceState, controller: OverlayController) {
+  if (state.overlayHandle) {
+    if (state.overlayClosing) {
+      if (state.overlayHandle.update({ visible: true })) {
+        state.overlayClosing = false
+        return
+      }
+      state.overlayHandle = undefined
+      state.overlayClosing = false
+    } else {
+      return
+    }
+  }
+
+  const handle = controller.open({
+    content: (
+      <MessageStack
+        store={getStackStore(state)}
+        onClose={(id) => {
+          const request = state.requests.get(id)
+          if (request) closeMessageRequest(state, request)
+        }}
+        onExit={(id) => finishMessageExit(state, id)}
+      />
+    ),
+    transition: createPopupTransition('top', 0),
+    accessibility: { mode: 'non-modal' },
+    backBehavior: 'passthrough',
+    onExited: () => {
+      state.overlayHandle = undefined
+      state.overlayClosing = false
+    },
+  })
+  state.overlayHandle = handle
+}
+
+function enforceMaxCount(state: MessageServiceState) {
+  const active = [...state.requests.values()].filter((request) => request.phase === 'active')
+  const overflow = active.length - state.maxCount
+  if (overflow <= 0) return
+  for (const request of active.slice(0, overflow)) {
+    request.closed = true
+    request.phase = 'exiting'
+  }
+}
+
+function openMessageWithController(
+  controller: OverlayController,
+  state: MessageServiceState,
+  options: MessageOptions,
+): MessageHandle {
+  ensureStackOverlay(state, controller)
   const request: MessageRequest = {
-    id: nextId,
+    id: state.nextRequestId++,
     options: { ...options },
-    animationDuration,
-    listeners: new Set(),
+    phase: 'active',
     closed: false,
   }
-  requests.set(request.id, request)
-
-  try {
-    request.overlayHandle = controller.open({
-      content: <ImperativeMessageContent request={request} />,
-      transition: createPopupTransition('top', request.animationDuration),
-      accessibility: { mode: 'non-modal' },
-      backBehavior: 'passthrough',
-      onEntered: () => request.options.afterOpen?.(),
-      onExited: () => {
-        onRemove(request)
-        request.options.afterClose?.()
-      },
-    })
-  } catch (error) {
-    requests.delete(request.id)
-    throw error
-  }
+  state.requests.set(request.id, request)
+  enforceMaxCount(state)
+  publish(state)
 
   return Object.freeze({
     update(patch: Partial<MessageOptions>) {
-      if (request.closed || !requests.has(request.id)) return
+      if (request.closed || !state.requests.has(request.id)) return
       request.options = { ...request.options, ...patch }
-      request.overlayHandle?.update({
-        content: <ImperativeMessageContent request={request} />,
-        transition: createPopupTransition('top', request.animationDuration),
-      })
-      notifyRequest(request)
+      publish(state)
     },
     close() {
-      closeMessageRequest(request)
+      closeMessageRequest(state, request)
     },
   })
 }
 
-export function createBoundMessageController(
-  getController: () => OverlayController | null,
-  requests: Map<number, MessageRequest>,
-  nextId: () => number,
-  canContinue: () => boolean,
-  missingMessage: string,
-  getAnimationDuration: () => number = () => 220,
-  onRemove?: (request: MessageRequest) => void,
-): MessageController {
+function createController(state: MessageServiceState): MessageController {
   function show(options: MessageOptions): MessageHandle {
-    const controller = canContinue() ? getController() : null
-    if (!controller) throw new Error(missingMessage)
-    return openMessageWithController(
-      controller,
-      requests,
-      nextId(),
-      options,
-      getAnimationDuration(),
-      onRemove,
-    )
+    const registration = getActiveRegistration(state)
+    if (!registration) {
+      throw new Error(
+        'MessageService requires a mounted MessageServiceBridge inside TsukiProvider.',
+      )
+    }
+    return openMessageWithController(registration.controller, state, options)
   }
 
   return Object.freeze({
@@ -153,21 +201,29 @@ export function createBoundMessageController(
       return show({ ...options, type: 'loading' })
     },
     clear() {
-      for (const request of requests.values()) closeMessageRequest(request)
+      for (const request of state.requests.values()) closeMessageRequest(state, request)
     },
   })
 }
 
-export function createMessageService(): MessageService {
-  const state: MessageServiceState = { binding: null, requests: new Map(), nextRequestId: 1 }
-  const service = createBoundMessageController(
-    () => getActiveRegistration(state)?.controller ?? null,
-    state.requests,
-    () => state.nextRequestId++,
-    () => hasActiveBinding(state.binding),
-    'MessageService requires a mounted MessageServiceBridge inside TsukiProvider.',
-    () => getActiveRegistration(state)?.getAnimationDuration() ?? 220,
-  )
+function normalizeMaxCount(maxCount: number | undefined) {
+  return typeof maxCount === 'number' && Number.isFinite(maxCount)
+    ? Math.max(1, Math.floor(maxCount))
+    : 5
+}
+
+export function createMessageService(options: MessageServiceOptions = {}): MessageService {
+  const state: MessageServiceState = {
+    binding: null,
+    requests: new Map(),
+    snapshot: [],
+    listeners: new Set(),
+    nextRequestId: 1,
+    maxCount: normalizeMaxCount(options.maxCount),
+    overlayClosing: false,
+  }
+  const controller = createController(state)
+  const service = Object.freeze({ ...controller, maxCount: state.maxCount })
   serviceStates.set(service, state)
   return service
 }
@@ -176,7 +232,6 @@ export function bindMessageService(
   service: MessageService,
   controller: OverlayController,
   registry: OverlayRegistry,
-  getAnimationDuration: () => number = () => 220,
 ): symbol {
   const state = getState(service)
   const current = state.binding
@@ -189,12 +244,7 @@ export function bindMessageService(
     current?.registry === registry ? current : { controller, registry, registrations: new Map() }
   const token = Symbol('message-service-binding')
   binding.controller = controller
-  binding.registrations.set(token, {
-    controller,
-    getAnimationDuration,
-    lease: 0,
-    pending: false,
-  })
+  binding.registrations.set(token, { controller, lease: 0, pending: false })
   state.binding = binding
   return token
 }
@@ -227,46 +277,11 @@ export function releaseMessageService(service: MessageService, token: symbol) {
 }
 
 function closeAllRequests(state: MessageServiceState) {
-  for (const request of state.requests.values()) closeMessageRequest(request)
+  for (const request of state.requests.values()) closeMessageRequest(state, request)
 }
 
 function getState(service: MessageService): MessageServiceState {
   const state = serviceStates.get(service)
   if (!state) throw new Error('The MessageService was not created by createMessageService().')
   return state
-}
-
-function ImperativeMessageContent({ request }: { request: MessageRequest }) {
-  const options = useSyncExternalStore(
-    (listener) => {
-      request.listeners.add(listener)
-      return () => request.listeners.delete(listener)
-    },
-    () => request.options,
-    () => request.options,
-  )
-  const theme = useTsukiTheme()
-  const duration =
-    options.duration ?? (options.type === 'loading' ? 0 : theme.components.Message.duration)
-
-  useLayoutEffect(() => {
-    request.animationDuration = theme.components.Message.animationDuration
-    request.overlayHandle?.update({
-      transition: createPopupTransition('top', request.animationDuration),
-    })
-  }, [request, theme.components.Message.animationDuration])
-
-  useEffect(() => {
-    if (request.closed || !Number.isFinite(duration) || duration <= 0) return
-    const timer = setTimeout(() => closeMessageRequest(request), duration)
-    return () => clearTimeout(timer)
-  }, [duration, options, request])
-
-  const {
-    afterClose: _afterClose,
-    afterOpen: _afterOpen,
-    duration: _explicitDuration,
-    ...contentOptions
-  } = options
-  return <MessageContent {...contentOptions} />
 }

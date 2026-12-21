@@ -1,5 +1,11 @@
 # @ftsukic/tsuki
 
+## 1.0.0-beta.14
+
+### Minor Changes
+
+- Add stacked Message service notices with independent lifecycle controls and a configurable maximum count.
+
 ## 1.0.0-beta.13
 
 ### Minor Changes

@@ -23,7 +23,8 @@ export type OverlayControllerUpdate = Partial<
     | 'busy'
     | 'accessibility'
   >
->
+> &
+  Partial<Pick<OverlayUpdate, 'visible'>>
 
 export interface OverlayHandle {
   readonly id: number
