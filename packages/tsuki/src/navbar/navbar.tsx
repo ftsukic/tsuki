@@ -6,7 +6,7 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import { Divider } from '../divider'
 import { Icon } from '../icon'
 import { semanticClassName } from '../style/semantic'
-import { renderTextContent } from '../text/render-text'
+import { CHROME_MAX_FONT_SIZE_MULTIPLIER, renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme/theme'
 import { getNavbarInsetStyle } from './style'
 import type { NavbarProps } from './types'
@@ -29,6 +29,7 @@ function renderTitleContent(
   return renderTextContent(content, {
     ...textClassProps(className, style),
     ellipsizeMode: 'tail',
+    maxFontSizeMultiplier: CHROME_MAX_FONT_SIZE_MULTIPLIER,
     numberOfLines: 1,
     testID,
   })
@@ -144,6 +145,7 @@ export const Navbar = forwardRef<ComponentRef<typeof View>, NavbarProps>(functio
             testID: testID === undefined ? undefined : `${testID}-back-icon`,
           } as ViewProps & { className?: string },
           renderTextContent(backIcon, {
+            maxFontSizeMultiplier: CHROME_MAX_FONT_SIZE_MULTIPLIER,
             style: { color: backIconColor ?? theme.semantic.colorForeground },
           }),
         )
@@ -170,16 +172,17 @@ export const Navbar = forwardRef<ComponentRef<typeof View>, NavbarProps>(functio
                   styles?.backText,
                 ]),
                 ellipsizeMode: 'tail',
+                maxFontSizeMultiplier: CHROME_MAX_FONT_SIZE_MULTIPLIER,
                 numberOfLines: 1,
                 testID: testID === undefined ? undefined : `${testID}-back-text`,
               }),
         )
-      : renderTextContent(
-          leftContent,
-          textClassProps('text-tsuki-navbar-action text-tsuki-foreground', {
+      : renderTextContent(leftContent, {
+          ...textClassProps('text-tsuki-navbar-action text-tsuki-foreground', {
             color: theme.semantic.colorForeground,
           }),
-        )
+          maxFontSizeMultiplier: CHROME_MAX_FONT_SIZE_MULTIPLIER,
+        })
 
   const titleContent = showTitle
     ? createElement(
@@ -241,12 +244,12 @@ export const Navbar = forwardRef<ComponentRef<typeof View>, NavbarProps>(functio
           ]),
           testID: testID === undefined ? undefined : `${testID}-right`,
         } as ViewProps & { className?: string },
-        renderTextContent(
-          rightContent,
-          textClassProps('text-tsuki-navbar-action text-tsuki-primary', {
+        renderTextContent(rightContent, {
+          ...textClassProps('text-tsuki-navbar-action text-tsuki-primary', {
             color: theme.semantic.colorPrimary,
           }),
-        ),
+          maxFontSizeMultiplier: CHROME_MAX_FONT_SIZE_MULTIPLIER,
+        }),
       )
     : null
 

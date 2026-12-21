@@ -167,6 +167,7 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
   const inputStyle = isMultiline ? [resolvedInputStyle, styles?.input] : singleLineStyle
   const input = createElement(NativeTextInput, {
     ...resolvedTextInputProps,
+    allowFontScaling: textInputProps.allowFontScaling ?? theme.typography.allowFontScaling,
     key: 'input',
     secureTextEntry: isVisibilityToggleEnabled
       ? !isPasswordVisible

@@ -14,8 +14,8 @@ test('release versions select their channel and reject unsupported or mismatched
   try {
     for (const [version, tag, expected] of [
       ['0.1.4', 'v0.1.4', 'release_branch=0.x\nnpm_tag=latest\n'],
-      ['1.0.0-beta.0', 'v1.0.0-beta.0', 'release_branch=main\nnpm_tag=next\n'],
-      ['1.0.0-beta.12', 'v1.0.0-beta.12', 'release_branch=main\nnpm_tag=next\n'],
+      ['1.0.0-beta.0', 'v1.0.0-beta.0', 'release_branch=main\nnpm_tag=beta\n'],
+      ['1.0.0-beta.12', 'v1.0.0-beta.12', 'release_branch=main\nnpm_tag=beta\n'],
       ['0.1.4', 'v0.1.5', null],
       ['1.0.0-beta.0', 'v1.0.0', null],
       ['1.0.0', 'v1.0.0', null],

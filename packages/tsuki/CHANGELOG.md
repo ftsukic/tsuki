@@ -1,5 +1,11 @@
 # @ftsukic/tsuki
 
+## 1.0.0-beta.8
+
+### Patch Changes
+
+- Add internal typography scaling controls and bound framework chrome text.
+
 ## 1.0.0-beta.7
 
 ### Patch Changes

@@ -19,6 +19,7 @@ export const Text = forwardRef<ComponentRef<typeof RNText>, TextProps>(function 
   const props = {
     ...nativeProps,
     ref,
+    allowFontScaling: nativeProps.allowFontScaling ?? theme.typography.allowFontScaling,
     className: resolvedClassName,
     ...(theme.typography.fontFamily
       ? { style: [{ fontFamily: theme.typography.fontFamily }, nativeProps.style] }

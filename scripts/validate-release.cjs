@@ -27,7 +27,7 @@ console.log(`version: ${packageJson.version}`)
 console.log(`tag: ${tag}`)
 
 const releaseBranch = isMaintenance ? '0.x' : 'main'
-const npmTag = isMaintenance ? 'latest' : 'next'
+const npmTag = isMaintenance ? 'latest' : 'beta'
 console.log(`release branch: ${releaseBranch}`)
 console.log(`npm tag: ${npmTag}`)
 if (process.env.GITHUB_OUTPUT) {

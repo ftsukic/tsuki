@@ -58,6 +58,7 @@ const componentNames = [
   'PickerGroup',
   'SwipeCell',
 ] as const
+const fixedChromeTypographyComponents = new Set(['Avatar', 'Badge', 'Navbar', 'BottomBar'])
 const explicitFontTokens = new WeakMap<ResolvedTheme, Map<string, Set<string>>>()
 
 export function mergeTheme(parent: ResolvedTheme, override?: ThemeConfig): ResolvedTheme {
@@ -76,11 +77,14 @@ export function mergeTheme(parent: ResolvedTheme, override?: ThemeConfig): Resol
     override?.typography?.fontFamily,
     base.typography.fontFamily,
   )
+  const allowFontScaling =
+    override?.typography?.allowFontScaling ?? base.typography.allowFontScaling
   const defaultComponents = getDefaultTheme(parent.scheme).components
   const components = {} as ResolvedTheme['components']
   const nextExplicit = new Map<string, Set<string>>()
 
   for (const name of componentNames) {
+    const componentFontScale = fixedChromeTypographyComponents.has(name) ? 1 : fontScale
     const current = base.components[name] as unknown as Record<string, unknown>
     const ownOverride = override?.components?.[name] as Record<string, unknown> | undefined
     const preserved = new Set(explicitFontTokens.get(base)?.get(name) ?? [])
@@ -98,17 +102,21 @@ export function mergeTheme(parent: ResolvedTheme, override?: ThemeConfig): Resol
       const defaultValue = (defaultComponents[name] as unknown as Record<string, unknown>)[token]
       scaled[token] =
         isTypography && !preserved.has(token) && typeof defaultValue === 'number'
-          ? Math.round(defaultValue * fontScale * 10) / 10
+          ? Math.round(defaultValue * componentFontScale * 10) / 10
           : value
     }
     Object.assign(scaled, ownOverride)
-    if (name === 'Avatar' && !preserved.has('fontScale')) scaled.fontScale = fontScale
+    if (name === 'Avatar' && !preserved.has('fontScale')) scaled.fontScale = componentFontScale
     ;(components as Record<string, unknown>)[name] = scaled
   }
 
   const result: ResolvedTheme = {
     scheme: parent.scheme,
-    typography: { fontScale, fontFamily },
+    typography: {
+      fontScale,
+      fontFamily,
+      ...(allowFontScaling === undefined ? {} : { allowFontScaling }),
+    },
     singleLineTextInput: override?.singleLineTextInput ?? base.singleLineTextInput,
     motion: mergeMotionConfig(base.motion, override?.motion),
     semantic: { ...base.semantic, ...override?.semantic },

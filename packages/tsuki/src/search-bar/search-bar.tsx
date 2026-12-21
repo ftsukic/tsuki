@@ -198,6 +198,7 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
     : safeTextInputProps
   const input = createElement(NativeTextInput, {
     ...resolvedTextInputProps,
+    allowFontScaling: textInputProps.allowFontScaling ?? theme.typography.allowFontScaling,
     ref: inputRef,
     testID,
     value: currentValue,
@@ -261,6 +262,7 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
   const hasValue = currentValue.length > 0
   const centeredReadOnlyDisplay = hasValue ? currentValue : (textInputProps.placeholder ?? '')
   const centeredReadOnlyText = renderTextContent(centeredReadOnlyDisplay, {
+    allowFontScaling: textInputProps.allowFontScaling ?? theme.typography.allowFontScaling,
     testID: testID === undefined ? undefined : testID + '-text',
     numberOfLines: 1,
     ellipsizeMode: 'tail',

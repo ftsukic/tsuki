@@ -23,6 +23,22 @@ afterEach(() => {
 describe('single-line TextInput alignment', () => {
   beforeEach(() => setPlatform('ios'))
 
+  it('inherits theme allowFontScaling and keeps per-input overrides', async () => {
+    await render(
+      <TsukiProvider theme={{ typography: { allowFontScaling: false } }}>
+        <Input testID="theme-input" />
+        <Input testID="override-input" allowFontScaling />
+        <SearchBar testID="theme-search" />
+        <SearchBar testID="override-search" allowFontScaling />
+      </TsukiProvider>,
+    )
+
+    expect(screen.getByTestId('theme-input').props.allowFontScaling).toBe(false)
+    expect(screen.getByTestId('override-input').props.allowFontScaling).toBe(true)
+    expect(screen.getByTestId('theme-search').props.allowFontScaling).toBe(false)
+    expect(screen.getByTestId('override-search').props.allowFontScaling).toBe(true)
+  })
+
   it('centers Input and SearchBar text and applies native vertical defaults', async () => {
     await render(
       <>
@@ -32,6 +48,7 @@ describe('single-line TextInput alignment', () => {
     )
 
     for (const field of [screen.getByTestId('input'), screen.getByTestId('search')]) {
+      expect(field.props.allowFontScaling).toBeUndefined()
       expect(field.props.textAlignVertical).toBeUndefined()
       expect(field.props.includeFontPadding).toBeUndefined()
       expect(StyleSheet.flatten(field.props.style)).toMatchObject({

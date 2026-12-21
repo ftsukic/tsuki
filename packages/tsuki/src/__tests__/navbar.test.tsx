@@ -58,6 +58,20 @@ it('renders string titles and ReactNode subtitles with header semantics', async 
   expect(screen.getByTestId('custom-subtitle')).toBeTruthy()
 })
 
+it('keeps Navbar text bounded and bar dimensions fixed under internal scaling', async () => {
+  await render(
+    <TsukiProvider theme={{ typography: { fontScale: 2 } }}>
+      <NavbarThemeProbe />
+      <Navbar testID="scaled-navbar" title="Settings" showBack backText="Return" />
+    </TsukiProvider>,
+  )
+
+  expect(screen.getByTestId('navbar-theme-probe').props.accessibilityLabel).toBe('44:16:#165DFF')
+  expect(styleOf('scaled-navbar-bar').minHeight).toBe(44)
+  expect(screen.getByTestId('scaled-navbar-title-text').props.maxFontSizeMultiplier).toBe(1.2)
+  expect(screen.getByTestId('scaled-navbar-back-text').props.maxFontSizeMultiplier).toBe(1.2)
+})
+
 it('renders an accessible back action, invokes onBack, and uses backText as its label', async () => {
   const onBack = jest.fn()
   const user = userEvent.setup()

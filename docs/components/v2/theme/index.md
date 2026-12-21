@@ -53,7 +53,7 @@ import { Button, ConfigProvider } from '@ftsukic/tsuki'
 
 ## 平台字体与字号缩放
 
-`ThemeConfig.typography` 接受单值或按平台配置的 `fontScale` 与 `fontFamily`。平台键包括 `ios`、`android`、`web`、`harmony` 和 `default`；未配置当前平台时回退到 `default`，再回退到父级主题。默认 `fontScale` 为 `1`，未配置 `fontFamily` 时沿用系统字体。
+`ThemeConfig.typography` 接受单值或按平台配置的 `fontScale` 与 `fontFamily`，并接受可选的 `allowFontScaling`。平台键包括 `ios`、`android`、`web`、`harmony` 和 `default`；未配置当前平台时回退到 `default`，再回退到父级主题。默认 `fontScale` 为 `1`，未配置 `fontFamily` 时沿用系统字体；`allowFontScaling` 默认为 `undefined`，保留 React Native 原生行为。
 
 ```tsx
 <TsukiProvider
@@ -61,6 +61,7 @@ import { Button, ConfigProvider } from '@ftsukic/tsuki'
     typography: {
       fontScale: { ios: 1.1, android: 1, web: 1, harmony: 1, default: 1 },
       fontFamily: { ios: 'My iOS Font', android: 'My Android Font', default: 'My App Font' },
+      allowFontScaling: false,
     },
   }}
 >
@@ -68,7 +69,9 @@ import { Button, ConfigProvider } from '@ftsukic/tsuki'
 </TsukiProvider>
 ```
 
-全局 `fontScale` 按倍率缩放所有组件字号和随字号变化的行高，结果四舍五入到一位小数。`theme.components.<Component>` 中显式提供的字号或行高 token 保留原值，不再重复缩放。`Avatar.fontScale` 默认跟随全局倍率，也可以在 `components.Avatar.fontScale` 单独覆盖。嵌套 `ConfigProvider` 可只改倍率或字体族，其他平台值继续继承。
+全局 `fontScale` 按倍率缩放内容字号和随字号变化的行高，结果四舍五入到一位小数。显式提供的 `theme.components.<Component>` 字号或行高 token 保留原值。为保持界面 chrome 稳定，Avatar 字母、Badge、Navbar 和 BottomBar 的默认文字尺寸、头像尺寸、图标尺寸与 bar 高度不随该倍率变化；Avatar 字母仍可用 `components.Avatar.fontScale` 单独调整。chrome 文案也限制系统字体倍率为 `1.2`。
+
+React Native 的系统字体倍率由 Text 和 TextInput 的 `allowFontScaling` 控制；组件级原生 prop 优先于主题设置。若应用完全使用 Tsuki 的内部字号倍率，请在 Provider 设置 `allowFontScaling: false`，避免再叠加系统倍率；若省略此设置，Text 和输入框继续遵循 React Native 默认行为。嵌套 `ConfigProvider` 可单独覆盖设置，未设置时继承父级。
 
 `Text`、`renderTextContent`、`Input` 和 `SearchBar` 使用解析后的 `fontFamily`；显式原生文字样式优先。宿主可用 `singleLineTextInput` 注入单行输入组件：
 
@@ -130,6 +133,7 @@ type PlatformValue<T> = T | Partial<Record<'ios' | 'android' | 'web' | 'harmony'
 interface ThemeTypographyConfig {
   fontScale?: PlatformValue<number>
   fontFamily?: PlatformValue<string>
+  allowFontScaling?: boolean
 }
 
 interface SingleLineTextInputAdapter {

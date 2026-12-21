@@ -5,9 +5,9 @@
 | Branch | Supported React Native | Version        | npm dist-tag |
 | ------ | ---------------------- | -------------- | ------------ |
 | `0.x`  | 0.82–0.84              | stable `0.x.y` | `latest`     |
-| `main` | 0.86+                  | `1.0.0-beta.N` | `next`       |
+| `main` | 0.86+                  | `1.0.0-beta.N` | `beta`       |
 
-The tag must match `package.json` and belong to the corresponding remote branch. The workflow selects and verifies the npm channel explicitly. Beta releases never update `latest`. Stable 1.x publication requires a separate channel-policy change when 1.x is ready.
+The tag must match `package.json` and belong to the corresponding remote branch. The workflow selects and verifies the npm channel explicitly. Beta releases use the `beta` dist-tag and never update `latest`. Stable 1.x publication requires a separate channel-policy change when 1.x is ready.
 
 On `main`, the published package lives at `packages/tsuki/` and the root workspace package is private. The `0.x` maintenance branch keeps its existing root-package layout and release workflow; keep its release line independent and do not apply the monorepo path move there.
 

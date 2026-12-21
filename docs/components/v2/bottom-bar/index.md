@@ -72,13 +72,15 @@ export function Footer() {
 
 `BottomBarThemeTokens` 可通过 `ConfigProvider` 或 `TsukiProvider` 的 `theme.components.BottomBar` 覆盖。Light / Dark 默认值相同：
 
-| Token               | 默认值 | 说明                                     |
-| ------------------- | ------ | ---------------------------------------- |
-| `height`            | `56`   | 内容槽位最小高度与 Item 最小高度         |
-| `paddingHorizontal` | `12`   | 内容槽位水平内边距                       |
-| `labelFontSize`     | `11`   | 文案字号，随 `typography.fontScale` 缩放 |
-| `labelLineHeight`   | `14`   | 文案行高，随 `typography.fontScale` 缩放 |
-| `iconSize`          | `22`   | 图标区域最小尺寸与标量图标字号           |
+| Token               | 默认值 | 说明                                  |
+| ------------------- | ------ | ------------------------------------- |
+| `height`            | `56`   | 内容槽位最小高度与 Item 最小高度      |
+| `paddingHorizontal` | `12`   | 内容槽位水平内边距                    |
+| `labelFontSize`     | `11`   | 固定的文案字号；可通过此 token 自定义 |
+| `labelLineHeight`   | `14`   | 固定的文案行高；可通过此 token 自定义 |
+| `iconSize`          | `22`   | 图标区域最小尺寸与标量图标字号        |
+
+BottomBar 尺寸与标签字号不随全局内部 `typography.fontScale` 改变。标签和角标文字的系统字体倍率最多为 `1.2`，以保持栏位紧凑且清晰。
 
 ```tsx
 import { ConfigProvider, BottomBar } from '@ftsukic/tsuki'

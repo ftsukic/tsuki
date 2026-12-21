@@ -95,6 +95,6 @@ The root scripts provide the following checks:
 - `pnpm run consumers:tarball` packs the library and validates both independent consumers against that tarball.
 - `pnpm run release:check-package` validates package exports and contents using `npm pack --dry-run`.
 
-The complete quality gate is `.github/workflows/ci.yml`. It also validates Consumer configs, lint, formatting, Playground bundles, and Changeset status. The publish workflow in `.github/workflows/publish.yml` runs only for a version tag, validates its version and release branch ancestry, then publishes `packages/tsuki` through npm Trusted Publishing. On `main`, `docs/releasing.md` defines the beta line and `next` dist-tag. Changeset prerelease mode stays active through beta releases; version generation and publishing are separate release actions.
+The complete quality gate is `.github/workflows/ci.yml`. It also validates Consumer configs, lint, formatting, Playground bundles, and Changeset status. The publish workflow in `.github/workflows/publish.yml` runs only for a version tag, validates its version and release branch ancestry, then publishes `packages/tsuki` through npm Trusted Publishing. On `main`, `docs/releasing.md` defines the beta line and `beta` dist-tag. Changeset prerelease mode stays active through beta releases; version generation and publishing are separate release actions.
 
 A successful static check or bundle export does not prove Android or iOS runtime behavior. Record native launches and interactions separately from build and bundle validation.

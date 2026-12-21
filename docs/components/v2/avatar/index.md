@@ -66,7 +66,7 @@ AvatarGroup 继承 React Native `ViewProps`，并只组合直接传入的 `Avata
 
 ### 主题
 
-通过 `ConfigProvider` 或 `TsukiProvider` 的 `theme.components.Avatar` 覆盖头像尺寸、方形圆角和分组样式 token。`Avatar.fontScale` 默认跟随全局 `typography.fontScale`，也可单独设置；背景和前景默认跟随 semantic theme，因此支持 light / dark scheme。
+通过 `ConfigProvider` 或 `TsukiProvider` 的 `theme.components.Avatar` 覆盖头像尺寸、方形圆角和分组样式 token。头像尺寸和字母默认不随全局 `typography.fontScale` 变化；需要调整字母大小时可单独设置 `Avatar.fontScale`。字母在系统字体倍率下最多放大 `1.2` 倍。背景和前景默认跟随 semantic theme，因此支持 light / dark scheme。
 
 ```tsx
 <ConfigProvider theme={{ components: { Avatar: { sizeMedium: 36, groupOverlap: 12 } } }}>

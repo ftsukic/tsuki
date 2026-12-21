@@ -108,6 +108,21 @@ describe('Avatar', () => {
       backgroundColor: '#3D3D40',
     })
   })
+
+  it('keeps avatar dimensions and generated letters bounded under internal scaling', async () => {
+    await render(
+      <TsukiProvider theme={{ typography: { fontScale: 2 } }}>
+        <Avatar testID="scaled-avatar" size="small" text="A" />
+      </TsukiProvider>,
+    )
+
+    expect(StyleSheet.flatten(screen.getByTestId('scaled-avatar').props.style)).toMatchObject({
+      width: 28,
+      height: 28,
+    })
+    expect(screen.getByText('A').props.maxFontSizeMultiplier).toBe(1.2)
+    expect(StyleSheet.flatten(screen.getByText('A').props.style).fontSize).toBe(12)
+  })
 })
 
 describe('AvatarGroup', () => {

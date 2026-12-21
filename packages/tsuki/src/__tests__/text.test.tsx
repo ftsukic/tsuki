@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native'
 import { createRef } from 'react'
 import type { ComponentRef } from 'react'
 import type { Text as RNText } from 'react-native'
-import { Button, Text, TextClassContext } from '..'
+import { Button, Text, TextClassContext, TsukiProvider, useTsukiTheme } from '..'
 
 it('renders native text and forwards native props and ref', async () => {
   const onPress = jest.fn()
@@ -20,6 +20,7 @@ it('renders native text and forwards native props and ref', async () => {
     ellipsizeMode: 'tail',
     className: 'text-tsuki-foreground text-tsuki-text-body-font-size',
   })
+  expect(text.props.allowFontScaling).toBeUndefined()
   expect(typeof ref.current?.measure).toBe('function')
   fireEvent.press(text)
   expect(onPress).toHaveBeenCalledTimes(1)
@@ -47,6 +48,34 @@ it('lets explicit variant typography override parent context while preserving in
   expect(screen.getByText('Override').props.className).toBe(
     'text-tsuki-text-heading-font-size font-bold text-red-500',
   )
+})
+
+it('uses internally scaled text tokens while preserving explicit styles and native scaling overrides', async () => {
+  let bodyFontSize: number | undefined
+  function CaptureTheme() {
+    bodyFontSize = useTsukiTheme().components.Text.bodyFontSize
+    return null
+  }
+
+  await render(
+    <TsukiProvider theme={{ typography: { fontScale: 1.5, allowFontScaling: false } }}>
+      <CaptureTheme />
+      <Text testID="scaled-text" variant="heading" style={{ fontSize: 18, lineHeight: 22 }}>
+        Scaled
+      </Text>
+      <Text testID="native-override" allowFontScaling>
+        Native override
+      </Text>
+    </TsukiProvider>,
+  )
+
+  expect(bodyFontSize).toBe(24)
+  expect(screen.getByTestId('scaled-text').props).toMatchObject({
+    className: 'text-tsuki-foreground text-tsuki-text-heading-font-size font-bold',
+    allowFontScaling: false,
+    style: { fontSize: 18, lineHeight: 22 },
+  })
+  expect(screen.getByTestId('native-override').props.allowFontScaling).toBe(true)
 })
 
 it('cascades through nested native Text nodes and lets the deepest child override', async () => {

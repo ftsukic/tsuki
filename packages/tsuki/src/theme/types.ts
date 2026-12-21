@@ -17,6 +17,7 @@ export type PlatformValue<T> =
 export interface ThemeTypographyConfig {
   fontScale?: PlatformValue<number>
   fontFamily?: PlatformValue<string>
+  allowFontScaling?: boolean
 }
 
 export interface SingleLineTextInputAdapter {
@@ -447,7 +448,7 @@ export interface ThemeConfig {
 
 export interface ResolvedTheme {
   scheme: ThemeScheme
-  typography: { fontScale: number; fontFamily?: string }
+  typography: { fontScale: number; fontFamily?: string; allowFontScaling?: boolean }
   singleLineTextInput?: SingleLineTextInputAdapter
   semantic: SemanticTokens
   motion: ResolvedMotionConfig

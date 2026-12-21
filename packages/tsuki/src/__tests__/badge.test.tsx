@@ -3,7 +3,7 @@ import { createRef } from 'react'
 import type { ComponentRef } from 'react'
 import { StyleSheet } from 'react-native'
 import type { View } from 'react-native'
-import { Badge, Text } from '..'
+import { Badge, Text, TsukiProvider } from '..'
 
 function styleOf(id: string) {
   return StyleSheet.flatten(screen.getByTestId(id).props.style)
@@ -138,4 +138,17 @@ it('exposes text accessibility for count and custom content', async () => {
   expect(screen.getByRole('text', { name: '7' })).toBeOnTheScreen()
   expect(screen.getByRole('text', { name: 'Unread' })).toBeOnTheScreen()
   expect(screen.getByRole('text', { name: 'Notification' })).toBeOnTheScreen()
+})
+
+it('bounds badge text and preserves the capsule size under internal scaling', async () => {
+  await render(
+    <TsukiProvider theme={{ typography: { fontScale: 2 } }}>
+      <Badge testID="scaled-badge" count={8} />
+    </TsukiProvider>,
+  )
+
+  expect(screen.getByTestId('scaled-badge-indicator').props.className).toContain('h-4')
+  expect(screen.getByTestId('scaled-badge-indicator').props.className).toContain('min-w-4')
+  expect(screen.getByText('8').props.maxFontSizeMultiplier).toBe(1.2)
+  expect(screen.getByText('8').props.className).toContain('text-tsuki-badge-font-size')
 })

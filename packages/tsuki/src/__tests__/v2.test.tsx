@@ -193,6 +193,60 @@ describe('Tsuki v2 theme scopes', () => {
     expect(resolved?.components.Text.headingFontSize).toBe(30)
   })
 
+  it('keeps framework chrome typography and dimensions stable under internal scaling', async () => {
+    let resolved: ResolvedTheme | undefined
+    function CaptureTypography() {
+      resolved = useTsukiTheme()
+      return null
+    }
+
+    await render(
+      <TsukiProvider theme={{ typography: { fontScale: 2 } }}>
+        <CaptureTypography />
+      </TsukiProvider>,
+    )
+
+    expect(resolved?.components.Text.bodyFontSize).toBe(32)
+    expect(resolved?.components.Avatar).toMatchObject({ sizeMedium: 36, fontScale: 1 })
+    expect(resolved?.components.Badge.fontSize).toBe(10)
+    expect(resolved?.components.Navbar).toMatchObject({
+      height: 44,
+      titleFontSize: 16,
+      iconSize: 16,
+    })
+    expect(resolved?.components.BottomBar).toMatchObject({
+      height: 56,
+      labelFontSize: 11,
+      labelLineHeight: 14,
+      iconSize: 22,
+    })
+  })
+
+  it('inherits and overrides allowFontScaling across theme scopes', async () => {
+    const resolved: (boolean | undefined)[] = []
+    function CaptureTypography() {
+      resolved.push(useTsukiTheme().typography.allowFontScaling)
+      return null
+    }
+
+    await render(
+      <TsukiProvider theme={{ typography: { allowFontScaling: false } }}>
+        <CaptureTypography />
+        <ConfigProvider theme={{ typography: { fontScale: 1.25 } }}>
+          <CaptureTypography />
+        </ConfigProvider>
+        <ConfigProvider theme={{ typography: { allowFontScaling: true } }}>
+          <CaptureTypography />
+        </ConfigProvider>
+        <ConfigProvider theme={{ inherit: false }}>
+          <CaptureTypography />
+        </ConfigProvider>
+      </TsukiProvider>,
+    )
+
+    expect(resolved).toEqual([false, false, true, undefined])
+  })
+
   it('falls back to the inherited typography scale for invalid fontScale values', async () => {
     const resolved: ResolvedTheme[] = []
     function CaptureTypography() {

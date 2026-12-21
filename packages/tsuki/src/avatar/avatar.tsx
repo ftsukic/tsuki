@@ -4,7 +4,7 @@ import { Image, View } from 'react-native'
 import type { ImageSourcePropType, ViewProps } from 'react-native'
 import { cn } from '../style/cn'
 import { semanticClassName } from '../style/semantic'
-import { renderTextContent } from '../text/render-text'
+import { CHROME_MAX_FONT_SIZE_MULTIPLIER, renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme/theme'
 import type { AvatarGroupProps, AvatarProps, AvatarSource, AvatarStyles, AvatarSize } from './types'
 import { resolveAvatarRadius, resolveAvatarSize } from './style'
@@ -33,6 +33,7 @@ function renderContent(
       const characterCount = Array.from(String(text)).length
       return {
         className: textClassName,
+        maxFontSizeMultiplier: CHROME_MAX_FONT_SIZE_MULTIPLIER,
         numberOfLines: 1,
         style: [
           {

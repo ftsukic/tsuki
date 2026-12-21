@@ -2,7 +2,7 @@ import { Children, createElement, forwardRef, useState } from 'react'
 import type { ComponentRef, RefAttributes } from 'react'
 import { View } from 'react-native'
 import type { LayoutChangeEvent, ViewProps } from 'react-native'
-import { renderTextContent } from '../text/render-text'
+import { CHROME_MAX_FONT_SIZE_MULTIPLIER, renderTextContent } from '../text/render-text'
 import { semanticClassName } from '../style/semantic'
 import { useTsukiTheme } from '../theme/theme'
 import {
@@ -94,6 +94,7 @@ export const Badge = forwardRef<ComponentRef<typeof View>, BadgeProps>(function 
           : renderTextContent(displayValue, {
               accessible: false,
               className: contentClassName,
+              maxFontSizeMultiplier: CHROME_MAX_FONT_SIZE_MULTIPLIER,
               style: theme.typography.fontFamily
                 ? [{ fontFamily: theme.typography.fontFamily }, styles?.content]
                 : styles?.content,

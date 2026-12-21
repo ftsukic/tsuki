@@ -3,7 +3,7 @@ import type { ComponentRef, ReactNode, RefAttributes } from 'react'
 import { Pressable, View } from 'react-native'
 import type { GestureResponderEvent, PressableProps, TextStyle, ViewProps } from 'react-native'
 import { semanticClassName } from '../style/semantic'
-import { renderTextContent } from '../text/render-text'
+import { CHROME_MAX_FONT_SIZE_MULTIPLIER, renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme/theme'
 import { BOTTOM_BAR_ITEM_CLASS_NAMES, getBottomBarItemColor, resolveBottomBarBadge } from './style'
 import type { BottomBarItemProps } from './types'
@@ -140,7 +140,10 @@ export const BottomBarItem = forwardRef<ComponentRef<typeof Pressable>, BottomBa
             style: [badgeDefaultStyle, styles?.badge],
           } as ViewProps & { className?: string },
           badgeModel.kind === 'text'
-            ? renderTextContent(badgeModel.text, { style: badgeTextStyle })
+            ? renderTextContent(badgeModel.text, {
+                maxFontSizeMultiplier: CHROME_MAX_FONT_SIZE_MULTIPLIER,
+                style: badgeTextStyle,
+              })
             : null,
         )
       : null
@@ -164,14 +167,22 @@ export const BottomBarItem = forwardRef<ComponentRef<typeof Pressable>, BottomBa
                 styles?.icon,
               ],
             } as ViewProps & { className?: string },
-            hasIcon ? renderTextContent(resolvedIcon, { style: iconTextStyle }) : null,
+            hasIcon
+              ? renderTextContent(resolvedIcon, {
+                  maxFontSizeMultiplier: CHROME_MAX_FONT_SIZE_MULTIPLIER,
+                  style: iconTextStyle,
+                })
+              : null,
             badgeNode,
           )
         : null
     const hasLabel = isRenderable(label)
     const labelNode = hasLabel
       ? renderTextContent(label, {
+          maxFontSizeMultiplier: CHROME_MAX_FONT_SIZE_MULTIPLIER,
           className: labelClassName,
+          ellipsizeMode: 'tail',
+          numberOfLines: 1,
           style: [
             {
               color: resolvedColor,

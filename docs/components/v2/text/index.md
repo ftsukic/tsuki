@@ -53,7 +53,7 @@ Text 会将合并后的类名提供给后代。省略 `variant` 时，类名按 
 
 ## 主题定制
 
-默认文字颜色来自 `semantic.colorForeground`，`caption` 使用 `semantic.colorMuted`。`TextThemeTokens` 的默认字号为 `body: 16`、`bodySm: 14`、`label: 14`、`caption: 12`、`title: 20`、`heading: 24`；可通过 `components.Text` 定制，全局 `typography.fontScale` 会按倍率缩放它们。解析后的平台字体族会作用于 Text，显式传入的 `style.fontFamily` 优先。可通过 `TsukiProvider` 或 `ConfigProvider` 修改语义 token，也可使用 `text-tsuki-primary` 等语义 NativeWind 类。
+默认文字颜色来自 `semantic.colorForeground`，`caption` 使用 `semantic.colorMuted`。`TextThemeTokens` 的默认字号为 `body: 16`、`bodySm: 14`、`label: 14`、`caption: 12`、`title: 20`、`heading: 24`；可通过 `components.Text` 定制，全局 `typography.fontScale` 会按倍率缩放它们。解析后的平台字体族会作用于 Text，显式传入的 `style.fontFamily` 优先。`allowFontScaling` 控制 React Native 系统字体倍率，默认继承原生行为；使用纯内部字号倍率时可在 Provider 设为 `false`。
 
 ## 无障碍
 

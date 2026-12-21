@@ -337,15 +337,15 @@ describe('BottomBar', () => {
     expect(resolved?.components.BottomBar).toMatchObject({
       height: 64,
       paddingHorizontal: 16,
-      labelFontSize: 16.5,
-      labelLineHeight: 21,
+      labelFontSize: 11,
+      labelLineHeight: 14,
       iconSize: 22,
     })
     expect(serializeTheme(resolved!)).toMatchObject({
       '--tsuki-bottombar-height': '64px',
       '--tsuki-bottombar-padding-horizontal': '16px',
-      '--tsuki-bottombar-label-font-size': '16.5px',
-      '--tsuki-bottombar-label-line-height': '21px',
+      '--tsuki-bottombar-label-font-size': '11px',
+      '--tsuki-bottombar-label-line-height': '14px',
       '--tsuki-bottombar-icon-size': '22px',
     })
     expect(flatten(screen.getByTestId('bar-content').props.style)).toMatchObject({
@@ -354,11 +354,13 @@ describe('BottomBar', () => {
     })
     expect(flatten(screen.getByTestId('item').props.style).minHeight).toBe(64)
     expect(flatten(screen.getByText('Themed').props.style)).toMatchObject({
-      fontSize: 16.5,
-      lineHeight: 21,
+      fontSize: 11,
+      lineHeight: 14,
       fontFamily: 'Example Sans',
       color: '#3C7EFF',
     })
+    expect(screen.getByText('Themed').props.maxFontSizeMultiplier).toBe(1.2)
+    expect(screen.getByText('Themed').props.numberOfLines).toBe(1)
     expect(flatten(screen.getByText('⌂').props.style)).toMatchObject({
       fontSize: 22,
       lineHeight: 22,

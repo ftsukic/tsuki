@@ -4,6 +4,8 @@ import { Text } from './text'
 
 type TextProps = ComponentProps<typeof Text>
 
+export const CHROME_MAX_FONT_SIZE_MULTIPLIER = 1.2
+
 function primitiveText(value: ReactNode): string[] | undefined {
   if (typeof value === 'string' || typeof value === 'number' || typeof value === 'bigint') {
     return [String(value)]
