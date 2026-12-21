@@ -76,7 +76,7 @@ describe('Tsuki v2 theme scopes', () => {
     await render(
       <TsukiProvider
         scheme="light"
-        theme={{ components: { Button: { pressFeedback: 'overlay' } } }}
+        theme={{ components: { Button: { loadingType: 'spinner', pressFeedback: 'overlay' } } }}
       >
         <CaptureTheme />
       </TsukiProvider>,
@@ -84,6 +84,7 @@ describe('Tsuki v2 theme scopes', () => {
 
     const variables = serializeTheme(theme!)
     expect(theme?.components.Button.pressFeedback).toBe('overlay')
+    expect(theme?.components.Button.loadingType).toBe('spinner')
     expect(variables).toMatchObject({
       '--tsuki-color-primary': '#165DFF',
       '--tsuki-color-fill': '#F2F3F5',
@@ -97,6 +98,7 @@ describe('Tsuki v2 theme scopes', () => {
       '--tsuki-radio-dot-size': '10px',
     })
     expect(variables).not.toHaveProperty('--tsuki-button-press-feedback')
+    expect(variables).not.toHaveProperty('--tsuki-button-loading-type')
   })
 
   it('keeps component font token defaults on their original baseline', async () => {

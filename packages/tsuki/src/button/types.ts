@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { PressableProps, StyleProp, TextStyle, ViewStyle } from 'react-native'
+import type { LoadingType } from '../loading/types'
 import type { ClassNames } from '../types'
 
 export type ButtonVariant = 'solid' | 'secondary' | 'outlined' | 'ghost' | 'link'
@@ -23,6 +24,7 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style' |
   shape?: ButtonShape
   pressFeedback?: ButtonPressFeedback
   loading?: boolean
+  loadingType?: LoadingType
   className?: string
   classNames?: ButtonClassNames
   style?: StyleProp<ViewStyle>

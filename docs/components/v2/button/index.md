@@ -44,6 +44,7 @@ import { Button, Icon } from '@ftsukic/tsuki'
 | `pressFeedback` | `ButtonPressFeedback` | Provider 配置；否则 `'scale'`，链接变体为 `'opacity'` | 按压反馈：缩放、透明度、覆盖层或无反馈。单个 Button 属性优先于 Provider 配置；缩放比例为 `0.98`，并遵循主题 Motion 配置。 |
 | `onPress` | `PressableProps['onPress']` | — | 继承的按压回调；其他 Pressable 回调和无障碍属性也会传递。 |
 | `loading` | `boolean` | `false` | 显示主题色活动指示器并阻止按压；加载指示器会替换 `icon`，但保留按钮文字，并设置无障碍 busy 状态。 |
+| `loadingType` | `LoadingType` | Provider 配置；否则 `'circular'` | 加载指示器类型：`'circular'` 或 `'spinner'`。单个 Button 属性优先于 `theme.components.Button.loadingType`。 |
 | `disabled` | `boolean` | `false` | 阻止按压并设置无障碍 disabled 状态。与 `loading` 同时启用时也保持禁用。 |
 | `hitSlop` | `PressableProps['hitSlop']` | 链接变体默认四边各 `8` | 继承的触摸扩展区域。显式传值优先于链接变体默认值。 |
 | `className` | `string` | — | 根 Pressable 的 NativeWind 类名。 |
@@ -65,6 +66,7 @@ import { Button, Icon } from '@ftsukic/tsuki'
 | `height` | `44` | `--tsuki-button-height`，中等尺寸及相关语义类使用的高度。 |
 | `disabledOpacity` | `0.4` | `--tsuki-button-disabled-opacity`，禁用或加载状态的不透明度。 |
 | `pressFeedback` | 未设置 | Button 默认按压反馈模式；未设置时按 Button 变体选择。该运行时配置不会序列化为 CSS 变量。 |
+| `loadingType` | `'circular'` | Button 加载指示器类型，可设为 `'circular'` 或 `'spinner'`；单个 Button 的 `loadingType` 属性优先。该运行时配置不会序列化为 CSS 变量。 |
 | `contentFontSizeSmall` | `14` | 小尺寸按钮文字字号。 |
 | `contentFontSize` | `14` | 中尺寸及默认按钮文字字号。 |
 | `contentFontSizeLarge` | `14` | 大尺寸按钮文字字号。 |

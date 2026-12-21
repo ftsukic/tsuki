@@ -1,5 +1,11 @@
 # @ftsukic/tsuki
 
+## 1.0.0-beta.11
+
+### Patch Changes
+
+- Allow Button loading indicator type to be configured by prop or theme.
+
 ## 1.0.0-beta.10
 
 ### Major Changes

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react-native'
-import { ActivityIndicator, StyleSheet } from 'react-native'
+import { StyleSheet } from 'react-native'
 import { Button, TsukiProvider } from '..'
 
 function findProgressBars(view: Awaited<ReturnType<typeof render>>) {
@@ -18,13 +18,7 @@ function spinnerColors(progressBar: ReturnType<typeof findProgressBars>[number])
   return progressBar
     .queryAll((instance) => StyleSheet.flatten(instance.props.style)?.backgroundColor != null)
     .map((instance) => StyleSheet.flatten(instance.props.style)?.backgroundColor)
-}
-
-function isActivityIndicator(instance: { type: unknown }) {
-  return (
-    instance.type === ActivityIndicator ||
-    (typeof instance.type === 'string' && instance.type.toLowerCase().includes('activityindicator'))
-  )
+    .filter((color) => color !== 'transparent')
 }
 
 it('renders the secondary fill variant with foreground content and loading colors', async () => {
@@ -32,7 +26,7 @@ it('renders the secondary fill variant with foreground content and loading color
     <TsukiProvider scheme="dark">
       <>
         <Button variant="secondary">Secondary</Button>
-        <Button variant="secondary" loading>
+        <Button variant="secondary" loading loadingType="spinner">
           Loading secondary
         </Button>
         <Button variant="secondary" disabled>
@@ -57,23 +51,52 @@ it('renders the secondary fill variant with foreground content and loading color
   })
   expect(spinnerSize(progressBars[0])).toBe(20)
   expect(new Set(spinnerColors(progressBars[0]))).toEqual(new Set(['#F2F3F5']))
-  expect(view.root?.queryAll(isActivityIndicator)).toHaveLength(0)
   expect(loading.props.accessibilityState).toMatchObject({ busy: true, disabled: true })
 
   const disabled = screen.getByRole('button', { name: 'Unavailable secondary', disabled: true })
   expect(disabled.props.className).toContain('opacity-tsuki-button-disabled-opacity')
 })
 
-it('sizes Button loading spinners for each button size and uses the matching content color', async () => {
+it('uses a circular loading indicator by default', async () => {
   const view = await render(
+    <Button loading testID="default-loading">
+      Loading
+    </Button>,
+  )
+
+  expect(spinnerColors(findProgressBars(view)[0])).toHaveLength(0)
+})
+
+it('uses the Button theme loading type unless a prop overrides it', async () => {
+  const view = await render(
+    <TsukiProvider theme={{ components: { Button: { loadingType: 'spinner' } } }}>
+      <>
+        <Button loading testID="theme-loading">
+          Theme loading
+        </Button>
+        <Button loading loadingType="circular" testID="explicit-loading">
+          Explicit loading
+        </Button>
+      </>
+    </TsukiProvider>,
+  )
+
+  const progressBars = findProgressBars(view)
+  expect(progressBars).toHaveLength(2)
+  expect(spinnerColors(progressBars[0])).not.toHaveLength(0)
+  expect(spinnerColors(progressBars[1])).toHaveLength(0)
+})
+
+it('sizes Button loading spinners for each button size and uses the matching content color', async () => {
+  await render(
     <>
-      <Button loading size="small" variant="secondary" testID="small-loading">
+      <Button loading loadingType="spinner" size="small" variant="secondary" testID="small-loading">
         Small
       </Button>
-      <Button loading size="medium" variant="solid" testID="medium-loading">
+      <Button loading loadingType="spinner" size="medium" variant="solid" testID="medium-loading">
         Medium
       </Button>
-      <Button loading size="large" variant="link" testID="large-loading">
+      <Button loading loadingType="spinner" size="large" variant="link" testID="large-loading">
         Large
       </Button>
     </>,
@@ -91,5 +114,4 @@ it('sizes Button loading spinners for each button size and uses the matching con
     new Set(['#ffffff']),
     new Set(['#165DFF']),
   ])
-  expect(view.root?.queryAll(isActivityIndicator)).toHaveLength(0)
 })

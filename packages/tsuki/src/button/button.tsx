@@ -88,6 +88,7 @@ export const Button = forwardRef<ComponentRef<typeof Pressable>, ButtonProps>(fu
     shape = 'default',
     pressFeedback,
     loading = false,
+    loadingType,
     disabled = false,
     className,
     classNames,
@@ -109,6 +110,7 @@ export const Button = forwardRef<ComponentRef<typeof Pressable>, ButtonProps>(fu
   const resolvedPressFeedback =
     pressFeedback ??
     (variant === 'link' ? 'opacity' : (theme.components.Button.pressFeedback ?? 'scale'))
+  const resolvedLoadingType = loadingType ?? theme.components.Button.loadingType ?? 'circular'
   const resolvedHitSlop = hitSlop ?? (variant === 'link' ? LINK_HIT_SLOP : undefined)
   const rootClassName = semanticClassName(
     classNames,
@@ -161,7 +163,7 @@ export const Button = forwardRef<ComponentRef<typeof Pressable>, ButtonProps>(fu
         pointerEvents: 'none',
         size: indicatorSize,
         style: styles?.icon,
-        type: 'spinner',
+        type: resolvedLoadingType,
       })
     : icon != null && icon !== false
       ? createElement(View, iconContainerProps, icon)
