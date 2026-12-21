@@ -553,18 +553,3 @@ export type {
   TypedFormSchema,
   UseSchemaFormOptions,
 } from './form'
-
-// Legacy beta.1 compatibility surface. These exports are additive only and
-// should not be used by new code.
-/** @deprecated Use `useTsukiTheme()` instead. */
-export { useToken } from './theme'
-/** @deprecated Use `ResolvedTheme` instead. */
-export type { LegacyToken, LegacyTokenValue } from './theme'
-/** @deprecated Use `View` layout styles instead. */
-export { Flex } from './flex'
-/** @deprecated Use `View` layout styles instead. */
-export type { FlexProps } from './flex'
-/** @deprecated Import `Pressable` from `react-native` instead. */
-export { Pressable } from './legacy-pressable'
-/** @deprecated Import `PressableProps` from `react-native` instead. */
-export type { PressableProps } from './legacy-pressable'

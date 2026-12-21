@@ -114,7 +114,7 @@ slide 使用测量到的自身宽高；测量前使用视口作为初始移出�
 
 Token、语义 Preset、数值驱动、测量和手势 resolver 均为 internal。Popup / Dialog / ActionSheet / Overlay / Notify 复用浮层能力；Toast、Switch、Checkbox、Radio、Collapse、Loading、Skeleton、SwipeCell、Dropdown、Tabs、Segmented 已接入 Motion。Button 通过现有 Pressable 接入策略；不改变默认的背景或遮罩反馈。
 
-`Collapse` 保留现有折叠组 API，不另设同名的 visible Primitive。Popover 接入策略但仍由外部库管理定位及 RN Animated；Progress、FloatingPanel 等复杂旧驱动留待后续迁移。未迁移组件通过 useToken 获得统一关闭和 Reduced Motion 状态；其既有时长暂不应用 durationScale。
+`Collapse` 保留现有折叠组 API，不另设同名的 visible Primitive。Popover 接入策略但仍由外部库管理定位及 RN Animated；Progress、FloatingPanel 等复杂旧驱动留待后续迁移。未迁移组件通过主题上下文读取统一的动效开关和 Reduced Motion 状态；其既有时长暂不应用 durationScale。
 
 ### Motion Hook
 

@@ -47,7 +47,7 @@ Badge 继承 React Native `ViewProps`，但由组件管理 `children` 和 `style
 <Badge content={10} />
 ```
 
-standalone 不使用 `absolute` 定位，`position` 不会制造额外位移；它可以直接和 Flex、Cell 或业务容器组合。包裹 children 时，Badge 才会使用 absolute 定位，并根据 indicator 的实际宽高在四个角居中。
+standalone 不使用 `absolute` 定位，`position` 不会制造额外位移；它可以直接和 View、Cell 或业务容器组合。包裹 children 时，Badge 才会使用 absolute 定位，并根据 indicator 的实际宽高在四个角居中。
 
 数字为单字符时接近 16×16 圆形；两位及以上数字（包括 `99+`）按内容形成胶囊。`dot` 的默认尺寸为 8×8。
 

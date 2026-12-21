@@ -1,5 +1,7 @@
 # Theme
 
+> 本页记录 Tsuki 1.x 历史 API。Tsuki v2 已移除 beta.1 的 `useToken` 兼容导出；v2 新代码请使用 `useTsukiTheme()`。
+
 ## 介绍
 
 Theme 使用 `SeedToken → MappingAlgorithm → MapToken → AliasToken` 四层模型，输出适合 React Native 的绝对行高、毫秒动画和 Vant 移动端间距。组件自己的尺寸和视觉语义仍由 Component Token 派生。
@@ -42,7 +44,7 @@ export function App() {
 | `borderRadiusXS / borderRadiusSM / borderRadius / borderRadiusLG`     | `1 / 2 / 4 / 8`      |
 | `motionDurationFast / Mid / Slow`                                     | `100 / 200 / 300` ms |
 
-公开 API：
+Tsuki 1.x 公开 API（历史）：
 
 ```text
 useToken();

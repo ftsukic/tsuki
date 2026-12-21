@@ -1,5 +1,7 @@
 # Flex 弹性布局
 
+> 本页记录 Tsuki 1.x 历史 API。Tsuki v2 已移除 beta.1 的 `Flex` 兼容导出；v2 新代码可使用 React Native `View` 的 Flexbox 样式或 `Space`。
+
 ## 介绍
 
 Flex 是对 React Native `View` Flexbox 的薄封装，直接使用原生 `gap`，适合一般的行列布局。

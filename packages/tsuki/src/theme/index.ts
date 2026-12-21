@@ -4,8 +4,6 @@ export { serializeTheme } from './serialize-theme'
 export { TsukiProvider } from './tsuki-provider'
 export type { TsukiProviderProps } from './tsuki-provider'
 export { useTsukiTheme } from './theme'
-export { useToken } from './useToken'
-export type { LegacyToken, LegacyTokenValue } from './useToken'
 export type {
   AvatarThemeTokens,
   ActionSheetThemeTokens,

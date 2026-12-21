@@ -1,12 +1,5 @@
 {
-  "categories": [
-    "基础组件",
-    "布局组件",
-    "表单组件",
-    "展示组件",
-    "导航组件",
-    "反馈与浮层"
-  ],
+  "categories": ["基础组件", "布局组件", "表单组件", "展示组件", "导航组件", "反馈与浮层"],
   "entries": [
     {
       "id": "button-v2",
@@ -117,16 +110,6 @@
       "category": "布局组件",
       "order": 5,
       "fixturePath": "packages/tsuki/src/collapse/__fixtures__/overview.tsx"
-    },
-    {
-      "id": "flex-v2",
-      "component": "flex",
-      "title": "Flex 弹性布局",
-      "description": "兼容旧版的弹性布局组件，支持方向、间距和对齐。",
-      "version": "v2",
-      "category": "布局组件",
-      "order": 6,
-      "fixturePath": "packages/tsuki/src/flex/__fixtures__/overview.tsx"
     },
     {
       "id": "field-v2",

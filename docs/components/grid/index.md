@@ -35,7 +35,7 @@ import { Grid, Icon } from '@ftsukic/tsuki'
 | style | `StyleProp<ViewStyle>` | — | Grid 对外根 View 样式，不会被内部 gutter 算法覆盖。 |
 | 其他 ViewProps | `ViewProps` | — | 例如 `testID`、`accessibilityLabel` 和 `onLayout`。 |
 
-Grid 的内部布局容器和 item wrapper 自己处理 gutter，不依赖 Layout、Flex 或 Space。gutter 不通过原生 `gap` 叠加在列宽之外，因此不会因为 `columnNum` 和间距同时存在而溢出。
+Grid 的内部布局容器和 item wrapper 自己处理 gutter。gutter 不通过原生 `gap` 叠加在列宽之外，因此不会因为 `columnNum` 和间距同时存在而溢出。
 
 ### Grid.Item
 

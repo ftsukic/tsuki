@@ -47,7 +47,7 @@ Row 只为直接的 `Col` 子项分配横向 gutter。首次布局前按 `offset
 
 横向 gutter 保留在 Col 根节点的 padding 中；使用 `styles.content` 设置内容背景和边框，可让相邻内容区域之间形成 gutter，行首尾不增加额外 gutter。`justify`、`offset` 或自定义 margin 产生的空隙会额外叠加。嵌套 Row 的间距相互隔离。
 
-`Row` 不支持 `gap`；需要基于原生 `gap` 的一般 Flexbox 布局时使用 `Flex` 或 `Space`。
+`Row` 不支持 `gap`；需要基于原生 `gap` 的一般 Flexbox 布局时使用 `Space`，或给 React Native `View` 设置 `gap`。
 
 ### Col
 
