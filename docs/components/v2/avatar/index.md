@@ -37,6 +37,7 @@ Avatar 继承 React Native `ViewProps`，但由组件管理 `children`、`style`
 | color | `ColorValue` | theme `colorForeground` | 文本前景色 |
 | alt | `string` | — | 图片替代文本，也作为默认 accessibility label |
 | bordered | `boolean` | `false` | 显示细边框 |
+| renderImage | `(props: AvatarImageRenderProps) => ReactNode` | — | 自定义图片渲染器；未设置时使用 React Native `Image` |
 | onError | `ImageProps['onError']` | — | 图片失败时收到原生错误事件；组件随后显示 fallback、icon、text 或 children |
 | style | `StyleProp<ViewStyle>` | — | root View 样式，优先于默认样式和 `styles.root` |
 | styles | `AvatarStyles` | — | `root`、`image`、`content`、`icon`、`text`、`fallback` 语义 slot 样式 |
@@ -45,6 +46,27 @@ Avatar 继承 React Native `ViewProps`，但由组件管理 `children`、`style`
 | 其他 ViewProps | React Native `ViewProps` | — | 例如 `testID`、`onLayout`、`accessible`、`accessibilityRole` 和 `accessibilityLabel` |
 
 内容顺序为：可用图片、fallback、icon、text、children。默认 root 使用 `accessibilityRole="image"` 和 `accessible={true}`；显式 `accessibilityLabel` 优先于 `alt`。
+
+需要 `expo-image` 时，可通过 `renderImage` 注入图片组件。Avatar 会提供归一化的 `source`、`resizeMode`、图片 slot 的 `style` 和 `className`、`accessibilityLabel` 及错误回调；Tsuki 不依赖图片库。
+
+```tsx
+import { Image } from 'expo-image'
+
+;<Avatar
+  src="https://example.com/alice.png"
+  alt="Alice"
+  renderImage={({ source, style, className, accessibilityLabel, onError }) => (
+    <Image
+      source={source}
+      contentFit="cover"
+      style={style}
+      className={className}
+      accessibilityLabel={accessibilityLabel}
+      onError={onError}
+    />
+  )}
+/>
+```
 
 ### AvatarGroup
 

@@ -6,7 +6,14 @@ import { cn } from '../style/cn'
 import { semanticClassName } from '../style/semantic'
 import { CHROME_MAX_FONT_SIZE_MULTIPLIER, renderTextContent } from '../text/render-text'
 import { useTsukiTheme } from '../theme/theme'
-import type { AvatarGroupProps, AvatarProps, AvatarSource, AvatarStyles, AvatarSize } from './types'
+import type {
+  AvatarGroupProps,
+  AvatarImageRenderProps,
+  AvatarProps,
+  AvatarSource,
+  AvatarStyles,
+  AvatarSize,
+} from './types'
 import { resolveAvatarRadius, resolveAvatarSize } from './style'
 
 function normalizeSource(source: AvatarSource): ImageSourcePropType {
@@ -77,6 +84,7 @@ export const Avatar = forwardRef<ComponentRef<typeof View>, AvatarProps>(functio
     classNames,
     style,
     styles,
+    renderImage,
     onError,
     accessibilityLabel,
     accessibilityRole,
@@ -121,17 +129,26 @@ export const Avatar = forwardRef<ComponentRef<typeof View>, AvatarProps>(functio
     if (resolvedSource !== undefined) setFailedImage(resolvedSource)
     onError?.(event)
   }
-  const image =
+  const imageRenderProps: AvatarImageRenderProps | undefined =
     imageSource !== undefined && !imageFailed
-      ? createElement(Image, {
+      ? {
           source: imageSource,
           resizeMode: 'cover',
           onError: handleError,
           accessibilityLabel: alt,
           className: semanticClassName(classNames, 'image'),
           style: [{ width: '100%', height: '100%' }, styles?.image],
-        } as ComponentProps<typeof Image> & { className?: string })
-      : null
+        }
+      : undefined
+  const image =
+    imageRenderProps === undefined
+      ? null
+      : renderImage
+        ? renderImage(imageRenderProps)
+        : createElement(
+            Image,
+            imageRenderProps as ComponentProps<typeof Image> & { className?: string },
+          )
   const content =
     image !== null
       ? image

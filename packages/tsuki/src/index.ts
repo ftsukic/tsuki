@@ -25,6 +25,7 @@ export type {
   AvatarGroupStyles,
   AvatarGroupStyleSlot,
   AvatarImageErrorEvent,
+  AvatarImageRenderProps,
   AvatarProps,
   AvatarShape,
   AvatarSize,

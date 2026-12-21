@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react-native'
 import { StyleSheet, Text } from 'react-native'
 import type { JsonElement, JsonNode } from 'test-renderer'
+import type { AvatarImageRenderProps } from '../avatar'
 import { Avatar, AvatarGroup, TsukiProvider } from '..'
 
 function findNode(node: JsonNode | null, type: string): JsonElement | undefined {
@@ -39,6 +40,71 @@ describe('Avatar', () => {
     })
     expect(screen.getByRole('image', { name: 'Alice' })).toBeTruthy()
     expect(screen.getByTestId('custom').props.accessibilityRole).toBe('image')
+  })
+
+  it('renders the React Native Image by default with normalized source and image styles', async () => {
+    const view = await render(
+      <Avatar
+        alt="Alice"
+        src="https://example.com/a.png"
+        styles={{ image: { opacity: 0.7 } }}
+        classNames={{ image: 'rounded-full' }}
+      />,
+    )
+
+    const image = findNode(view.toJSON(), 'Image')
+    expect(image?.props.source).toEqual({ uri: 'https://example.com/a.png' })
+    expect(image?.props.resizeMode).toBe('cover')
+    expect(image?.props.accessibilityLabel).toBe('Alice')
+    expect(image?.props.className).toContain('rounded-full')
+    expect(StyleSheet.flatten(image?.props.style)).toMatchObject({
+      width: '100%',
+      height: '100%',
+      opacity: 0.7,
+    })
+    expect(typeof image?.props.onError).toBe('function')
+  })
+
+  it('passes normalized image props to renderImage and shows fallback after an image error', async () => {
+    const onError = jest.fn()
+    let receivedProps: AvatarImageRenderProps | undefined
+    const renderImage = jest.fn((props: AvatarImageRenderProps) => {
+      receivedProps = props
+      return <Text testID="custom-image">Custom image</Text>
+    })
+    await render(
+      <AvatarGroup>
+        <Avatar
+          alt="Alice"
+          src="https://example.com/a.png"
+          onError={onError}
+          fallback="Guest"
+          styles={{ image: { opacity: 0.7 } }}
+          classNames={{ image: 'rounded-full' }}
+          renderImage={renderImage}
+        />
+      </AvatarGroup>,
+    )
+
+    expect(screen.getByTestId('custom-image')).toBeTruthy()
+    const props = receivedProps
+    if (!props) throw new Error('renderImage was not called')
+    expect(props.source).toEqual({ uri: 'https://example.com/a.png' })
+    expect(props.resizeMode).toBe('cover')
+    expect(props.accessibilityLabel).toBe('Alice')
+    expect(props.className).toContain('rounded-full')
+    expect(StyleSheet.flatten(props.style)).toMatchObject({
+      width: '100%',
+      height: '100%',
+      opacity: 0.7,
+    })
+
+    await act(async () =>
+      props.onError({ nativeEvent: { error: 'failed' } } as Parameters<typeof props.onError>[0]),
+    )
+    expect(onError).toHaveBeenCalledTimes(1)
+    expect(screen.queryByTestId('custom-image')).toBeNull()
+    expect(screen.getByText('Guest')).toBeTruthy()
   })
 
   it('calls onError and shows custom fallback after an image error', async () => {

@@ -15,6 +15,15 @@ import type { ClassNames } from '../types'
 export type AvatarShape = 'circle' | 'square'
 export type AvatarSize = 'ultraSmall' | 'small' | 'medium' | 'large' | 'huge' | number
 export type AvatarSource = ImageSourcePropType | string
+export interface AvatarImageRenderProps {
+  source: ImageSourcePropType
+  resizeMode: NonNullable<ImageProps['resizeMode']>
+  style: StyleProp<ImageStyle>
+  className?: string
+  accessibilityLabel?: ImageProps['accessibilityLabel']
+  onError: NonNullable<ImageProps['onError']>
+}
+
 export type AvatarStyleSlot = 'root' | 'image' | 'content' | 'icon' | 'text' | 'fallback'
 export type AvatarGroupStyleSlot = 'root' | 'item' | 'extra' | 'extraAvatar' | 'extraText'
 
@@ -48,6 +57,7 @@ export interface AvatarProps extends Omit<ViewProps, 'children' | 'style'> {
   classNames?: AvatarClassNames
   style?: StyleProp<ViewStyle>
   styles?: AvatarStyles
+  renderImage?: (props: AvatarImageRenderProps) => ReactNode
   onError?: ImageProps['onError']
 }
 
