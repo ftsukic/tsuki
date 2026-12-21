@@ -1,5 +1,11 @@
 # @ftsukic/tsuki
 
+## 1.0.0-beta.10
+
+### Major Changes
+
+- Remove the deprecated beta.1 compatibility exports: `useToken`, `Flex`, `Pressable`, `SwipeCell`, and `SwipeCellGroup`.
+
 ## 1.0.0-beta.9
 
 ### Patch Changes
