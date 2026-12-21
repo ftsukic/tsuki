@@ -490,6 +490,16 @@
       "category": "反馈与浮层",
       "order": 11,
       "fixturePath": "packages/tsuki/src/portal/__fixtures__/overview.tsx"
+    },
+    {
+      "id": "message-v2",
+      "component": "message",
+      "title": "Message 消息提示",
+      "description": "展示顶部消息的五种语义状态与安全区偏移。",
+      "version": "v2",
+      "category": "反馈与浮层",
+      "order": 12,
+      "fixturePath": "packages/tsuki/src/message/__fixtures__/overview.tsx"
     }
   ]
 }

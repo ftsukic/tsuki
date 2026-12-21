@@ -23,6 +23,7 @@ export interface SwitchTrackProps {
   geometry: SwitchGeometry
   inactiveThumbColor: ColorValue
   loading: boolean
+  loadingSize?: number
   loadingColor: ColorValue
   progress: SharedValue<number>
   styles?: SwitchStyles
@@ -42,6 +43,7 @@ export function SwitchTrack({
   geometry,
   inactiveThumbColor,
   loading,
+  loadingSize,
   loadingColor,
   progress,
   styles,
@@ -182,7 +184,7 @@ export function SwitchTrack({
         ? createElement(Loading, {
             accessible: false,
             importantForAccessibility: 'no-hide-descendants',
-            size: Math.max(10, Math.round(thumbSize * 0.6)),
+            size: loadingSize ?? Math.max(10, Math.round(thumbSize * 0.6)),
             color: loadingColor,
             className: loadingClassName,
             style: styles?.loading,

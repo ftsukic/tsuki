@@ -1,5 +1,11 @@
 # @ftsukic/tsuki
 
+## 1.0.0-beta.13
+
+### Minor Changes
+
+- Add the Message component and configurable loading indicator sizes for Button, ActionSheet, and Switch.
+
 ## 1.0.0-beta.12
 
 ### Patch Changes

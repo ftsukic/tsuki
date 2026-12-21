@@ -53,6 +53,7 @@ export interface ButtonThemeTokens {
   /** Optional interaction default; undefined keeps the variant-specific behavior. */
   pressFeedback?: ButtonPressFeedback
   loadingType?: LoadingType
+  loadingSize?: number
 }
 
 export interface InputThemeTokens {
@@ -329,6 +330,7 @@ export interface ActionSheetThemeTokens {
   descriptionFontSize: number
   actionFontSize: number
   contentFontSize: number
+  loadingSize: number
 }
 
 export interface PopupThemeTokens {
@@ -366,6 +368,25 @@ export interface ToastThemeTokens {
   fontSize: number
 }
 
+export interface MessageThemeTokens {
+  infoBackgroundColor: string
+  infoColor: string
+  successBackgroundColor: string
+  successColor: string
+  warningBackgroundColor: string
+  warningColor: string
+  errorBackgroundColor: string
+  errorColor: string
+  loadingBackgroundColor: string
+  loadingColor: string
+  borderRadius: number
+  fontSize: number
+  topOffset: number
+  duration: number
+  animationDuration: number
+  loadingSize: number
+}
+
 export interface SwitchThemeTokens {
   width: number
   height: number
@@ -374,6 +395,7 @@ export interface SwitchThemeTokens {
   thumbColor: string
   inactiveThumbColor: string
   loadingColor: string
+  loadingSize?: number
   disabledOpacity: number
   animationDuration: number
 }
@@ -417,6 +439,7 @@ export interface ThemeConfig {
     Radio?: Partial<RadioThemeTokens>
     Switch?: Partial<SwitchThemeTokens>
     Toast?: Partial<ToastThemeTokens>
+    Message?: Partial<MessageThemeTokens>
     Input?: Partial<InputThemeTokens>
     Surface?: Partial<SurfaceThemeTokens>
     Text?: Partial<TextThemeTokens>
@@ -469,6 +492,7 @@ export interface ResolvedTheme {
     Radio: RadioThemeTokens
     Switch: SwitchThemeTokens
     Toast: ToastThemeTokens
+    Message: MessageThemeTokens
     Input: InputThemeTokens
     Surface: SurfaceThemeTokens
     Text: TextThemeTokens

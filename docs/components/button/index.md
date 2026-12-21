@@ -52,7 +52,7 @@ import { Button, Icon } from '@ftsukic/tsuki'
 | disabled | `boolean` | `false` | 禁用按钮并应用禁用透明度；有边框变体的填充色与边框色一致，实心变体隐藏同色边框 |
 | loading | `boolean` | `false` | 用 `Loading` 替换普通 icon，保留 `children` 并禁用 press；禁用配色同 `disabled`，`circle` loading 仍保持固定圆形尺寸 |
 | loadingType | `'circular' \| 'spinner'` | `'circular'` | loading 指示器类型 |
-| loadingSize | `number` | 当前 Button 字号 | loading 指示器尺寸；未传入时根据当前 Button size/font token 推导 |
+| loadingSize | `number` | 按尺寸为 `14` / `16` / `18` | loading 指示器尺寸；优先级为 prop、`theme.components.Button.loadingSize`、尺寸默认值 |
 | icon | `ReactNode` | — | 图标节点；`circle` 不为图标增加左右间距 |
 | iconPosition | `'left' \| 'right'` | `'left'` | 图标（包括 Loading）相对文本的位置 |
 | style | `StyleProp<ViewStyle>` | — | Button root 节点样式，优先级高于默认样式和 `styles.root` |
@@ -97,7 +97,7 @@ Button 继承 React Native `PressableProps`，但由组件管理 `children`、`s
 
 ### 主题定制
 
-通过 `ConfigProvider` 的 `theme.components.Button` 覆盖 Button token。形状相关的 token 包括 `borderRadius`、`heightXS`、`heightSM`、`height`、`heightLG` 以及各尺寸的 `paddingHorizontal`；`pressedOpacity` 控制 `text` 变体的按下透明度，`pressedOverlayColor` 控制实体变体的按下覆盖层；不要为 `circle` 额外定义专用宽高 token。
+通过 `ConfigProvider` 的 `theme.components.Button` 覆盖 Button token。`loadingSize` 为不同尺寸共用的加载指示器尺寸覆盖值。形状相关的 token 包括 `borderRadius`、`heightXS`、`heightSM`、`height`、`heightLG` 以及各尺寸的 `paddingHorizontal`；`pressedOpacity` 控制 `text` 变体的按下透明度，`pressedOverlayColor` 控制实体变体的按下覆盖层；不要为 `circle` 额外定义专用宽高 token。
 
 ```tsx
 import { Button, ConfigProvider } from '@ftsukic/tsuki'

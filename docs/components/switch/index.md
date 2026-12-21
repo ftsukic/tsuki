@@ -31,6 +31,7 @@ import { Switch } from '@ftsukic/tsuki'
 | value | `ActiveValueT \| InactiveValueT` | — | 受控值；等于 `activeValue` 时表示开启，否则表示关闭 |
 | defaultValue | `ActiveValueT \| InactiveValueT` | `inactiveValue` | 非受控初始值 |
 | loading | `boolean` | `false` | 在 thumb 中显示 Loading，并禁止切换 |
+| loadingSize | `number` | 按 thumb 高度的 `60%` 计算 | 加载指示器尺寸；prop 优先于 `theme.components.Switch.loadingSize`，都未设置时按 thumb 高度计算 |
 | disabled | `boolean` | `false` | 禁止点击并应用 disabled opacity |
 | size | `'small' \| 'medium' \| 'large' \| number` | `'medium'` | 预设尺寸或有限正数自定义高度；无效数字回退到 medium。预设尺寸分别为 `32×20`、`44×24`、`52×32` |
 | activeColor | `ColorValue` | `colorPrimary` | 开启时的轨道颜色 |
@@ -106,6 +107,7 @@ const [enabled, setEnabled] = useState(false)
 | `inactiveColor` | `colorFillSecondary` | 默认关闭颜色 |
 | `thumbColor` | `colorWhite` | thumb 颜色 |
 | `loadingColor` | `colorIcon` | loading 指示器颜色 |
+| `loadingSize` | 未设置 | Loading 尺寸覆盖值；未设置时按当前 thumb 尺寸计算 |
 | `disabledOpacity` | Button disabled opacity | 禁用透明度 |
 | `pressedOpacity` | `pressedOpacity` | pressed 反馈透明度；移动端不由 hovered 触发 |
 | `animationDuration` | `motionDurationMid` | 轨道颜色动画时长 |

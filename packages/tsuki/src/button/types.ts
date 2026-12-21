@@ -25,6 +25,7 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style' |
   pressFeedback?: ButtonPressFeedback
   loading?: boolean
   loadingType?: LoadingType
+  loadingSize?: number
   className?: string
   classNames?: ButtonClassNames
   style?: StyleProp<ViewStyle>

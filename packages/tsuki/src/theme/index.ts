@@ -25,6 +25,7 @@ export type {
   SurfaceThemeTokens,
   SwitchThemeTokens,
   ToastThemeTokens,
+  MessageThemeTokens,
   ThemeConfig,
   ThemeScheme,
   ThemeScopeKind,

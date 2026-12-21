@@ -23,6 +23,7 @@ export interface SwitchProps<ActiveValueT = boolean, InactiveValueT = boolean> e
   size?: SwitchSize | number
   disabled?: boolean
   loading?: boolean
+  loadingSize?: number
   activeColor?: ColorValue
   inactiveColor?: ColorValue
   thumbColor?: ColorValue

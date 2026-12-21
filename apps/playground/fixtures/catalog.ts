@@ -148,6 +148,9 @@ const Overview47 = require('../../../packages/tsuki/src/floating-bubble/__fixtur
 // eslint-disable-next-line ts/no-require-imports
 const Overview48 = require('../../../packages/tsuki/src/portal/__fixtures__/overview')
   .default as ComponentType
+// eslint-disable-next-line ts/no-require-imports
+const Overview49 = require('../../../packages/tsuki/src/message/__fixtures__/overview')
+  .default as ComponentType
 
 export type FixtureVersion = 'v2'
 
@@ -600,6 +603,15 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     component: 'portal',
     title: 'Portal 浮层容器',
     description: '展示 Root 级浮层挂载、并发内容和主题传递。',
+    version: 'v2',
+    category: '反馈与浮层',
+  },
+  {
+    Component: Overview49,
+    id: 'message-v2',
+    component: 'message',
+    title: 'Message 消息提示',
+    description: '展示顶部消息的五种语义状态与安全区偏移。',
     version: 'v2',
     category: '反馈与浮层',
   },

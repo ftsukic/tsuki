@@ -21,6 +21,7 @@ export function ActionSheet({
   title,
   description,
   actions = [],
+  loadingSize,
   cancelText = 'Cancel',
   children,
   closeOnSelect = true,
@@ -118,6 +119,7 @@ export function ActionSheet({
           title={title}
           description={description}
           actions={actions}
+          loadingSize={loadingSize}
           cancelText={cancelText}
           classNames={classNames}
           styles={styles}

@@ -45,6 +45,7 @@ import { ActionSheet, ConfigProvider, TsukiProvider, showActionSheet } from '@ft
 | visible | `boolean` | `false` | 是否显示；ActionSheet 是受控组件 |
 | title | `ReactNode` | — | 顶部说明标题，不参与点击 |
 | actions | `readonly ActionSheetAction[]` | `[]` | 操作列表 |
+| loadingSize | `number` | `18` | action 加载指示器尺寸；action 自身的 `loadingSize` 优先 |
 | cancelText | `ReactNode` | `'取消'` | 底部取消按钮文案；传 `null` 或 `false` 可隐藏，`undefined` 使用默认文案 |
 | closeOnAction | `boolean` | `true` | action 点击后是否发出关闭请求；对应 Vant 的 `closeOnClickAction`，当前名称尚未对齐 |
 | closeOnPressOverlay | `boolean` | `true` | 点击遮罩是否发出关闭请求 |
@@ -81,14 +82,15 @@ ActionSheet 不会直接修改 `visible`。action、取消按钮和默认遮罩�
 
 ### ActionSheetAction
 
-| 属性     | 类型               | 默认值  | 说明                                         |
-| -------- | ------------------ | ------- | -------------------------------------------- |
-| name     | `ReactNode`        | —       | action 主内容；字符串和数字使用主题文字样式  |
-| subname  | `ReactNode`        | —       | action 辅助说明；支持自定义 ReactNode        |
-| color    | `string`           | —       | action 主内容颜色                            |
-| loading  | `boolean`          | `false` | 显示加载指示器并禁止点击                     |
-| disabled | `boolean`          | `false` | 禁用点击并使用禁用视觉                       |
-| callback | `(action) => void` | —       | action 点击回调；disabled/loading 时不会触发 |
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| name | `ReactNode` | — | action 主内容；字符串和数字使用主题文字样式 |
+| subname | `ReactNode` | — | action 辅助说明；支持自定义 ReactNode |
+| color | `string` | — | action 主内容颜色 |
+| loading | `boolean` | `false` | 显示加载指示器并禁止点击 |
+| loadingSize | `number` | `ActionSheet` theme token | 覆盖当前 action 的加载指示器尺寸 |
+| disabled | `boolean` | `false` | 禁用点击并使用禁用视觉 |
+| callback | `(action) => void` | — | action 点击回调；disabled/loading 时不会触发 |
 
 每个 action 都是完整的 `Pressable` 点击区域，默认无障碍角色为 `button`，disabled/loading 会同步 `accessibilityState`。标题不参与操作导航；面板标记为 modal。当前不支持 action 级别的 `style`、`accessibilityLabel` 或额外 Pressable props；需要自定义内容时使用 `name` 和 `subname` 的 ReactNode。
 
@@ -124,7 +126,7 @@ if (result) {
 
 ## 主题定制
 
-通过 `ConfigProvider` 的 `theme.components.ActionSheet` 配置：
+通过 `ConfigProvider` 的 `theme.components.ActionSheet` 配置，其中 `loadingSize` 默认 `18`，可统一覆盖 action 的加载指示器尺寸：
 
 | Token | 默认来源 | 说明 |
 | --- | --- | --- |

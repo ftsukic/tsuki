@@ -8,6 +8,7 @@ export interface ActionSheetAction {
   color?: ColorValue
   disabled?: boolean
   loading?: boolean
+  loadingSize?: number
   destructive?: boolean
   onPress?: (action: ActionSheetAction, index: number) => void
 }
@@ -77,6 +78,7 @@ export interface ActionSheetProps extends Omit<ViewProps, 'children' | 'style' |
   title?: ReactNode
   description?: ReactNode
   actions?: readonly ActionSheetAction[]
+  loadingSize?: number
   cancelText?: ReactNode
   children?: ReactNode
   closeOnSelect?: boolean

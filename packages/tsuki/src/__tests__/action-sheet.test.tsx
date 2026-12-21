@@ -89,6 +89,41 @@ it('keeps the bottom safe-area spacer inside the attached ActionSheet panel by d
   )
 })
 
+it('resolves ActionSheet loadingSize from an action, the component prop, and the theme', async () => {
+  await render(
+    <TsukiProvider theme={{ components: { ActionSheet: { loadingSize: 21 } } }}>
+      <ActionSheet
+        defaultVisible
+        testID="sized-sheet"
+        loadingSize={24}
+        actions={[
+          { name: 'Action override', loading: true, loadingSize: 28 },
+          { name: 'Component override', loading: true },
+        ]}
+      />
+      <ActionSheet
+        defaultVisible
+        testID="theme-sized-sheet"
+        actions={[{ name: 'Theme override', loading: true }]}
+      />
+    </TsukiProvider>,
+  )
+
+  const progressBars = [
+    'sized-sheet-action-0-loading',
+    'sized-sheet-action-1-loading',
+    'theme-sized-sheet-action-0-loading',
+  ].map((testID) => screen.getByTestId(testID, { includeHiddenElements: true }))
+  const loadingSizes = progressBars.map((progressBar) => {
+    const indicator = progressBar.queryAll((instance) => {
+      const style = StyleSheet.flatten(instance.props.style)
+      return typeof style?.width === 'number' && style.width === style.height
+    })[0]
+    return StyleSheet.flatten(indicator?.props.style)?.width
+  })
+  expect(loadingSizes).toEqual([28, 24, 21])
+})
+
 it('places the bottom safe-area spacer outside an explicitly floating ActionSheet card', async () => {
   const view = await render(
     <TsukiProvider scheme="light">

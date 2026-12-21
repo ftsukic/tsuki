@@ -49,7 +49,7 @@ it('renders the secondary fill variant with foreground content and loading color
     accessible: false,
     accessibilityRole: 'progressbar',
   })
-  expect(spinnerSize(progressBars[0])).toBe(20)
+  expect(spinnerSize(progressBars[0])).toBe(16)
   expect(new Set(spinnerColors(progressBars[0]))).toEqual(new Set(['#F2F3F5']))
   expect(loading.props.accessibilityState).toMatchObject({ busy: true, disabled: true })
 
@@ -108,10 +108,50 @@ it('sizes Button loading spinners for each button size and uses the matching con
         .getByTestId(testID)
         .queryAll((instance) => instance.props.accessibilityRole === 'progressbar')[0],
   )
-  expect(progressBars.map(spinnerSize)).toEqual([16, 20, 24])
+  expect(progressBars.map(spinnerSize)).toEqual([14, 16, 18])
   expect(progressBars.map((progressBar) => new Set(spinnerColors(progressBar)))).toEqual([
     new Set(['#1D2129']),
     new Set(['#ffffff']),
     new Set(['#165DFF']),
   ])
+})
+
+it('resolves Button loadingSize from the prop, theme, and size defaults', async () => {
+  const view = await render(
+    <>
+      <Button loading loadingType="spinner" size="small" testID="default-small-loading">
+        Small
+      </Button>
+      <Button loading loadingType="spinner" size="medium" testID="default-medium-loading">
+        Medium
+      </Button>
+      <Button loading loadingType="spinner" size="large" testID="default-large-loading">
+        Large
+      </Button>
+      <TsukiProvider theme={{ components: { Button: { loadingSize: 22 } } }}>
+        <Button loading loadingType="spinner" testID="theme-loading">
+          Theme
+        </Button>
+        <Button loading loadingType="spinner" loadingSize={27} testID="prop-loading">
+          Prop
+        </Button>
+      </TsukiProvider>
+    </>,
+  )
+
+  const testIDs = [
+    'default-small-loading',
+    'default-medium-loading',
+    'default-large-loading',
+    'theme-loading',
+    'prop-loading',
+  ]
+  const progressBars = testIDs.map(
+    (testID) =>
+      screen
+        .getByTestId(testID)
+        .queryAll((instance) => instance.props.accessibilityRole === 'progressbar')[0],
+  )
+  expect(progressBars.map(spinnerSize)).toEqual([14, 16, 18, 22, 27])
+  expect(view.root).toBeTruthy()
 })

@@ -329,6 +329,19 @@ export type {
 } from './search-bar'
 export { Loading } from './loading'
 export type { LoadingClassNames, LoadingProps, LoadingStyles, LoadingType } from './loading'
+export { Message, MessageServiceBridge, createMessageService } from './message'
+export type {
+  MessageClassNames,
+  MessageController,
+  MessageHandle,
+  MessageIcon,
+  MessageOptions,
+  MessageProps,
+  MessageService,
+  MessageServiceBridgeProps,
+  MessageStyles,
+  MessageType,
+} from './message'
 export { Navbar } from './navbar'
 export type { NavbarAlign, NavbarClassNames, NavbarProps, NavbarStyles } from './navbar'
 export { Popover } from './popover'
@@ -474,6 +487,7 @@ export type {
   SurfaceThemeTokens,
   SwitchThemeTokens,
   ToastThemeTokens,
+  MessageThemeTokens,
   ThemeConfig,
   ThemeScheme,
   ThemeScopeKind,

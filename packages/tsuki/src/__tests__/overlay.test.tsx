@@ -217,6 +217,7 @@ describe('OverlayRegistry', () => {
         Input: { ...theme.components.Input },
         Surface: { ...theme.components.Surface },
         Toast: { ...theme.components.Toast },
+        Message: { ...theme.components.Message },
         Text: { ...theme.components.Text },
         SearchBar: { ...theme.components.SearchBar },
         Segmented: { ...theme.components.Segmented },

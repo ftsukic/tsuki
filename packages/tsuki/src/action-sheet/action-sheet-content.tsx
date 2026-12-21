@@ -18,6 +18,7 @@ interface ActionSheetContentProps extends Omit<ViewProps, 'children' | 'style' |
   title?: ReactNode
   description?: ReactNode
   actions?: readonly ActionSheetAction[]
+  loadingSize?: number
   cancelText?: ReactNode
   children?: ReactNode
   classNames?: ActionSheetClassNames
@@ -35,6 +36,7 @@ export function ActionSheetContent({
   title,
   description,
   actions = [],
+  loadingSize,
   cancelText = 'Cancel',
   children,
   classNames,
@@ -151,7 +153,15 @@ export function ActionSheetContent({
               pointerEvents="none"
               style={{ marginLeft: 12 }}
             >
-              <Loading size={20} color={actionColor} />
+              <Loading
+                size={action.loadingSize ?? loadingSize ?? theme.components.ActionSheet.loadingSize}
+                color={actionColor}
+                testID={
+                  testID
+                    ? `${testID}-action-${index}-loading`
+                    : `action-sheet-action-${index}-loading`
+                }
+              />
             </StyledView>
           ) : null,
         )

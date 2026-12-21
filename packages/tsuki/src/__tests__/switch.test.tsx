@@ -339,6 +339,38 @@ it('renders a visible loading indicator in active, inactive, light, and dark sta
   }
 })
 
+it('uses thumb-relative Switch loading size unless the prop or theme provides an override', async () => {
+  const view = await render(
+    <>
+      <Switch loading size="small" testID="default-small-loading-size" />
+      <Switch loading size="medium" testID="default-medium-loading-size" />
+      <Switch loading size="large" testID="default-large-loading-size" />
+      <TsukiProvider theme={{ components: { Switch: { loadingSize: 20 } } }}>
+        <Switch loading testID="theme-loading-size" />
+        <Switch loading loadingSize={26} testID="prop-loading-size" />
+      </TsukiProvider>
+    </>,
+  )
+
+  const testIDs = [
+    'default-small-loading-size',
+    'default-medium-loading-size',
+    'default-large-loading-size',
+    'theme-loading-size',
+    'prop-loading-size',
+  ]
+  const loadingSizes = testIDs.map((testID) => {
+    const progressBar = screen.getByTestId(`${testID}-loading`, { includeHiddenElements: true })
+    const indicator = progressBar.queryAll((instance) => {
+      const style = StyleSheet.flatten(instance.props.style)
+      return typeof style?.width === 'number' && style.width === style.height
+    })[0]
+    return StyleSheet.flatten(indicator?.props.style)?.width
+  })
+  expect(loadingSizes).toEqual([10, 12, 16, 20, 26])
+  expect(view.root).toBeTruthy()
+})
+
 it('keeps an async beforeChange alive while inline loading state rerenders and calls the latest onChange', async () => {
   let release!: () => void
   const pending = new Promise<void>((resolve) => {

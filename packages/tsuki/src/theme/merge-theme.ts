@@ -30,6 +30,7 @@ const componentNames = [
   'Radio',
   'Switch',
   'Toast',
+  'Message',
   'Input',
   'Surface',
   'Text',

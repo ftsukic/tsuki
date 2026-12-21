@@ -89,6 +89,7 @@ export const Button = forwardRef<ComponentRef<typeof Pressable>, ButtonProps>(fu
     pressFeedback,
     loading = false,
     loadingType,
+    loadingSize,
     disabled = false,
     className,
     classNames,
@@ -111,6 +112,10 @@ export const Button = forwardRef<ComponentRef<typeof Pressable>, ButtonProps>(fu
     pressFeedback ??
     (variant === 'link' ? 'opacity' : (theme.components.Button.pressFeedback ?? 'scale'))
   const resolvedLoadingType = loadingType ?? theme.components.Button.loadingType ?? 'circular'
+  const resolvedLoadingSize =
+    loadingSize ??
+    theme.components.Button.loadingSize ??
+    (size === 'small' ? 14 : size === 'large' ? 18 : 16)
   const resolvedHitSlop = hitSlop ?? (variant === 'link' ? LINK_HIT_SLOP : undefined)
   const rootClassName = semanticClassName(
     classNames,
@@ -154,14 +159,13 @@ export const Button = forwardRef<ComponentRef<typeof Pressable>, ButtonProps>(fu
       : variant === 'link'
         ? theme.semantic.colorPrimary
         : theme.semantic.colorForeground
-  const indicatorSize = size === 'small' ? 16 : size === 'large' ? 24 : 20
   const leadingContent = loading
     ? createElement(Loading, {
         accessible: false,
         className: iconClassName,
         color: indicatorColor,
         pointerEvents: 'none',
-        size: indicatorSize,
+        size: resolvedLoadingSize,
         style: styles?.icon,
         type: resolvedLoadingType,
       })
