@@ -1,5 +1,11 @@
 # @ftsukic/tsuki
 
+## 1.0.0-beta.9
+
+### Patch Changes
+
+- Replace the native loading indicator in Button with Tsuki's spinner component.
+
 ## 1.0.0-beta.8
 
 ### Patch Changes

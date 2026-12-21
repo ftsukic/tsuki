@@ -1,5 +1,31 @@
 import { render, screen } from '@testing-library/react-native'
+import { ActivityIndicator, StyleSheet } from 'react-native'
 import { Button, TsukiProvider } from '..'
+
+function findProgressBars(view: Awaited<ReturnType<typeof render>>) {
+  return view.root?.queryAll((instance) => instance.props.accessibilityRole === 'progressbar') ?? []
+}
+
+function spinnerSize(progressBar: ReturnType<typeof findProgressBars>[number]) {
+  const spinner = progressBar.queryAll((instance) => {
+    const style = StyleSheet.flatten(instance.props.style)
+    return typeof style?.width === 'number' && style.width === style.height
+  })[0]
+  return StyleSheet.flatten(spinner?.props.style)?.width
+}
+
+function spinnerColors(progressBar: ReturnType<typeof findProgressBars>[number]) {
+  return progressBar
+    .queryAll((instance) => StyleSheet.flatten(instance.props.style)?.backgroundColor != null)
+    .map((instance) => StyleSheet.flatten(instance.props.style)?.backgroundColor)
+}
+
+function isActivityIndicator(instance: { type: unknown }) {
+  return (
+    instance.type === ActivityIndicator ||
+    (typeof instance.type === 'string' && instance.type.toLowerCase().includes('activityindicator'))
+  )
+}
 
 it('renders the secondary fill variant with foreground content and loading colors', async () => {
   const view = await render(
@@ -23,12 +49,47 @@ it('renders the secondary fill variant with foreground content and loading color
   expect(String(screen.getByText('Secondary').props.className)).toContain('text-tsuki-foreground')
 
   const loading = screen.getByRole('button', { name: 'Loading secondary', disabled: true })
-  const indicator = view.root?.queryAll(
-    (instance) => instance.props.accessible === false && instance.props.size === 'small',
-  )[0]
-  expect(indicator?.props.color).toBe('#F2F3F5')
+  const progressBars = findProgressBars(view)
+  expect(progressBars).toHaveLength(1)
+  expect(progressBars[0].props).toMatchObject({
+    accessible: false,
+    accessibilityRole: 'progressbar',
+  })
+  expect(spinnerSize(progressBars[0])).toBe(20)
+  expect(new Set(spinnerColors(progressBars[0]))).toEqual(new Set(['#F2F3F5']))
+  expect(view.root?.queryAll(isActivityIndicator)).toHaveLength(0)
   expect(loading.props.accessibilityState).toMatchObject({ busy: true, disabled: true })
 
   const disabled = screen.getByRole('button', { name: 'Unavailable secondary', disabled: true })
   expect(disabled.props.className).toContain('opacity-tsuki-button-disabled-opacity')
+})
+
+it('sizes Button loading spinners for each button size and uses the matching content color', async () => {
+  const view = await render(
+    <>
+      <Button loading size="small" variant="secondary" testID="small-loading">
+        Small
+      </Button>
+      <Button loading size="medium" variant="solid" testID="medium-loading">
+        Medium
+      </Button>
+      <Button loading size="large" variant="link" testID="large-loading">
+        Large
+      </Button>
+    </>,
+  )
+
+  const progressBars = ['small-loading', 'medium-loading', 'large-loading'].map(
+    (testID) =>
+      screen
+        .getByTestId(testID)
+        .queryAll((instance) => instance.props.accessibilityRole === 'progressbar')[0],
+  )
+  expect(progressBars.map(spinnerSize)).toEqual([16, 20, 24])
+  expect(progressBars.map((progressBar) => new Set(spinnerColors(progressBar)))).toEqual([
+    new Set(['#1D2129']),
+    new Set(['#ffffff']),
+    new Set(['#165DFF']),
+  ])
+  expect(view.root?.queryAll(isActivityIndicator)).toHaveLength(0)
 })

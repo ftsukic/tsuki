@@ -1,8 +1,9 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 import { Children, createElement, forwardRef, Fragment, isValidElement } from 'react'
 import type { ComponentRef, ReactNode, RefAttributes } from 'react'
-import { ActivityIndicator, View } from 'react-native'
+import { View } from 'react-native'
 import type { Pressable, StyleProp, TextStyle, ViewProps } from 'react-native'
+import { Loading } from '../loading'
 import { PressableRuntime } from '../pressable/pressable'
 import type { PressFeedback, PressableRuntimeProps } from '../pressable/types'
 import { semanticClassName } from '../style/semantic'
@@ -151,16 +152,17 @@ export const Button = forwardRef<ComponentRef<typeof Pressable>, ButtonProps>(fu
       : variant === 'link'
         ? theme.semantic.colorPrimary
         : theme.semantic.colorForeground
+  const indicatorSize = size === 'small' ? 16 : size === 'large' ? 24 : 20
   const leadingContent = loading
-    ? createElement(
-        View,
-        iconContainerProps,
-        createElement(ActivityIndicator, {
-          accessible: false,
-          color: indicatorColor,
-          size: 'small',
-        }),
-      )
+    ? createElement(Loading, {
+        accessible: false,
+        className: iconClassName,
+        color: indicatorColor,
+        pointerEvents: 'none',
+        size: indicatorSize,
+        style: styles?.icon,
+        type: 'spinner',
+      })
     : icon != null && icon !== false
       ? createElement(View, iconContainerProps, icon)
       : null
