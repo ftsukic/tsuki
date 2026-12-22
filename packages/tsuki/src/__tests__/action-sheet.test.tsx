@@ -67,6 +67,31 @@ it('renders titled actions with accessibility state and selects an enabled row',
   })
 })
 
+it.each([
+  ['light', '#F2F3F5', '#F7F8FA'],
+  ['dark', '#2E2E30', '#232324'],
+] as const)(
+  'uses the visible fill color for action and cancel press feedback in the %s scheme',
+  async (scheme, colorFill, colorSurface) => {
+    await render(
+      <TsukiProvider scheme={scheme}>
+        <ActionSheet defaultVisible actions={[{ name: 'Choose' }]} testID="feedback-sheet" />
+      </TsukiProvider>,
+    )
+
+    const feedbackColor = (testID: string) => {
+      const feedback = screen
+        .getByTestId(testID)
+        .queryAll((instance) => instance.props.testID === 'tsuki-press-feedback-background')[0]
+      return StyleSheet.flatten(feedback?.props.style)?.backgroundColor
+    }
+
+    expect(feedbackColor('feedback-sheet-action-0')).toBe(colorFill)
+    expect(feedbackColor('feedback-sheet-cancel')).toBe(colorFill)
+    expect(colorFill).not.toBe(colorSurface)
+  },
+)
+
 it('keeps the bottom safe-area spacer inside the attached ActionSheet panel by default', async () => {
   const view = await render(
     <TsukiProvider scheme="light">

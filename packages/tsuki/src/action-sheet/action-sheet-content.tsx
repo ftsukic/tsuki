@@ -123,7 +123,7 @@ export function ActionSheetContent({
             feedback: {
               mode: 'background',
               idleColor: 'transparent',
-              pressedColor: theme.semantic.colorSurface,
+              pressedColor: theme.semantic.colorFill,
             },
             onPress: () => onActionPress?.(action, index),
             style: [
@@ -211,7 +211,7 @@ export function ActionSheetContent({
         feedback={{
           mode: 'background',
           idleColor: 'transparent',
-          pressedColor: theme.semantic.colorSurface,
+          pressedColor: theme.semantic.colorFill,
         }}
         onPress={onCancelPress}
         style={[{ minHeight: theme.components.ActionSheet.itemMinHeight }, styles?.cancel]}
