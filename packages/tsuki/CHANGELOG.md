@@ -1,5 +1,11 @@
 # @ftsukic/tsuki
 
+## 1.0.0-beta.18
+
+### Minor Changes
+
+- Add a general-purpose ActionBar with safe-area handling, configurable spacing, theme tokens, and semantic style slots.
+
 ## 1.0.0-beta.17
 
 ### Patch Changes

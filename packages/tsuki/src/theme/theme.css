@@ -216,6 +216,12 @@
   --tsuki-bottombar-label-font-size: 11px;
   --tsuki-bottombar-label-line-height: 14px;
   --tsuki-bottombar-icon-size: 22px;
+  --tsuki-actionbar-background-color: #ffffff;
+  --tsuki-actionbar-border-color: #e5e6eb;
+  --tsuki-actionbar-padding-horizontal: 16px;
+  --tsuki-actionbar-padding-top: 8px;
+  --tsuki-actionbar-padding-bottom: 8px;
+  --tsuki-actionbar-gap: 12px;
   --tsuki-skeleton-avatar-size: 40px;
   --tsuki-skeleton-row-height: 16px;
   --tsuki-skeleton-row-gap: 12px;
@@ -488,6 +494,12 @@
   --tsuki-bottombar-label-font-size: 11px;
   --tsuki-bottombar-label-line-height: 14px;
   --tsuki-bottombar-icon-size: 22px;
+  --tsuki-actionbar-background-color: #2e2e30;
+  --tsuki-actionbar-border-color: #3a3a3c;
+  --tsuki-actionbar-padding-horizontal: 16px;
+  --tsuki-actionbar-padding-top: 8px;
+  --tsuki-actionbar-padding-bottom: 8px;
+  --tsuki-actionbar-gap: 12px;
   --tsuki-skeleton-avatar-size: 40px;
   --tsuki-skeleton-row-height: 16px;
   --tsuki-skeleton-row-gap: 12px;

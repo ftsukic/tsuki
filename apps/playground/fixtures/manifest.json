@@ -112,6 +112,16 @@
       "fixturePath": "packages/tsuki/src/collapse/__fixtures__/overview.tsx"
     },
     {
+      "id": "action-bar-v2",
+      "component": "action-bar",
+      "title": "ActionBar 底部操作栏",
+      "description": "构建固定在页面底部、支持安全区与主题样式的通用操作栏。",
+      "version": "v2",
+      "category": "布局组件",
+      "order": 6,
+      "fixturePath": "packages/tsuki/src/action-bar/__fixtures__/overview.tsx"
+    },
+    {
       "id": "field-v2",
       "component": "field",
       "title": "Field 表单项",

@@ -49,6 +49,7 @@ const componentNames = [
   'NoticeBar',
   'Notify',
   'BottomBar',
+  'ActionBar',
   'Skeleton',
   'Collapse',
   'Grid',

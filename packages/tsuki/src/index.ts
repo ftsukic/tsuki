@@ -1,3 +1,10 @@
+export { ActionBar } from './action-bar'
+export type {
+  ActionBarClassNames,
+  ActionBarProps,
+  ActionBarSlot,
+  ActionBarStyles,
+} from './action-bar'
 export {
   ActionSheet,
   ActionSheetServiceBridge,
@@ -512,6 +519,7 @@ export type {
   ProgressThemeTokens,
   NoticeBarThemeTokens,
   NotifyThemeTokens,
+  ActionBarThemeTokens,
   BottomBarThemeTokens,
   SkeletonThemeTokens,
   CollapseThemeTokens,

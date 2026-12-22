@@ -35,121 +35,124 @@ const Overview9 = require('../../../packages/tsuki/src/cell/__fixtures__/overvie
 const Overview10 = require('../../../packages/tsuki/src/collapse/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview11 = require('../../../packages/tsuki/src/field/__fixtures__/overview')
+const Overview11 = require('../../../packages/tsuki/src/action-bar/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview12 = require('../../../packages/tsuki/src/input/__fixtures__/overview')
+const Overview12 = require('../../../packages/tsuki/src/field/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview13 = require('../../../packages/tsuki/src/search-bar/__fixtures__/overview')
+const Overview13 = require('../../../packages/tsuki/src/input/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview14 = require('../../../packages/tsuki/src/switch/__fixtures__/overview')
+const Overview14 = require('../../../packages/tsuki/src/search-bar/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview15 = require('../../../packages/tsuki/src/checkbox/__fixtures__/overview')
+const Overview15 = require('../../../packages/tsuki/src/switch/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview16 = require('../../../packages/tsuki/src/radio/__fixtures__/overview')
+const Overview16 = require('../../../packages/tsuki/src/checkbox/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview17 = require('../../../packages/tsuki/src/slider/__fixtures__/overview')
+const Overview17 = require('../../../packages/tsuki/src/radio/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview18 = require('../../../packages/tsuki/src/picker/__fixtures__/overview')
+const Overview18 = require('../../../packages/tsuki/src/slider/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview19 = require('../../../packages/tsuki/src/picker-group/__fixtures__/overview')
+const Overview19 = require('../../../packages/tsuki/src/picker/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview20 = require('../../../packages/tsuki/src/date-picker/__fixtures__/overview')
+const Overview20 = require('../../../packages/tsuki/src/picker-group/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview21 = require('../../../packages/tsuki/src/calendar/__fixtures__/overview')
+const Overview21 = require('../../../packages/tsuki/src/date-picker/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview22 = require('../../../packages/tsuki/src/avatar/__fixtures__/overview')
+const Overview22 = require('../../../packages/tsuki/src/calendar/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview23 = require('../../../packages/tsuki/src/badge/__fixtures__/overview')
+const Overview23 = require('../../../packages/tsuki/src/avatar/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview24 = require('../../../packages/tsuki/src/tag/__fixtures__/overview')
+const Overview24 = require('../../../packages/tsuki/src/badge/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview25 = require('../../../packages/tsuki/src/empty/__fixtures__/overview')
+const Overview25 = require('../../../packages/tsuki/src/tag/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview26 = require('../../../packages/tsuki/src/progress/__fixtures__/overview')
+const Overview26 = require('../../../packages/tsuki/src/empty/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview27 = require('../../../packages/tsuki/src/skeleton/__fixtures__/overview')
+const Overview27 = require('../../../packages/tsuki/src/progress/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview28 = require('../../../packages/tsuki/src/notice-bar/__fixtures__/overview')
+const Overview28 = require('../../../packages/tsuki/src/skeleton/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview29 = require('../../../packages/tsuki/src/swipe/__fixtures__/overview')
+const Overview29 = require('../../../packages/tsuki/src/notice-bar/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview30 = require('../../../packages/tsuki/src/watermark/__fixtures__/overview')
+const Overview30 = require('../../../packages/tsuki/src/swipe/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview31 = require('../../../packages/tsuki/src/navbar/__fixtures__/overview')
+const Overview31 = require('../../../packages/tsuki/src/watermark/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview32 = require('../../../packages/tsuki/src/tabs/__fixtures__/overview')
+const Overview32 = require('../../../packages/tsuki/src/navbar/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview33 = require('../../../packages/tsuki/src/segmented/__fixtures__/overview')
+const Overview33 = require('../../../packages/tsuki/src/tabs/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview34 = require('../../../packages/tsuki/src/breadcrumb/__fixtures__/overview')
+const Overview34 = require('../../../packages/tsuki/src/segmented/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview35 = require('../../../packages/tsuki/src/bottom-bar/__fixtures__/overview')
+const Overview35 = require('../../../packages/tsuki/src/breadcrumb/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview36 = require('../../../packages/tsuki/src/dropdown/__fixtures__/overview')
+const Overview36 = require('../../../packages/tsuki/src/bottom-bar/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview37 = require('../../../packages/tsuki/src/dialog/__fixtures__/overview')
+const Overview37 = require('../../../packages/tsuki/src/dropdown/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview38 = require('../../../packages/tsuki/src/popup/__fixtures__/overview')
+const Overview38 = require('../../../packages/tsuki/src/dialog/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview39 = require('../../../packages/tsuki/src/action-sheet/__fixtures__/overview')
+const Overview39 = require('../../../packages/tsuki/src/popup/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview40 = require('../../../packages/tsuki/src/toast/__fixtures__/overview')
+const Overview40 = require('../../../packages/tsuki/src/action-sheet/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview41 = require('../../../packages/tsuki/src/notify/__fixtures__/overview')
+const Overview41 = require('../../../packages/tsuki/src/toast/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview42 = require('../../../packages/tsuki/src/loading/__fixtures__/overview')
+const Overview42 = require('../../../packages/tsuki/src/notify/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview43 = require('../../../packages/tsuki/src/popover/__fixtures__/overview')
+const Overview43 = require('../../../packages/tsuki/src/loading/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview44 = require('../../../packages/tsuki/src/tooltip/__fixtures__/overview')
+const Overview44 = require('../../../packages/tsuki/src/popover/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview45 = require('../../../packages/tsuki/src/swipe-cell/__fixtures__/overview')
+const Overview45 = require('../../../packages/tsuki/src/tooltip/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview46 = require('../../../packages/tsuki/src/floating-panel/__fixtures__/overview')
+const Overview46 = require('../../../packages/tsuki/src/swipe-cell/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview47 = require('../../../packages/tsuki/src/floating-bubble/__fixtures__/overview')
+const Overview47 = require('../../../packages/tsuki/src/floating-panel/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview48 = require('../../../packages/tsuki/src/portal/__fixtures__/overview')
+const Overview48 = require('../../../packages/tsuki/src/floating-bubble/__fixtures__/overview')
   .default as ComponentType
 // eslint-disable-next-line ts/no-require-imports
-const Overview49 = require('../../../packages/tsuki/src/message/__fixtures__/overview')
+const Overview49 = require('../../../packages/tsuki/src/portal/__fixtures__/overview')
+  .default as ComponentType
+// eslint-disable-next-line ts/no-require-imports
+const Overview50 = require('../../../packages/tsuki/src/message/__fixtures__/overview')
   .default as ComponentType
 
 export type FixtureVersion = 'v2'
@@ -266,6 +269,15 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
   },
   {
     Component: Overview11,
+    id: 'action-bar-v2',
+    component: 'action-bar',
+    title: 'ActionBar 底部操作栏',
+    description: '构建固定在页面底部、支持安全区与主题样式的通用操作栏。',
+    version: 'v2',
+    category: '布局组件',
+  },
+  {
+    Component: Overview12,
     id: 'field-v2',
     component: 'field',
     title: 'Field 表单项',
@@ -274,7 +286,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '表单组件',
   },
   {
-    Component: Overview12,
+    Component: Overview13,
     id: 'input-v2',
     component: 'input',
     title: 'Input 输入框',
@@ -283,7 +295,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '表单组件',
   },
   {
-    Component: Overview13,
+    Component: Overview14,
     id: 'search-bar-v2',
     component: 'search-bar',
     title: 'SearchBar 搜索栏',
@@ -292,7 +304,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '表单组件',
   },
   {
-    Component: Overview14,
+    Component: Overview15,
     id: 'switch-v2',
     component: 'switch',
     title: 'Switch 开关',
@@ -301,7 +313,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '表单组件',
   },
   {
-    Component: Overview15,
+    Component: Overview16,
     id: 'checkbox-v2',
     component: 'checkbox',
     title: 'Checkbox 复选框',
@@ -310,7 +322,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '表单组件',
   },
   {
-    Component: Overview16,
+    Component: Overview17,
     id: 'radio-v2',
     component: 'radio',
     title: 'Radio 单选框',
@@ -319,7 +331,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '表单组件',
   },
   {
-    Component: Overview17,
+    Component: Overview18,
     id: 'slider-v2',
     component: 'slider',
     title: 'Slider 滑块',
@@ -328,7 +340,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '表单组件',
   },
   {
-    Component: Overview18,
+    Component: Overview19,
     id: 'picker-v2',
     component: 'picker',
     title: 'Picker 选择器',
@@ -337,7 +349,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '表单组件',
   },
   {
-    Component: Overview19,
+    Component: Overview20,
     id: 'picker-group-v2',
     component: 'picker-group',
     title: 'PickerGroup 多步选择器',
@@ -346,7 +358,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '表单组件',
   },
   {
-    Component: Overview20,
+    Component: Overview21,
     id: 'date-picker-v2',
     component: 'date-picker',
     title: 'DatePicker 日期选择器',
@@ -355,7 +367,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '表单组件',
   },
   {
-    Component: Overview21,
+    Component: Overview22,
     id: 'calendar-v2',
     component: 'calendar',
     title: 'Calendar 日历',
@@ -364,7 +376,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '表单组件',
   },
   {
-    Component: Overview22,
+    Component: Overview23,
     id: 'avatar-v2',
     component: 'avatar',
     title: 'Avatar 头像',
@@ -373,7 +385,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '展示组件',
   },
   {
-    Component: Overview23,
+    Component: Overview24,
     id: 'badge-v2',
     component: 'badge',
     title: 'Badge 徽标',
@@ -382,7 +394,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '展示组件',
   },
   {
-    Component: Overview24,
+    Component: Overview25,
     id: 'tag-v2',
     component: 'tag',
     title: 'Tag 标签',
@@ -391,7 +403,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '展示组件',
   },
   {
-    Component: Overview25,
+    Component: Overview26,
     id: 'empty-v2',
     component: 'empty',
     title: 'Empty 空状态',
@@ -400,7 +412,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '展示组件',
   },
   {
-    Component: Overview26,
+    Component: Overview27,
     id: 'progress-v2',
     component: 'progress',
     title: 'Progress 进度指示器',
@@ -409,7 +421,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '展示组件',
   },
   {
-    Component: Overview27,
+    Component: Overview28,
     id: 'skeleton-v2',
     component: 'skeleton',
     title: 'Skeleton 骨架屏',
@@ -418,7 +430,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '展示组件',
   },
   {
-    Component: Overview28,
+    Component: Overview29,
     id: 'notice-bar-v2',
     component: 'notice-bar',
     title: 'NoticeBar 通知栏',
@@ -427,7 +439,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '展示组件',
   },
   {
-    Component: Overview29,
+    Component: Overview30,
     id: 'swipe-v2',
     component: 'swipe',
     title: 'Swipe 轮播',
@@ -436,7 +448,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '展示组件',
   },
   {
-    Component: Overview30,
+    Component: Overview31,
     id: 'watermark-v2',
     component: 'watermark',
     title: 'Watermark 水印',
@@ -445,7 +457,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '展示组件',
   },
   {
-    Component: Overview31,
+    Component: Overview32,
     id: 'navbar-v2',
     component: 'navbar',
     title: 'Navbar 导航栏',
@@ -454,7 +466,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '导航组件',
   },
   {
-    Component: Overview32,
+    Component: Overview33,
     id: 'tabs-v2',
     component: 'tabs',
     title: 'Tabs 标签页',
@@ -463,7 +475,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '导航组件',
   },
   {
-    Component: Overview33,
+    Component: Overview34,
     id: 'segmented-v2',
     component: 'segmented',
     title: 'Segmented 分段选择器',
@@ -472,7 +484,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '导航组件',
   },
   {
-    Component: Overview34,
+    Component: Overview35,
     id: 'breadcrumb-v2',
     component: 'breadcrumb',
     title: 'Breadcrumb 面包屑',
@@ -481,7 +493,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '导航组件',
   },
   {
-    Component: Overview35,
+    Component: Overview36,
     id: 'bottom-bar-v2',
     component: 'bottom-bar',
     title: 'BottomBar 底部操作栏',
@@ -490,7 +502,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '导航组件',
   },
   {
-    Component: Overview36,
+    Component: Overview37,
     id: 'dropdown-v2',
     component: 'dropdown',
     title: 'Dropdown 下拉菜单',
@@ -499,7 +511,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '导航组件',
   },
   {
-    Component: Overview37,
+    Component: Overview38,
     id: 'dialog-v2',
     component: 'dialog',
     title: 'Dialog 对话框',
@@ -508,7 +520,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '反馈与浮层',
   },
   {
-    Component: Overview38,
+    Component: Overview39,
     id: 'popup-v2',
     component: 'popup',
     title: 'Popup 弹出层',
@@ -517,7 +529,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '反馈与浮层',
   },
   {
-    Component: Overview39,
+    Component: Overview40,
     id: 'action-sheet-v2',
     component: 'action-sheet',
     title: 'ActionSheet 动作面板',
@@ -526,7 +538,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '反馈与浮层',
   },
   {
-    Component: Overview40,
+    Component: Overview41,
     id: 'toast-v2',
     component: 'toast',
     title: 'Toast 轻提示',
@@ -535,7 +547,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '反馈与浮层',
   },
   {
-    Component: Overview41,
+    Component: Overview42,
     id: 'notify-v2',
     component: 'notify',
     title: 'Notify 通知提示',
@@ -544,7 +556,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '反馈与浮层',
   },
   {
-    Component: Overview42,
+    Component: Overview43,
     id: 'loading-v2',
     component: 'loading',
     title: 'Loading 加载指示器',
@@ -553,7 +565,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '反馈与浮层',
   },
   {
-    Component: Overview43,
+    Component: Overview44,
     id: 'popover-v2',
     component: 'popover',
     title: 'Popover 气泡弹层',
@@ -562,7 +574,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '反馈与浮层',
   },
   {
-    Component: Overview44,
+    Component: Overview45,
     id: 'tooltip-v2',
     component: 'tooltip',
     title: 'Tooltip 文字提示',
@@ -571,7 +583,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '反馈与浮层',
   },
   {
-    Component: Overview45,
+    Component: Overview46,
     id: 'swipe-cell-v2',
     component: 'swipe-cell',
     title: 'SwipeCell 滑动单元格',
@@ -580,7 +592,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '反馈与浮层',
   },
   {
-    Component: Overview46,
+    Component: Overview47,
     id: 'floating-panel-v2',
     component: 'floating-panel',
     title: 'FloatingPanel 浮动面板',
@@ -589,7 +601,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '反馈与浮层',
   },
   {
-    Component: Overview47,
+    Component: Overview48,
     id: 'floating-bubble-v2',
     component: 'floating-bubble',
     title: 'FloatingBubble 悬浮气泡',
@@ -598,7 +610,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '反馈与浮层',
   },
   {
-    Component: Overview48,
+    Component: Overview49,
     id: 'portal-v2',
     component: 'portal',
     title: 'Portal 浮层容器',
@@ -607,7 +619,7 @@ export const componentCatalog: readonly ComponentFixtureEntry[] = [
     category: '反馈与浮层',
   },
   {
-    Component: Overview49,
+    Component: Overview50,
     id: 'message-v2',
     component: 'message',
     title: 'Message 消息提示',

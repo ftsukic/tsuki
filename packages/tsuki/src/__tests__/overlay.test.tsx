@@ -234,6 +234,7 @@ describe('OverlayRegistry', () => {
         NoticeBar: { ...theme.components.NoticeBar },
         Notify: { ...theme.components.Notify },
         BottomBar: { ...theme.components.BottomBar },
+        ActionBar: { ...theme.components.ActionBar },
         Skeleton: { ...theme.components.Skeleton },
         Collapse: { ...theme.components.Collapse },
         Grid: { ...theme.components.Grid },

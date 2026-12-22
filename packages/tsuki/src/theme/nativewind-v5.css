@@ -211,6 +211,12 @@
   --spacing-tsuki-bottombar-padding-horizontal: var(--tsuki-bottombar-padding-horizontal);
   --text-tsuki-bottombar-label-font-size: var(--tsuki-bottombar-label-font-size);
   --spacing-tsuki-bottombar-icon-size: var(--tsuki-bottombar-icon-size);
+  --color-tsuki-actionbar-background-color: var(--tsuki-actionbar-background-color);
+  --color-tsuki-actionbar-border-color: var(--tsuki-actionbar-border-color);
+  --spacing-tsuki-actionbar-padding-horizontal: var(--tsuki-actionbar-padding-horizontal);
+  --spacing-tsuki-actionbar-padding-top: var(--tsuki-actionbar-padding-top);
+  --spacing-tsuki-actionbar-padding-bottom: var(--tsuki-actionbar-padding-bottom);
+  --spacing-tsuki-actionbar-gap: var(--tsuki-actionbar-gap);
   --spacing-tsuki-skeleton-avatar-size: var(--tsuki-skeleton-avatar-size);
   --spacing-tsuki-skeleton-row-height: var(--tsuki-skeleton-row-height);
   --spacing-tsuki-skeleton-row-gap: var(--tsuki-skeleton-row-gap);

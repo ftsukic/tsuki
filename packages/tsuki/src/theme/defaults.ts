@@ -159,6 +159,14 @@ const bottomBar = {
   labelLineHeight: 14,
   iconSize: 22,
 }
+const actionBar = {
+  backgroundColor: '#ffffff',
+  borderColor: '#E5E6EB',
+  paddingHorizontal: 16,
+  paddingTop: 8,
+  paddingBottom: 8,
+  gap: 12,
+}
 const skeleton = {
   avatarSize: 40,
   rowHeight: 16,
@@ -342,6 +350,7 @@ const THEMES: Record<ThemeScheme, ResolvedTheme> = {
       NoticeBar: noticeBar,
       Notify: notify,
       BottomBar: bottomBar,
+      ActionBar: actionBar,
       Skeleton: skeleton,
       Collapse: collapse,
       Grid: grid,
@@ -485,6 +494,11 @@ const THEMES: Record<ThemeScheme, ResolvedTheme> = {
       NoticeBar: noticeBar,
       Notify: notify,
       BottomBar: bottomBar,
+      ActionBar: {
+        ...actionBar,
+        backgroundColor: '#2E2E30',
+        borderColor: '#3A3A3C',
+      },
       Skeleton: skeleton,
       Collapse: collapse,
       Grid: grid,
@@ -539,6 +553,7 @@ export function getDefaultTheme(scheme: ThemeScheme): ResolvedTheme {
       NoticeBar: { ...theme.components.NoticeBar },
       Notify: { ...theme.components.Notify },
       BottomBar: { ...theme.components.BottomBar },
+      ActionBar: { ...theme.components.ActionBar },
       Skeleton: { ...theme.components.Skeleton },
       Collapse: { ...theme.components.Collapse },
       Grid: { ...theme.components.Grid },

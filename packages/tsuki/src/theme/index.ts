@@ -49,6 +49,7 @@ export type {
   ProgressThemeTokens,
   NoticeBarThemeTokens,
   NotifyThemeTokens,
+  ActionBarThemeTokens,
   BottomBarThemeTokens,
   SkeletonThemeTokens,
   CollapseThemeTokens,

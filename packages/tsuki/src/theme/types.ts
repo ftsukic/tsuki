@@ -166,6 +166,15 @@ export interface BottomBarThemeTokens {
   iconSize: number
 }
 
+export interface ActionBarThemeTokens {
+  backgroundColor: string
+  borderColor: string
+  paddingHorizontal: number
+  paddingTop: number
+  paddingBottom: number
+  gap: number
+}
+
 export interface SkeletonThemeTokens {
   avatarSize: number
   rowHeight: number
@@ -458,6 +467,7 @@ export interface ThemeConfig {
     NoticeBar?: Partial<NoticeBarThemeTokens>
     Notify?: Partial<NotifyThemeTokens>
     BottomBar?: Partial<BottomBarThemeTokens>
+    ActionBar?: Partial<ActionBarThemeTokens>
     Skeleton?: Partial<SkeletonThemeTokens>
     Collapse?: Partial<CollapseThemeTokens>
     Grid?: Partial<GridThemeTokens>
@@ -511,6 +521,7 @@ export interface ResolvedTheme {
     NoticeBar: NoticeBarThemeTokens
     Notify: NotifyThemeTokens
     BottomBar: BottomBarThemeTokens
+    ActionBar: ActionBarThemeTokens
     Skeleton: SkeletonThemeTokens
     Collapse: CollapseThemeTokens
     Grid: GridThemeTokens

@@ -46,6 +46,8 @@ module.exports = {
           'segmented-indicator-background-color':
             'var(--tsuki-segmented-indicator-background-color)',
           'tabs-active-background-color': 'var(--tsuki-tabs-active-background-color)',
+          'actionbar-background-color': 'var(--tsuki-actionbar-background-color)',
+          'actionbar-border-color': 'var(--tsuki-actionbar-border-color)',
         },
       },
       borderRadius: {
@@ -150,6 +152,10 @@ module.exports = {
         'tsuki-bottombar-height': 'var(--tsuki-bottombar-height)',
         'tsuki-bottombar-padding-horizontal': 'var(--tsuki-bottombar-padding-horizontal)',
         'tsuki-bottombar-icon-size': 'var(--tsuki-bottombar-icon-size)',
+        'tsuki-actionbar-padding-horizontal': 'var(--tsuki-actionbar-padding-horizontal)',
+        'tsuki-actionbar-padding-top': 'var(--tsuki-actionbar-padding-top)',
+        'tsuki-actionbar-padding-bottom': 'var(--tsuki-actionbar-padding-bottom)',
+        'tsuki-actionbar-gap': 'var(--tsuki-actionbar-gap)',
         'tsuki-skeleton-avatar-size': 'var(--tsuki-skeleton-avatar-size)',
         'tsuki-skeleton-row-height': 'var(--tsuki-skeleton-row-height)',
         'tsuki-skeleton-row-gap': 'var(--tsuki-skeleton-row-gap)',
