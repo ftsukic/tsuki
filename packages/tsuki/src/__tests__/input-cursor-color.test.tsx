@@ -73,6 +73,48 @@ describe('Input and SearchBar cursor colors', () => {
     }
   })
 
+  it('uses a solid primary cursor and translucent selection on HarmonyOS', async () => {
+    setPlatform('harmony')
+    await render(
+      <TsukiProvider scheme="light" theme={{ semantic: { colorPrimary: '#A12345' } }}>
+        <Input testID="harmony-input" />
+        <Input testID="harmony-multiline" multiline />
+        <SearchBar testID="harmony-search" />
+        <Input
+          testID="harmony-explicit-input"
+          cursorColor="#112233"
+          selectionColor="#223344"
+          selectionHandleColor="#334455"
+        />
+        <SearchBar
+          testID="harmony-explicit-search"
+          cursorColor="#445566"
+          selectionColor="#556677"
+          selectionHandleColor="#667788"
+        />
+      </TsukiProvider>,
+    )
+
+    for (const testID of ['harmony-input', 'harmony-multiline', 'harmony-search']) {
+      expect(screen.getByTestId(testID).props).toMatchObject({
+        cursorColor: '#A12345',
+        selectionColor: 'rgba(161, 35, 69, 0.25)',
+      })
+      expect(screen.getByTestId(testID).props.selectionHandleColor).toBeUndefined()
+    }
+
+    expect(screen.getByTestId('harmony-explicit-input').props).toMatchObject({
+      cursorColor: '#112233',
+      selectionColor: '#223344',
+      selectionHandleColor: '#334455',
+    })
+    expect(screen.getByTestId('harmony-explicit-search').props).toMatchObject({
+      cursorColor: '#445566',
+      selectionColor: '#556677',
+      selectionHandleColor: '#667788',
+    })
+  })
+
   it('preserves explicit cursor, selection, and selection handle colors', async () => {
     await render(
       <TsukiProvider scheme="light" theme={{ semantic: { colorPrimary: '#A12345' } }}>

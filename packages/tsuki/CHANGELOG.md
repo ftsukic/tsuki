@@ -1,5 +1,11 @@
 # @ftsukic/tsuki
 
+## 1.0.0-beta.20
+
+### Patch Changes
+
+- Use the primary theme color for Harmony text cursors and translucent primary selection backgrounds in Input and SearchBar.
+
 ## 1.0.0-beta.19
 
 ### Minor Changes

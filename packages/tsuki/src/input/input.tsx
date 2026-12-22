@@ -5,6 +5,7 @@ import type { PressableProps, TextInputProps, ViewProps } from 'react-native'
 import { Icon } from '../icon'
 import { getTextSelectionColor } from '../style/selection-color'
 import { getDefaultSingleLineTextInputAdapter } from '../style/default-single-line-text-input'
+import { isHarmony } from '../style/harmony/is-harmony'
 import { omitUnsupportedImeTextInputProps } from '../style/ime-text-input-props'
 import { semanticClassName } from '../style/semantic'
 import {
@@ -195,9 +196,16 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
             textInputProps.selectionColor ?? getTextSelectionColor(semantic.colorPrimary, 0.25),
           selectionHandleColor: selectionHandleColor ?? semantic.colorPrimary,
         }
-      : {
-          selectionColor: textInputProps.selectionColor ?? semantic.colorPrimary,
-        }),
+      : usesReactNativeTextInput && isHarmony()
+        ? {
+            cursorColor: cursorColor ?? semantic.colorPrimary,
+            selectionColor:
+              textInputProps.selectionColor ?? getTextSelectionColor(semantic.colorPrimary, 0.25),
+            ...(selectionHandleColor === undefined ? {} : { selectionHandleColor }),
+          }
+        : {
+            selectionColor: textInputProps.selectionColor ?? semantic.colorPrimary,
+          }),
     ...(usesReactNativeTextInput && Platform.OS === 'android'
       ? { textAlignVertical: textAlignVertical ?? (isMultiline ? 'top' : 'center') }
       : {}),

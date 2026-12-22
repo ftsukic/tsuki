@@ -19,6 +19,7 @@ import type {
 import { Icon } from '../icon'
 import { getTextSelectionColor } from '../style/selection-color'
 import { getDefaultSingleLineTextInputAdapter } from '../style/default-single-line-text-input'
+import { isHarmony } from '../style/harmony/is-harmony'
 import { omitUnsupportedImeTextInputProps } from '../style/ime-text-input-props'
 import { semanticClassName } from '../style/semantic'
 import {
@@ -215,9 +216,17 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
             getTextSelectionColor(theme.semantic.colorPrimary, 0.25),
           selectionHandleColor: selectionHandleColor ?? theme.semantic.colorPrimary,
         }
-      : {
-          selectionColor: textInputProps.selectionColor ?? theme.semantic.colorPrimary,
-        }),
+      : usesReactNativeTextInput && isHarmony()
+        ? {
+            cursorColor: cursorColor ?? theme.semantic.colorPrimary,
+            selectionColor:
+              textInputProps.selectionColor ??
+              getTextSelectionColor(theme.semantic.colorPrimary, 0.25),
+            ...(selectionHandleColor === undefined ? {} : { selectionHandleColor }),
+          }
+        : {
+            selectionColor: textInputProps.selectionColor ?? theme.semantic.colorPrimary,
+          }),
     accessibilityState: {
       ...textInputProps.accessibilityState,
       disabled: disabled || textInputProps.accessibilityState?.disabled || false,
