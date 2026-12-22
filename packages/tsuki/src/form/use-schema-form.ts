@@ -16,6 +16,7 @@ export interface UseSchemaFormOptions {
   onError?: (error: unknown) => void
   errorDisplay?: FormErrorDisplay
   validateOptions?: FormValidationOptions
+  focusFirstError?: boolean
 }
 
 export interface SchemaFormInstance extends SchemaFormStore {
@@ -62,18 +63,27 @@ export function useSchemaForm(
       /* no active Tsuki root */
     }
   }, [])
+  const focusValidationError = useCallback(
+    (error: unknown) => {
+      if (!optionsRef.current.focusFirstError || !error || typeof error !== 'object') return
+      const field = (error as { field?: unknown }).field
+      if (typeof field === 'string') store.focusField(field)
+    },
+    [store],
+  )
   const validate = useCallback(
     (nextOptions?: FormValidationOptions) => {
       store.clearErrors()
       try {
         return validateSchema(store.fields, nextOptions ?? optionsRef.current.validateOptions)
       } catch (error) {
+        focusValidationError(error)
         if (error && typeof error === 'object' && 'errors' in error)
           store.setErrors((error as { errors: FormErrors }).errors)
         throw error
       }
     },
-    [store],
+    [focusValidationError, store],
   )
   const validateAsync = useCallback(
     async (nextOptions?: FormValidationOptions) => {
@@ -84,12 +94,13 @@ export function useSchemaForm(
           nextOptions ?? optionsRef.current.validateOptions,
         )
       } catch (error) {
+        focusValidationError(error)
         if (error && typeof error === 'object' && 'errors' in error)
           store.setErrors((error as { errors: FormErrors }).errors)
         throw error
       }
     },
-    [store],
+    [focusValidationError, store],
   )
   const validateField = useCallback(
     (key: string) => {
@@ -97,12 +108,13 @@ export function useSchemaForm(
       try {
         return validateSchemaField(store.fields, key)
       } catch (error) {
+        focusValidationError(error)
         if (error && typeof error === 'object' && 'errors' in error)
           store.setErrors((error as { errors: FormErrors }).errors)
         throw error
       }
     },
-    [store],
+    [focusValidationError, store],
   )
   const handleSubmit = useCallback(
     <T>(onValid: (values: FormValues) => T | Promise<T>, onError?: (error: unknown) => void) =>

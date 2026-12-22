@@ -360,6 +360,105 @@ describe('schema components', () => {
     expect(sections[1]?.parent).toBe(sections[2]?.parent)
   })
 
+  it('applies declared input props over inputProps and composes form and consumer handlers', async () => {
+    const nestedChange = jest.fn()
+    const declaredChange = jest.fn()
+    const declaredFocus = jest.fn()
+    const { result } = await renderHook(() =>
+      useSchemaForm({
+        secret: {
+          value: '',
+          is: 'input',
+          label: 'Secret',
+          placeholder: 'Declared placeholder',
+          maxLength: 12,
+          secureTextEntry: true,
+          keyboardType: 'email-address',
+          autoCapitalize: 'none',
+          returnKeyType: 'next',
+          clearable: true,
+          onFocus: declaredFocus,
+          onChangeText: declaredChange,
+          inputProps: {
+            testID: 'declared-input',
+            placeholder: 'Nested placeholder',
+            maxLength: 8,
+            onChangeText: nestedChange,
+          },
+        },
+      }),
+    )
+    await render(<SchemaForm form={result.current} />)
+    const input = screen.getByTestId('declared-input')
+    expect(input.props.placeholder).toBe('Declared placeholder')
+    expect(input.props.maxLength).toBe(12)
+    expect(input.props.secureTextEntry).toBe(true)
+    expect(input.props.keyboardType).toBe('email-address')
+    expect(input.props.autoCapitalize).toBe('none')
+    await fireEvent.changeText(input, 'pass')
+    await fireEvent(input, 'focus')
+    expect(result.current.getValue('secret')).toBe('pass')
+    expect(nestedChange).toHaveBeenCalledWith('pass')
+    expect(declaredChange).toHaveBeenCalledWith('pass')
+    expect(declaredFocus).toHaveBeenCalled()
+    expect(screen.getByTestId('declared-input-clear')).toBeTruthy()
+  })
+
+  it('registers focus refs, advances to the next field, and can focus the first validation error', async () => {
+    const firstFocus = jest.fn()
+    const secondFocus = jest.fn()
+    const { result } = await renderHook(() =>
+      useSchemaForm(
+        {
+          first: { value: '', is: 'input', returnKeyType: 'next', rules: [{ required: true }] },
+          second: { value: '', is: 'input' },
+        },
+        { errorDisplay: 'inline', focusFirstError: true },
+      ),
+    )
+    result.current.registerRef('first', { focus: firstFocus })
+    result.current.registerRef('second', { focus: secondFocus })
+    expect(result.current.focusNextField('first')).toBe(true)
+    expect(secondFocus).toHaveBeenCalledTimes(1)
+    await act(async () => {
+      await result.current.handleSubmit(jest.fn())()
+    })
+    expect(firstFocus).toHaveBeenCalledTimes(1)
+  })
+
+  it('maps SchemaRender declarations directly to Cell and uses placeholders for empty values', async () => {
+    await render(
+      <SchemaRender
+        source={{ company: '' }}
+        fields={[
+          {
+            key: 'company',
+            label: 'Company',
+            placeholder: 'Not provided',
+            description: 'Profile detail',
+            titleWidth: 96,
+            align: 'left',
+            numberOfLines: 1,
+            ellipsizeMode: 'tail',
+            clickable: true,
+            arrow: true,
+            border: false,
+            disabled: true,
+            cellProps: { testID: 'company-row', description: 'Nested description' },
+          },
+        ]}
+      />,
+    )
+    const cell = screen.getByTestId('company-row')
+    expect(cell.props.accessibilityState).toMatchObject({ disabled: true })
+    expect(screen.getByText('Not provided')).toBeTruthy()
+    expect(screen.getByText('Profile detail')).toBeTruthy()
+    const display = screen.getByText('Not provided')
+    expect(display.props.numberOfLines).toBe(1)
+    expect(display.props.ellipsizeMode).toBe('tail')
+    expect(screen.queryByText('Nested description')).toBeNull()
+  })
+
   it('supports createSchemaForm custom component registration', () => {
     const created = createSchemaForm({ components: { customField: CustomField } })
     expect(created.SchemaForm).toBeDefined()

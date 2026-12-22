@@ -42,6 +42,9 @@ export function CellLayout({
   size,
   titleLines,
   valueLines,
+  titleWidth,
+  titleEllipsizeMode,
+  valueEllipsizeMode,
   classNames,
   styles,
 }: Pick<
@@ -62,6 +65,9 @@ export function CellLayout({
   | 'size'
   | 'titleLines'
   | 'valueLines'
+  | 'titleWidth'
+  | 'titleEllipsizeMode'
+  | 'valueEllipsizeMode'
   | 'classNames'
   | 'styles'
 >) {
@@ -86,11 +92,16 @@ export function CellLayout({
     return {
       ...extra,
       className,
-      style: styles?.[slot],
+      style: [styles?.[slot], extra?.style],
     } as ViewProps
   }
 
-  function slotTextProps(slot: TextSlot, colorClass: string, numberOfLines?: number) {
+  function slotTextProps(
+    slot: TextSlot,
+    colorClass: string,
+    numberOfLines?: number,
+    ellipsizeMode?: 'head' | 'middle' | 'tail' | 'clip',
+  ) {
     const isDescription = slot === 'description'
     const className = semanticClassName(classNames, slot, [
       'shrink',
@@ -103,6 +114,7 @@ export function CellLayout({
     ])
     return {
       numberOfLines,
+      ellipsizeMode,
       ...textClassProps(className, styles?.[slot]),
     }
   }
@@ -144,7 +156,13 @@ export function CellLayout({
       showTitle || hasDescription
         ? createElement(
             View,
-            slotViewProps('titleContainer', cn('min-w-0', !vertical && 'flex-1')),
+            slotViewProps(
+              'titleContainer',
+              cn('min-w-0', !vertical && titleWidth === undefined && 'flex-1'),
+              titleWidth === undefined || titleWidth === 'auto'
+                ? undefined
+                : { style: { width: titleWidth } },
+            ),
             showTitle
               ? createElement(
                   View,
@@ -158,7 +176,12 @@ export function CellLayout({
                   hasTitle
                     ? renderCellText(
                         title,
-                        slotTextProps('title', 'text-tsuki-foreground', titleLines),
+                        slotTextProps(
+                          'title',
+                          'text-tsuki-foreground',
+                          titleLines,
+                          titleEllipsizeMode,
+                        ),
                       )
                     : null,
                   hasExtra
@@ -189,7 +212,10 @@ export function CellLayout({
               cn('min-w-0 flex-row', !vertical && 'flex-1', justifyClass, alignmentClass),
             ),
             hasValue
-              ? renderCellText(value, slotTextProps('value', 'text-tsuki-muted', valueLines))
+              ? renderCellText(
+                  value,
+                  slotTextProps('value', 'text-tsuki-muted', valueLines, valueEllipsizeMode),
+                )
               : null,
             hasValueExtra
               ? createElement(

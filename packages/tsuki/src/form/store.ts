@@ -3,6 +3,10 @@ import type { FormErrors, FormFieldSchema, FormSchema, FormValues } from './engi
 
 export type FormErrorDisplay = 'toast' | 'inline' | 'both'
 
+export interface FormFieldFocusable {
+  focus?: () => void
+}
+
 export interface SchemaFormStore {
   fields: FormSchema
   errors: FormErrors
@@ -26,6 +30,9 @@ export interface SchemaFormStore {
   setErrors: (errors: FormErrors) => void
   setSubmitting: (value: boolean) => void
   extract: (options?: { excludeHidden?: boolean }) => FormValues
+  registerRef: (key: string, ref: FormFieldFocusable | null) => void
+  focusField: (key: string) => boolean
+  focusNextField: (key: string) => boolean
 }
 
 function shallowObjectEqual(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
@@ -42,6 +49,7 @@ export function createSchemaFormStore(fields: FormSchema): SchemaFormStore {
   const listeners = new Map<string, Set<() => void>>()
   const layoutListeners = new Set<() => void>()
   const submittingListeners = new Set<() => void>()
+  const fieldRefs = new Map<string, FormFieldFocusable>()
   let layoutVersion = 0
   let submittingVersion = 0
   let isSubmitting = false
@@ -193,6 +201,24 @@ export function createSchemaFormStore(fields: FormSchema): SchemaFormStore {
     },
     extract(options) {
       return extractSchema(fields, options)
+    },
+    registerRef(key, ref) {
+      if (ref) fieldRefs.set(key, ref)
+      else fieldRefs.delete(key)
+    },
+    focusField(key) {
+      const field = fields[key]
+      const ref = fieldRefs.get(key)
+      if (!field || !ref?.focus || store.isHidden(key) || store.isDisabled(key)) return false
+      ref.focus()
+      return true
+    },
+    focusNextField(key) {
+      const names = Object.keys(fields)
+      const start = names.indexOf(key)
+      for (const name of names.slice(start < 0 ? 0 : start + 1))
+        if (store.focusField(name)) return true
+      return false
     },
   }
   return store

@@ -32,6 +32,9 @@ export const CellRoot = forwardRef<ComponentRef<typeof View>, CellProps>(functio
     size,
     titleLines,
     valueLines,
+    titleWidth,
+    titleEllipsizeMode,
+    valueEllipsizeMode,
     clickable,
     border = true,
     divider,
@@ -103,6 +106,9 @@ export const CellRoot = forwardRef<ComponentRef<typeof View>, CellProps>(functio
         size={size}
         titleLines={titleLines}
         valueLines={valueLines}
+        titleWidth={titleWidth}
+        titleEllipsizeMode={titleEllipsizeMode}
+        valueEllipsizeMode={valueEllipsizeMode}
         classNames={classNames}
         styles={styles}
       />

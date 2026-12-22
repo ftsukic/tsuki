@@ -1,5 +1,11 @@
 # @ftsukic/tsuki
 
+## 1.0.0-beta.19
+
+### Minor Changes
+
+- Add typed declarative field props, controlled input bindings, focus registration, and explicit Cell rendering options to SchemaForm and SchemaRender.
+
 ## 1.0.0-beta.18
 
 ### Minor Changes

@@ -129,46 +129,98 @@ export const SchemaFieldItem = Object.assign(
         : (render as ReactNode)
     }
     const fieldCellProps = field.cellProps as Partial<CellProps> | undefined
+    const fieldOnPress = (field.fn ?? field.onPress) as
+      ((ctx: SchemaFieldComponentProps) => unknown) | undefined
     const commonCell = {
       ...cellProps,
+      ...fieldCellProps,
       title: label,
       disabled,
-      description: displayErrors ? error : (field.description as ReactNode),
-      valueExtra: slot('renderExtra'),
-      leading: slot('renderPrefix'),
-      trailing: slot('renderSuffix'),
-      ...fieldCellProps,
+      description: displayErrors
+        ? error
+        : ((field.description ??
+            field.helperText ??
+            field.help ??
+            fieldCellProps?.description) as ReactNode),
+      valueExtra: slot('renderExtra') ?? field.extra ?? fieldCellProps?.valueExtra,
+      leading: slot('renderPrefix') ?? field.prefix ?? fieldCellProps?.leading,
+      trailing: slot('renderSuffix') ?? field.suffix ?? fieldCellProps?.trailing,
+      vertical: field.layout === undefined ? fieldCellProps?.vertical : field.layout === 'vertical',
+      valueAlign: field.controlAlign ?? fieldCellProps?.valueAlign,
+      titleWidth: field.labelWidth ?? fieldCellProps?.titleWidth,
+      border: field.bordered ?? fieldCellProps?.border,
+      showArrow: field.showArrow ?? fieldCellProps?.showArrow,
+      titleLines: (field.titleLines as number | undefined) ?? fieldCellProps?.titleLines,
+      valueLines: (field.valueNumberOfLines as number | undefined) ?? fieldCellProps?.valueLines,
       required: requiredMark,
     }
     const inputProps = (field.inputProps ?? {}) as InputProps & { clearable?: boolean }
     const {
-      clearable,
       value: _inputValue,
       defaultValue: _inputDefaultValue,
-      onChangeText: inputOnChangeText,
+      onChangeText: nestedOnChangeText,
+      onFocus: nestedOnFocus,
+      onBlur: nestedOnBlur,
+      onSubmitEditing: nestedOnSubmitEditing,
       ...inputRemainder
     } = inputProps
+    const inputRef = useCallback(
+      (ref: { focus?: () => void } | null) => form.registerRef(name, ref),
+      [form, name],
+    )
+    const callInputHandlers = (event: 'onFocus' | 'onBlur' | 'onSubmitEditing', value: unknown) => {
+      const nested = {
+        onFocus: nestedOnFocus,
+        onBlur: nestedOnBlur,
+        onSubmitEditing: nestedOnSubmitEditing,
+      }[event]
+      const direct = field[event] as ((event: never) => void) | undefined
+      ;(nested as ((event: never) => void) | undefined)?.(value as never)
+      direct?.(value as never)
+    }
     const renderInput = (multiline = false) => (
       <Input
         {...inputRemainder}
+        ref={inputRef as never}
         bordered={inputProps.bordered ?? false}
         value={String(value ?? '')}
-        maxLength={inputProps.maxLength ?? (field.maxLength as number | undefined)}
-        allowClear={inputProps.allowClear ?? clearable}
+        maxLength={field.maxLength ?? inputProps.maxLength}
+        allowClear={
+          field.clearable ??
+          inputProps.allowClear ??
+          (inputProps as { clearable?: boolean }).clearable
+        }
         onChangeText={(next) => {
           onChange(next)
-          inputOnChangeText?.(next)
+          nestedOnChangeText?.(next)
+          field.onChangeText?.(next)
         }}
-        multiline={multiline || inputProps.multiline}
+        multiline={field.multiline ?? (multiline || inputProps.multiline)}
         disabled={disabled}
+        readOnly={field.readOnly ?? inputProps.readOnly}
         error={error}
-        placeholder={field.placeholder as string}
+        placeholder={field.placeholder ?? inputProps.placeholder}
+        secureTextEntry={field.secureTextEntry ?? inputProps.secureTextEntry}
+        keyboardType={field.keyboardType ?? inputProps.keyboardType}
+        autoCapitalize={field.autoCapitalize ?? inputProps.autoCapitalize}
+        autoCorrect={field.autoCorrect ?? inputProps.autoCorrect}
+        autoComplete={field.autoComplete ?? inputProps.autoComplete}
+        textContentType={field.textContentType ?? inputProps.textContentType}
+        returnKeyType={field.returnKeyType ?? inputProps.returnKeyType}
+        editable={field.editable ?? inputProps.editable}
+        numberOfLines={field.numberOfLines ?? inputProps.numberOfLines}
+        onFocus={(event) => callInputHandlers('onFocus', event)}
+        onBlur={(event) => callInputHandlers('onBlur', event)}
+        onSubmitEditing={(event) => {
+          callInputHandlers('onSubmitEditing', event)
+          if ((field.returnKeyType ?? inputProps.returnKeyType) === 'next')
+            form.focusNextField(name)
+        }}
       />
     )
-    const onPress = (field.fn ?? field.onPress) as
-      ((ctx: SchemaFieldComponentProps) => unknown) | undefined
     const handlePress = () => {
-      if (onPress) void Promise.resolve(onPress(props)).catch((cause) => form.reportError(cause))
+      if (fieldOnPress)
+        void Promise.resolve(fieldOnPress(props)).catch((cause) => form.reportError(cause))
       if (typeof field.href === 'string') config.onNavigate?.(field.href, field)
     }
     if (typeof field.render === 'function')
@@ -311,12 +363,15 @@ export const SchemaFieldItem = Object.assign(
           <Cell
             {...commonCell}
             value={displayValue ?? ''}
-            clickable={Boolean(onPress || field.href || fieldCellProps?.onPress)}
+            clickable={Boolean(
+              fieldOnPress || field.href || fieldCellProps?.onPress || cellProps?.onPress,
+            )}
             onPress={(event) => {
               handlePress()
               fieldCellProps?.onPress?.(event)
+              cellProps?.onPress?.(event)
             }}
-            showArrow={Boolean(field.href)}
+            showArrow={field.showArrow ?? fieldCellProps?.showArrow ?? Boolean(field.href)}
           />
         )
       }

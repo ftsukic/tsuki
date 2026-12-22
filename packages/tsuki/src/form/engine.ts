@@ -1,3 +1,13 @@
+import type { ReactNode } from 'react'
+import type {
+  FieldControlAlign,
+  FieldLabelAlign,
+  FieldLabelWidth,
+  FieldLayout,
+} from '../field/types'
+import type { CellGroupProps, CellProps } from '../cell/types'
+import type { InputProps } from '../input/types'
+
 export type FormValues = Record<string, unknown>
 
 export interface FormFieldContext {
@@ -22,6 +32,50 @@ export interface FormRule {
 
 export interface FormFieldSchema {
   value?: unknown
+  label?: ReactNode
+  title?: ReactNode
+  required?: boolean
+  description?: ReactNode
+  layout?: FieldLayout
+  labelWidth?: FieldLabelWidth
+  labelAlign?: FieldLabelAlign
+  controlAlign?: FieldControlAlign
+  help?: ReactNode
+  helperText?: ReactNode
+  prefix?: ReactNode
+  suffix?: ReactNode
+  extra?: ReactNode
+  showArrow?: boolean
+  bordered?: boolean
+  readOnly?: boolean
+  placeholder?: InputProps['placeholder']
+  maxLength?: InputProps['maxLength']
+  clearable?: boolean
+  secureTextEntry?: InputProps['secureTextEntry']
+  keyboardType?: InputProps['keyboardType']
+  autoCapitalize?: InputProps['autoCapitalize']
+  autoCorrect?: InputProps['autoCorrect']
+  autoComplete?: InputProps['autoComplete']
+  textContentType?: InputProps['textContentType']
+  returnKeyType?: InputProps['returnKeyType']
+  editable?: InputProps['editable']
+  multiline?: InputProps['multiline']
+  numberOfLines?: InputProps['numberOfLines']
+  onFocus?: InputProps['onFocus']
+  onBlur?: InputProps['onBlur']
+  onSubmitEditing?: InputProps['onSubmitEditing']
+  onChangeText?: InputProps['onChangeText']
+  renderExtra?: ReactNode | ((ctx: unknown) => ReactNode)
+  renderPrefix?: ReactNode | ((ctx: unknown) => ReactNode)
+  renderSuffix?: ReactNode | ((ctx: unknown) => ReactNode)
+  displayValue?: ReactNode
+  options?: unknown[]
+  href?: string
+  inputProps?: Partial<InputProps> & { clearable?: boolean }
+  cellProps?: Partial<CellProps>
+  groupProps?: Omit<CellGroupProps, 'children'>
+  fn?: (ctx: unknown) => unknown
+  onPress?: (ctx: unknown) => unknown
   rules?: FormRule[]
   hidden?: boolean | ((ctx: FormFieldContext) => boolean)
   disabled?: boolean | ((ctx: FormFieldContext) => boolean)

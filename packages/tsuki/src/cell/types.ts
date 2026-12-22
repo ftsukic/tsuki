@@ -35,6 +35,9 @@ export interface CellProps extends Omit<PressableProps, 'children' | 'style' | '
   vertical?: boolean
   center?: boolean
   valueAlign?: 'left' | 'center' | 'right'
+  titleWidth?: number | 'auto'
+  titleEllipsizeMode?: 'head' | 'middle' | 'tail' | 'clip'
+  valueEllipsizeMode?: 'head' | 'middle' | 'tail' | 'clip'
   showArrow?: boolean
   clickable?: boolean
   border?: boolean
