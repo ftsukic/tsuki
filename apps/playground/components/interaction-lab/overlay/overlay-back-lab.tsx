@@ -94,8 +94,7 @@ export function OverlayBackLab() {
 }
 
 function BackLayer({ behavior, onClose }: { behavior: OverlayBackBehavior; onClose: () => void }) {
-  const behaviorLabel =
-    behavior === 'dismiss' ? '关闭' : behavior === 'consume' ? '拦截' : '透传'
+  const behaviorLabel = behavior === 'dismiss' ? '关闭' : behavior === 'consume' ? '拦截' : '透传'
   return (
     <View pointerEvents="box-none" style={styles.layer}>
       <View style={styles.card}>

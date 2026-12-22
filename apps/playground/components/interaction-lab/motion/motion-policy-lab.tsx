@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
 import { Text, useTsukiTheme } from '@ftsukic/tsuki'
-import { useMotionConfig } from "@tsuki-v2/motion/useMotionConfig"
-import { useMotionValue } from "@tsuki-v2/motion/useMotionValue"
+import { useMotionConfig } from '@tsuki-v2/motion/useMotionConfig'
+import { useMotionValue } from '@tsuki-v2/motion/useMotionValue'
 import { TsukiProvider } from '@tsuki-v2/theme/tsuki-provider'
 import { LabSection } from '../common/lab-screen'
 import { ResetButton } from '../common/reset-button'

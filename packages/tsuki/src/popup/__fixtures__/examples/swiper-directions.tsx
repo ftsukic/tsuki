@@ -39,8 +39,13 @@ export default function PopupSwiperDirections() {
         <Button size="small" onPress={() => setLocked((value) => !value)}>
           {locked ? '阻力：1（锁定）' : '阻力：0.75（橡皮筋效果）'}
         </Button>
-        <Text>当前位置：{{ bottom: '底部', top: '顶部', left: '左侧', right: '右侧', center: '居中' }[position]}</Text>
-        <Text>允许的方向：{allowedDirections.map((direction) => directionLabels[direction]).join('、')}</Text>
+        <Text>
+          当前位置：
+          {{ bottom: '底部', top: '顶部', left: '左侧', right: '右侧', center: '居中' }[position]}
+        </Text>
+        <Text>
+          允许的方向：{allowedDirections.map((direction) => directionLabels[direction]).join('、')}
+        </Text>
         <Text>
           最近滑动方向：{lastDirection === 'None yet' ? '尚未滑动' : directionLabels[lastDirection]}
         </Text>
@@ -59,8 +64,14 @@ export default function PopupSwiperDirections() {
         onVisibleChange={setVisible}
       >
         <View style={{ gap: 12, padding: 20 }}>
-          <Text className="text-lg font-semibold">{{ bottom: '底部', top: '顶部', left: '左侧', right: '右侧', center: '居中' }[position]}滑动面板</Text>
-          <Text>向{allowedDirections.map((direction) => directionLabels[direction]).join('或')}拖动即可关闭。</Text>
+          <Text className="text-lg font-semibold">
+            {{ bottom: '底部', top: '顶部', left: '左侧', right: '右侧', center: '居中' }[position]}
+            滑动面板
+          </Text>
+          <Text>
+            向{allowedDirections.map((direction) => directionLabels[direction]).join('或')}
+            拖动即可关闭。
+          </Text>
           <Button onPress={() => setVisible(false)}>关闭面板</Button>
         </View>
       </PopupSwiper>

@@ -256,16 +256,13 @@ function DeclarativeRuntimePanel({ contextValue }: { contextValue: string }) {
         />
         <DebugRow label="呈现阶段" value={entryList} />
         <DebugRow label="代数" value={generations} />
-        <DebugRow
-          label="当前主题"
-          value={`${theme.scheme} / ${theme.semantic.colorPrimary}`}
-        />
+        <DebugRow label="当前主题" value={`${theme.scheme} / ${theme.semantic.colorPrimary}`} />
         <DebugRow label="业务上下文值" value={contextValue} />
-          <DebugRow
-            label="视图宿主数量"
-            testID="overlay-declarative-debug-host-count"
-            value={hostEnabled ? '1' : '0'}
-          />
+        <DebugRow
+          label="视图宿主数量"
+          testID="overlay-declarative-debug-host-count"
+          value={hostEnabled ? '1' : '0'}
+        />
       </View>
     </LabSection>
   )

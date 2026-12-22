@@ -30,7 +30,14 @@ export default function ToggleAll() {
           反选
         </Button>
       </Space>
-      <Text>已选：{value.map((item) => (item === 'email' ? '邮件通知' : item === 'push' ? '推送通知' : '短信通知')).join('、') || '无'}</Text>
+      <Text>
+        已选：
+        {value
+          .map((item) =>
+            item === 'email' ? '邮件通知' : item === 'push' ? '推送通知' : '短信通知',
+          )
+          .join('、') || '无'}
+      </Text>
     </Space>
   )
 }

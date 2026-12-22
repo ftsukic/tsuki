@@ -17,8 +17,8 @@ import type {
 } from '@tsuki-v2/gesture/types'
 
 const axes = [
-  { label: "水平", value: 'horizontal' },
-  { label: "垂直", value: 'vertical' },
+  { label: '水平', value: 'horizontal' },
+  { label: '垂直', value: 'vertical' },
   { label: '自动锁定', value: 'auto' },
 ] as const
 
@@ -69,10 +69,7 @@ export function PanLab() {
   }))
 
   return (
-    <LabSection
-      title="拖动"
-      description="拖动方块。达到阈值后，自动锁定会选择方向轴。"
-    >
+    <LabSection title="拖动" description="拖动方块。达到阈值后，自动锁定会选择方向轴。">
       <ChoiceControl
         label="方向轴"
         value={axis}

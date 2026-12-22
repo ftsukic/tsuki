@@ -178,9 +178,7 @@ it('completes a mask-free transition through the Content channel alone', async (
   expect(screen.getByTestId('overlay-transition-debug-presentation-phase').props.children).toBe(
     'entered',
   )
-  expect(screen.getByTestId('overlay-transition-debug-mask-progress').props.children).toBe(
-    '未挂载',
-  )
+  expect(screen.getByTestId('overlay-transition-debug-mask-progress').props.children).toBe('未挂载')
   expect(screen.queryByTestId('overlay-transition-mask-layer')).toBeNull()
   expect(screen.getByText('浮层 1')).toBeTruthy()
 
@@ -293,9 +291,7 @@ it('runs the Imperative Lab through root-bound controllers and the shared Regist
   await fireEvent.press(screen.getByTestId('overlay-imperative-close'))
   expect(screen.getByTestId('overlay-imperative-status').props.children).toBe('关闭结果：true')
   await fireEvent.press(screen.getByTestId('overlay-imperative-close-again'))
-  expect(screen.getByTestId('overlay-imperative-status').props.children).toBe(
-    '关闭结果：false',
-  )
+  expect(screen.getByTestId('overlay-imperative-status').props.children).toBe('关闭结果：false')
   await fireEvent.press(screen.getByTestId('overlay-imperative-update-closing'))
   expect(screen.getByTestId('overlay-imperative-status').props.children).toBe(
     '关闭过程中的更新结果：true',

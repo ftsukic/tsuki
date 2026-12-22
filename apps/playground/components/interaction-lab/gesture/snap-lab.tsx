@@ -58,8 +58,8 @@ export function SnapLab() {
         label="吸附点"
         value={snapProfile}
         options={[
-          { label: "单个", value: 'single' },
-          { label: "多个", value: 'multiple' },
+          { label: '单个', value: 'single' },
+          { label: '多个', value: 'multiple' },
         ]}
         onChange={setSnapProfile}
         testID="snap-profile"
@@ -120,10 +120,7 @@ export function SnapLab() {
           label="释放速度"
           value={result ? `${Math.round(result.velocityX)} px/s` : '—'}
         />
-        <ValueDisplay
-          label="吸附目标"
-          value={result ? `${Math.round(result.targetX)} px` : '—'}
-        />
+        <ValueDisplay label="吸附目标" value={result ? `${Math.round(result.targetX)} px` : '—'} />
         <ValueDisplay
           label="已取消 / 已回弹"
           value={result?.state === 'cancelled' ? '是' : result ? '否' : '—'}

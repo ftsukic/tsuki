@@ -133,11 +133,7 @@ function StackLayer({
         <Text style={styles.title}>浮层第 {order} 层</Text>
         <Text selectable>当前版本：{revision}</Text>
         <Text selectable>返回键行为：拦截</Text>
-        <Action
-          label="关闭此层"
-          onPress={onClose}
-          testID={`overlay-stack-close-${order}`}
-        />
+        <Action label="关闭此层" onPress={onClose} testID={`overlay-stack-close-${order}`} />
       </View>
     </View>
   )

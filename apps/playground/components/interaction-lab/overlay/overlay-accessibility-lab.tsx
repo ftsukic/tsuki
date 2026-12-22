@@ -5,7 +5,7 @@ import type { OverlayController, OverlayHandle } from '@tsuki-v2/overlay/control
 import { OverlayPortal } from '@tsuki-v2/overlay/overlay-portal'
 import type { OverlayAccessibilityMode } from '@tsuki-v2/overlay/types'
 import { getOverlayAccessibilityBoundaryIndex } from '@tsuki-v2/overlay/accessibility/isolation'
-import { useOverlayController } from "@tsuki-v2/overlay/useOverlayController"
+import { useOverlayController } from '@tsuki-v2/overlay/useOverlayController'
 import { useOverlayRuntime } from '@tsuki-v2/overlay/use-overlay-runtime'
 import { useTsukiTheme, Text } from '@ftsukic/tsuki'
 import { LabSection } from '../common/lab-screen'
@@ -365,15 +365,9 @@ function AccessibilityDiagnostics({
   return (
     <View style={styles.diagnostics} testID="overlay-accessibility-diagnostics">
       <DiagnosticRow label="浮层条目数" value={String(entries.length)} />
-      <DiagnosticRow
-        label="页面背景操作次数"
-        value={String(backgroundActivationCount)}
-      />
+      <DiagnosticRow label="页面背景操作次数" value={String(backgroundActivationCount)} />
       <DiagnosticRow label="模态层操作次数" value={String(modalActivationCount)} />
-      <DiagnosticRow
-        label="当前模态层 ID"
-        value={activeModal ? String(activeModal.id) : 'none'}
-      />
+      <DiagnosticRow label="当前模态层 ID" value={activeModal ? String(activeModal.id) : 'none'} />
       <DiagnosticRow label="页面隔离" value={activeModal ? '已启用' : '未启用'} />
       <DiagnosticRow
         label="初始焦点目标"

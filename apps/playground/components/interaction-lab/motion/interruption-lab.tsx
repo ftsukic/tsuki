@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
 import { useTsukiTheme } from '@ftsukic/tsuki'
-import { useMotionValue } from "@tsuki-v2/motion/useMotionValue"
+import { useMotionValue } from '@tsuki-v2/motion/useMotionValue'
 import { LabSection } from '../common/lab-screen'
 import { ResetButton } from '../common/reset-button'
 import { ValueDisplay } from '../common/value-display'
@@ -35,10 +35,7 @@ export function InterruptionLab() {
   }
 
   return (
-    <LabSection
-      title="动画中断"
-      description="在共享值动画运行时反向改变目标值。"
-    >
+    <LabSection title="动画中断" description="在共享值动画运行时反向改变目标值。">
       <View style={[styles.track, { backgroundColor: token.colorBackground }]}>
         <Animated.View
           style={[styles.dot, { backgroundColor: token.colorPrimary }, animatedStyle]}

@@ -6,7 +6,7 @@ import { OverlayThemeScopeContext } from '@tsuki-v2/overlay/context'
 import type { OverlayController, OverlayHandle } from '@tsuki-v2/overlay/controller'
 import type { OverlayPhase } from '@tsuki-v2/overlay/types'
 import type { OverlayTransitionConfig } from '@tsuki-v2/overlay/transition/types'
-import { useOverlayController } from "@tsuki-v2/overlay/useOverlayController"
+import { useOverlayController } from '@tsuki-v2/overlay/useOverlayController'
 import { useOverlayRuntime } from '@tsuki-v2/overlay/use-overlay-runtime'
 import { useTsukiTheme, Text } from '@ftsukic/tsuki'
 import { useDemoTheme } from '../../demo-provider'
@@ -94,7 +94,7 @@ function ImperativeLabContent({
   const openEntry = (scope: 'current' | 'root' | 'other' = 'current', closeImmediately = false) => {
     const controller = controllersRef.current?.[scope]
     if (!controller) {
-    setStatus('控制器所有者已卸载')
+      setStatus('控制器所有者已卸载')
       return
     }
 
@@ -377,10 +377,7 @@ function ImperativeRuntimePanel({
     : 'none'
 
   return (
-    <LabSection
-      title="命令式运行时"
-      description="共享根节点浮层注册表和视图宿主的实时状态。"
-    >
+    <LabSection title="命令式运行时" description="共享根节点浮层注册表和视图宿主的实时状态。">
       <View style={[styles.debug, { borderColor: token.colorBorder }]}>
         <DebugRow label="条目 ID" value={entries.map((entry) => entry.id).join(', ') || '—'} />
         <DebugRow
@@ -393,10 +390,7 @@ function ImperativeRuntimePanel({
           testID="overlay-imperative-debug-phase-/-generation-/-theme"
           value={details}
         />
-        <DebugRow
-          label="当前主题"
-          value={`${theme.scheme} / ${theme.semantic.colorPrimary}`}
-        />
+        <DebugRow label="当前主题" value={`${theme.scheme} / ${theme.semantic.colorPrimary}`} />
         <DebugRow
           label="根节点主题"
           value={`${rootTheme.scheme} / ${rootTheme.semantic.colorPrimary}`}

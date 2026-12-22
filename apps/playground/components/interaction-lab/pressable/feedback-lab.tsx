@@ -105,10 +105,7 @@ export function FeedbackLab() {
         <ResetButton label="清除事件" onPress={() => setEvents([])} />
       </View>
       <ValueDisplay label="反馈模式" value={mode} />
-      <ValueDisplay
-        label="原生事件顺序"
-        value={events.length ? events.join(' → ') : '尚无事件'}
-      />
+      <ValueDisplay label="原生事件顺序" value={events.length ? events.join(' → ') : '尚无事件'} />
     </LabSection>
   )
 }
@@ -140,7 +137,9 @@ function ModeButton({
       ]}
       testID={testID}
     >
-      <Text style={{ color: active ? token.colorPrimaryForeground : token.colorForeground }}>{label}</Text>
+      <Text style={{ color: active ? token.colorPrimaryForeground : token.colorForeground }}>
+        {label}
+      </Text>
     </Pressable>
   )
 }

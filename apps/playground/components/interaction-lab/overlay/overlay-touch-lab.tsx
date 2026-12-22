@@ -74,17 +74,9 @@ export function OverlayTouchLab() {
         description="Host 和浮层容器使用 box-none；悬浮卡片只接收可见区域内的触摸，遮罩则接收全屏触摸。"
       >
         <View style={styles.actions}>
-          <Action
-            label="显示无遮罩卡片"
-            onPress={addFloating}
-            testID="overlay-touch-floating"
-          />
+          <Action label="显示无遮罩卡片" onPress={addFloating} testID="overlay-touch-floating" />
           <Action label="显示全屏遮罩" onPress={addMask} testID="overlay-touch-mask" />
-          <Action
-            label="添加两层浮层"
-            onPress={addLayeredTouch}
-            testID="overlay-touch-stack"
-          />
+          <Action label="添加两层浮层" onPress={addLayeredTouch} testID="overlay-touch-stack" />
           <Action
             label="清空浮层"
             onPress={() => ids.forEach(removeEntry)}
@@ -98,9 +90,7 @@ export function OverlayTouchLab() {
           testID="overlay-touch-page-target"
         >
           <Text style={styles.pageTargetLabel}>页面背景操作次数：{pageTaps}</Text>
-          <Text style={styles.helper}>
-            悬浮卡片打开时，点击此区域可测试事件穿透。
-          </Text>
+          <Text style={styles.helper}>悬浮卡片打开时，点击此区域可测试事件穿透。</Text>
         </Pressable>
         <Text selectable testID="overlay-touch-outside-count">
           遮罩外点击次数：{outsideTaps}

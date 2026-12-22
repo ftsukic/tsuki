@@ -15,9 +15,7 @@ export function AppearanceSection({ mode, scheme, onChange }: AppearanceSectionP
   return (
     <View style={styles.section} testID="appearance-section">
       <Text style={styles.title}>外观模式</Text>
-      <Text style={styles.description}>
-        跟随系统、浅色和深色模式会同步更新组件预览。
-      </Text>
+      <Text style={styles.description}>跟随系统、浅色和深色模式会同步更新组件预览。</Text>
       <Segmented
         block
         value={mode}
