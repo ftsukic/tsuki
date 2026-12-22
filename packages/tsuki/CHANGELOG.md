@@ -1,5 +1,11 @@
 # @ftsukic/tsuki
 
+## 1.0.0-beta.16
+
+### Patch Changes
+
+- Drive Message auto-close from UI-thread timing with a JavaScript timer fallback.
+
 ## 1.0.0-beta.15
 
 ### Patch Changes

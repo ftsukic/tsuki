@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native'
 import Animated, { LinearTransition, useAnimatedStyle } from 'react-native-reanimated'
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import { useMotionConfig } from '../motion/useMotionConfig'
+import { useMotionTimer } from '../motion/useMotionTimer'
 import { useMotionValue } from '../motion/useMotionValue'
 import { useTsukiTheme } from '../theme/theme'
 import { MessageContent } from './message-content'
@@ -80,20 +81,24 @@ function MessageStackItem({
   onExit: (id: number) => void
 }) {
   const theme = useTsukiTheme()
-  const { durationScale } = useMotionConfig()
+  const { durationScale, shouldAnimate } = useMotionConfig()
   const { value: progress, animateTo } = useMotionValue(0)
+  const { schedule: scheduleClose, cancel: cancelClose } = useMotionTimer()
   const entryStartedRef = useRef(false)
   const exitStartedRef = useRef(false)
   const exitedRef = useRef(false)
+  const closeStartedRef = useRef(false)
   const animateToRef = useRef(animateTo)
   const durationScaleRef = useRef(durationScale)
   const animationDurationRef = useRef(theme.components.Message.animationDuration)
+  const onCloseRef = useRef(onClose)
   const onExitRef = useRef(onExit)
   const requestRef = useRef(request)
   useEffect(() => {
     animateToRef.current = animateTo
     durationScaleRef.current = durationScale
     animationDurationRef.current = theme.components.Message.animationDuration
+    onCloseRef.current = onClose
     onExitRef.current = onExit
     requestRef.current = request
   })
@@ -143,10 +148,29 @@ function MessageStackItem({
   }, [phase, request.id])
 
   useEffect(() => {
-    if (phase !== 'active' || !Number.isFinite(duration) || duration <= 0) return
-    const timer = setTimeout(() => onClose(request.id), duration)
-    return () => clearTimeout(timer)
-  }, [duration, onClose, options, phase, request])
+    if (
+      phase !== 'active' ||
+      closeStartedRef.current ||
+      !Number.isFinite(duration) ||
+      duration <= 0
+    ) {
+      cancelClose()
+      return
+    }
+
+    const closeOnce = () => {
+      if (closeStartedRef.current) return
+      closeStartedRef.current = true
+      onCloseRef.current(request.id)
+    }
+
+    if (shouldAnimate) scheduleClose(duration, closeOnce)
+    const fallbackTimer = setTimeout(closeOnce, duration)
+    return () => {
+      cancelClose()
+      clearTimeout(fallbackTimer)
+    }
+  }, [cancelClose, duration, options, phase, request, scheduleClose, shouldAnimate])
 
   const {
     afterClose: _afterClose,

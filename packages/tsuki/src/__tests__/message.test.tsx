@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { act, cleanup, render, screen } from '@testing-library/react-native'
 import { StyleSheet } from 'react-native'
+import * as Reanimated from 'react-native-reanimated'
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
+import * as Worklets from 'react-native-worklets'
 import { Message, MessageServiceBridge, TsukiProvider, createMessageService } from '..'
 import type { MessageHandle, MessageType } from '..'
 import { useOverlayRuntime } from '../overlay/use-overlay-runtime'
@@ -22,6 +24,21 @@ afterEach(() => {
   jest.useRealTimers()
   jest.restoreAllMocks()
 })
+
+function mockUiTimerCallbacks() {
+  const callbacks: Array<(finished?: boolean) => void> = []
+  const createTiming = jest.requireActual('react-native-reanimated')
+    .withTiming as typeof Reanimated.withTiming
+  jest.spyOn(Worklets, 'scheduleOnRN').mockImplementation(((callback, ...args) => {
+    callback(...args)
+  }) as typeof Worklets.scheduleOnRN)
+  jest.spyOn(Reanimated, 'withTiming').mockImplementation(((target, config, callback) => {
+    if (config?.duration === 1 && callback) callbacks.push(callback)
+    else callback?.(true)
+    return createTiming(target, config)
+  }) as typeof Reanimated.withTiming)
+  return callbacks
+}
 
 it('renders all five types as horizontal top pills below the safe area', async () => {
   const types: MessageType[] = ['info', 'success', 'warning', 'error', 'loading']
@@ -260,6 +277,165 @@ it('keeps duration zero Message requests open until the handle closes them', asy
   expect(requireRegistry(store).getSnapshot()[0].visible).toBe(true)
   await act(async () => handle.close())
   expect(requireRegistry(store).getSnapshot()[0].visible).toBe(false)
+})
+
+it('auto-closes an imperative Message from the UI-thread timer before JS timers advance', async () => {
+  jest.useFakeTimers()
+  const uiTimerCallbacks = mockUiTimerCallbacks()
+  const service = createMessageService()
+  const store: RegistryStore = {}
+  const afterClose = jest.fn()
+  await render(
+    <TsukiProvider theme={{ motion: { reducedMotion: 'never' } }}>
+      <MessageServiceBridge service={service} />
+      <RegistryCapture store={store} />
+    </TsukiProvider>,
+  )
+
+  await act(async () => {
+    service.info({ message: 'UI timer', duration: 50, afterClose })
+  })
+  expect(uiTimerCallbacks).toHaveLength(1)
+  expect(requireRegistry(store).getSnapshot()[0].visible).toBe(true)
+
+  await act(async () => uiTimerCallbacks[0](true))
+
+  expect(screen.queryByText('UI timer')).toBeNull()
+  expect(afterClose).toHaveBeenCalledTimes(1)
+})
+
+it('keeps reduced-motion Message auto-close on the JavaScript timer fallback', async () => {
+  jest.useFakeTimers()
+  const uiTimerCallbacks = mockUiTimerCallbacks()
+  const service = createMessageService()
+  const store: RegistryStore = {}
+  const afterClose = jest.fn()
+  await render(
+    <TsukiProvider theme={{ motion: { reducedMotion: 'always' } }}>
+      <MessageServiceBridge service={service} />
+      <RegistryCapture store={store} />
+    </TsukiProvider>,
+  )
+
+  await act(async () => {
+    service.info({ message: 'Fallback timer', duration: 50, afterClose })
+  })
+  expect(uiTimerCallbacks).toHaveLength(0)
+
+  await act(async () => {
+    jest.advanceTimersByTime(50)
+  })
+
+  expect(screen.queryByText('Fallback timer')).toBeNull()
+  expect(afterClose).toHaveBeenCalledTimes(1)
+})
+
+it('ignores a fallback callback after the UI-thread timer already closed the Message', async () => {
+  jest.useFakeTimers()
+  const uiTimerCallbacks = mockUiTimerCallbacks()
+  const fallbackSpy = jest.spyOn(global, 'setTimeout')
+  const service = createMessageService()
+  const afterClose = jest.fn()
+  await render(
+    <TsukiProvider theme={{ motion: { reducedMotion: 'never' } }}>
+      <MessageServiceBridge service={service} />
+    </TsukiProvider>,
+  )
+
+  await act(async () => {
+    service.info({ message: 'One close', duration: 50, afterClose })
+  })
+  const fallbackCallback = fallbackSpy.mock.calls.find(([, delay]) => delay === 50)?.[0]
+  expect(fallbackCallback).toEqual(expect.any(Function))
+
+  await act(async () => uiTimerCallbacks[0](true))
+  await act(async () => (fallbackCallback as () => void)())
+
+  expect(afterClose).toHaveBeenCalledTimes(1)
+})
+
+it('resets the UI-thread timer when an imperative Message duration is updated', async () => {
+  jest.useFakeTimers()
+  const uiTimerCallbacks = mockUiTimerCallbacks()
+  const service = createMessageService()
+  const afterClose = jest.fn()
+  await render(
+    <TsukiProvider theme={{ motion: { reducedMotion: 'never' } }}>
+      <MessageServiceBridge service={service} />
+    </TsukiProvider>,
+  )
+
+  let handle!: MessageHandle
+  await act(async () => {
+    handle = service.info({ message: 'Before update', duration: 50, afterClose })
+  })
+  await act(async () => handle.update({ message: 'After update', duration: 100 }))
+  expect(uiTimerCallbacks).toHaveLength(2)
+
+  await act(async () => uiTimerCallbacks[0](true))
+  expect(screen.getByText('After update')).toBeTruthy()
+  expect(afterClose).not.toHaveBeenCalled()
+
+  await act(async () => uiTimerCallbacks[1](true))
+  expect(screen.queryByText('After update')).toBeNull()
+  expect(afterClose).toHaveBeenCalledTimes(1)
+})
+
+it('cancels the pending Message timer when an imperative Message closes manually', async () => {
+  jest.useFakeTimers()
+  const uiTimerCallbacks = mockUiTimerCallbacks()
+  const service = createMessageService()
+  const afterClose = jest.fn()
+  await render(
+    <TsukiProvider theme={{ motion: { reducedMotion: 'never' } }}>
+      <MessageServiceBridge service={service} />
+    </TsukiProvider>,
+  )
+
+  let handle!: MessageHandle
+  await act(async () => {
+    handle = service.info({ message: 'Manual close', duration: 50, afterClose })
+  })
+  await act(async () => handle.close())
+
+  await act(async () => uiTimerCallbacks[0](true))
+  await act(async () => {
+    jest.advanceTimersByTime(50)
+  })
+
+  expect(afterClose).toHaveBeenCalledTimes(1)
+  expect(screen.queryByText('Manual close')).toBeNull()
+})
+
+it('cancels a scheduled UI-thread timer and fallback when its Message unmounts', async () => {
+  jest.useFakeTimers()
+  const uiTimerCallbacks = mockUiTimerCallbacks()
+  const cancelAnimation = jest.spyOn(Reanimated, 'cancelAnimation')
+  const setTimeoutSpy = jest.spyOn(global, 'setTimeout')
+  const clearTimeoutSpy = jest.spyOn(global, 'clearTimeout')
+  const onVisibleChange = jest.fn()
+  const view = await render(
+    <TsukiProvider theme={{ motion: { reducedMotion: 'never' } }}>
+      <Message
+        defaultVisible
+        duration={50}
+        message="Unmount timer"
+        onVisibleChange={onVisibleChange}
+      />
+    </TsukiProvider>,
+  )
+  expect(uiTimerCallbacks).toHaveLength(1)
+  const fallbackHandles = setTimeoutSpy.mock.results
+    .filter((_, index) => setTimeoutSpy.mock.calls[index][1] === 50)
+    .map(({ value }) => value)
+  expect(fallbackHandles.length).toBeGreaterThan(0)
+
+  await act(async () => view.unmount())
+  expect(cancelAnimation).toHaveBeenCalled()
+  expect(clearTimeoutSpy.mock.calls.some(([handle]) => fallbackHandles.includes(handle))).toBe(true)
+  await act(async () => uiTimerCallbacks[0](true))
+
+  expect(onVisibleChange).not.toHaveBeenCalled()
 })
 
 it('finishes and closes an imperative Message when its exit callback never arrives', async () => {
