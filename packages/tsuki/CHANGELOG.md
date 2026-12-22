@@ -1,5 +1,11 @@
 # @ftsukic/tsuki
 
+## 1.0.0-beta.15
+
+### Patch Changes
+
+- Ensure stacked Messages unmount when the native exit animation callback does not arrive.
+
 ## 1.0.0-beta.14
 
 ### Minor Changes

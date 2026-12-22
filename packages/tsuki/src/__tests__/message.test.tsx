@@ -6,6 +6,7 @@ import { Message, MessageServiceBridge, TsukiProvider, createMessageService } fr
 import type { MessageHandle, MessageType } from '..'
 import { useOverlayRuntime } from '../overlay/use-overlay-runtime'
 import type { OverlayRegistry } from '../overlay/types'
+import * as MotionValue from '../motion/useMotionValue'
 import { getDefaultTheme } from '../theme/defaults'
 
 jest.mock('../overlay/transition', () => {
@@ -259,6 +260,58 @@ it('keeps duration zero Message requests open until the handle closes them', asy
   expect(requireRegistry(store).getSnapshot()[0].visible).toBe(true)
   await act(async () => handle.close())
   expect(requireRegistry(store).getSnapshot()[0].visible).toBe(false)
+})
+
+it('finishes and closes an imperative Message when its exit callback never arrives', async () => {
+  jest.useFakeTimers()
+  const service = createMessageService()
+  const store: RegistryStore = {}
+  const afterClose = jest.fn()
+  const animateTo = jest.fn()
+  const value = { get: () => 1 } as ReturnType<typeof MotionValue.useMotionValue>['value']
+  jest.spyOn(MotionValue, 'useMotionValue').mockReturnValue({
+    value,
+    animateTo,
+    decay: jest.fn(),
+    cancel: jest.fn(),
+  })
+
+  await render(
+    <TsukiProvider theme={{ components: { Message: { animationDuration: 20 } } }}>
+      <MessageServiceBridge service={service} />
+      <RegistryCapture store={store} />
+    </TsukiProvider>,
+  )
+
+  await act(async () => {
+    service.info({ message: 'Wait for fallback', duration: 50, afterClose })
+  })
+  expect(screen.getByText('Wait for fallback')).toBeTruthy()
+  expect(animateTo).toHaveBeenNthCalledWith(1, 1, { duration: 20 }, expect.any(Function))
+
+  await act(async () => {
+    jest.advanceTimersByTime(50)
+  })
+  expect(animateTo).toHaveBeenNthCalledWith(2, 0, { duration: 16 }, expect.any(Function))
+  expect(screen.getByText('Wait for fallback')).toBeTruthy()
+  expect(requireRegistry(store).getSnapshot()[0].visible).toBe(true)
+
+  await act(async () => {
+    jest.advanceTimersByTime(115)
+  })
+  expect(screen.getByText('Wait for fallback')).toBeTruthy()
+
+  await act(async () => {
+    jest.advanceTimersByTime(1)
+  })
+  expect(screen.queryByText('Wait for fallback')).toBeNull()
+  expect(afterClose).toHaveBeenCalledTimes(1)
+  expect(requireRegistry(store).getSnapshot()[0].visible).toBe(false)
+
+  await act(async () => {
+    jest.advanceTimersByTime(1000)
+  })
+  expect(afterClose).toHaveBeenCalledTimes(1)
 })
 
 function RegistryCapture({ store }: { store: RegistryStore }) {

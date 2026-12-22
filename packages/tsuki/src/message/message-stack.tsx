@@ -8,6 +8,8 @@ import { useTsukiTheme } from '../theme/theme'
 import { MessageContent } from './message-content'
 import type { MessageOptions } from './types'
 
+const EXIT_FALLBACK_BUFFER_MS = 100
+
 interface MessageStackRequest {
   readonly id: number
   options: MessageOptions
@@ -78,9 +80,23 @@ function MessageStackItem({
   onExit: (id: number) => void
 }) {
   const theme = useTsukiTheme()
+  const { durationScale } = useMotionConfig()
   const { value: progress, animateTo } = useMotionValue(0)
-  const enteredRef = useRef(false)
+  const entryStartedRef = useRef(false)
+  const exitStartedRef = useRef(false)
   const exitedRef = useRef(false)
+  const animateToRef = useRef(animateTo)
+  const durationScaleRef = useRef(durationScale)
+  const animationDurationRef = useRef(theme.components.Message.animationDuration)
+  const onExitRef = useRef(onExit)
+  const requestRef = useRef(request)
+  useEffect(() => {
+    animateToRef.current = animateTo
+    durationScaleRef.current = durationScale
+    animationDurationRef.current = theme.components.Message.animationDuration
+    onExitRef.current = onExit
+    requestRef.current = request
+  })
   const options = request.options
   const phase = request.phase
   const animatedStyle = useAnimatedStyle(() => {
@@ -94,29 +110,37 @@ function MessageStackItem({
     options.duration ?? (options.type === 'loading' ? 0 : theme.components.Message.duration)
 
   useEffect(() => {
-    if (phase === 'active') {
-      if (enteredRef.current) return
-      animateTo(1, { duration: theme.components.Message.animationDuration }, (finished) => {
-        if (finished && request.phase === 'active') {
-          enteredRef.current = true
-          request.options.afterOpen?.()
-        }
-      })
-      return
+    if (phase !== 'active' || entryStartedRef.current) return
+    entryStartedRef.current = true
+    animateToRef.current(1, { duration: animationDurationRef.current }, (finished) => {
+      const latestRequest = requestRef.current
+      if (finished && latestRequest.phase === 'active') latestRequest.options.afterOpen?.()
+    })
+  }, [phase, request.id])
+
+  useEffect(() => {
+    if (phase !== 'exiting' || exitStartedRef.current || exitedRef.current) return
+    exitStartedRef.current = true
+
+    const exitDuration = Math.round(animationDurationRef.current * 0.82)
+    let fallbackTimer: ReturnType<typeof setTimeout>
+    const finishExit = () => {
+      if (exitedRef.current) return
+      exitedRef.current = true
+      clearTimeout(fallbackTimer)
+      onExitRef.current(request.id)
     }
 
-    if (exitedRef.current) return
-    animateTo(
-      0,
-      { duration: Math.round(theme.components.Message.animationDuration * 0.82) },
-      (finished) => {
-        if (finished) {
-          exitedRef.current = true
-          onExit(request.id)
-        }
-      },
+    fallbackTimer = setTimeout(
+      finishExit,
+      Math.max(0, exitDuration * durationScaleRef.current) + EXIT_FALLBACK_BUFFER_MS,
     )
-  }, [animateTo, onExit, phase, progress, request, theme.components.Message.animationDuration])
+    animateToRef.current(0, { duration: exitDuration }, (finished) => {
+      if (finished) finishExit()
+    })
+
+    return () => clearTimeout(fallbackTimer)
+  }, [phase, request.id])
 
   useEffect(() => {
     if (phase !== 'active' || !Number.isFinite(duration) || duration <= 0) return
