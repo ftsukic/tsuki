@@ -170,6 +170,11 @@ export const Picker = forwardRef<PickerRef, PickerProps>(function Picker(
           )}
           style={[
             {
+              height: 44,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              paddingHorizontal: 16,
               borderBottomWidth: StyleSheet.hairlineWidth,
               borderBottomColor: theme.semantic.colorBorder,
             },
@@ -233,7 +238,15 @@ export const Picker = forwardRef<PickerRef, PickerProps>(function Picker(
         {...classNameProps(
           semanticClassName(classNames, 'body', 'relative flex-row overflow-hidden'),
         )}
-        style={[{ height: rowHeight * itemCount }, styles?.body]}
+        style={[
+          {
+            height: rowHeight * itemCount,
+            position: 'relative',
+            flexDirection: 'row',
+            overflow: 'hidden',
+          },
+          styles?.body,
+        ]}
         testID="picker-body"
       >
         {normalizedColumns.map((options, index) => {

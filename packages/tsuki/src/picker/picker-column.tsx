@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Platform, View } from 'react-native'
+import { Platform, Pressable, View } from 'react-native'
 import type {
   LayoutChangeEvent,
   NativeScrollEvent,
@@ -7,14 +7,8 @@ import type {
   ScrollView as NativeScrollView,
   ScrollViewProps,
 } from 'react-native'
-import { Pressable, ScrollView } from 'react-native-gesture-handler'
-import Animated, {
-  Extrapolation,
-  interpolate,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
-} from 'react-native-reanimated'
+import { ScrollView } from 'react-native-gesture-handler'
+import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated'
 import type { ScrollEvent } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import { useMotionConfig } from '../motion/useMotionConfig'
@@ -45,10 +39,7 @@ interface PickerOptionRowProps {
   columnIndex: number
   option: PickerOption
   selected: boolean
-  selectedIndex: number
   itemHeight: number
-  scrollY: { value: number }
-  shouldAnimate: boolean
   styles?: PickerStyles
   onSelect: (index: number) => void
   baseClassName: string
@@ -63,10 +54,7 @@ const PickerOptionRow = memo(function PickerOptionRow({
   columnIndex,
   option,
   selected,
-  selectedIndex,
   itemHeight,
-  scrollY,
-  shouldAnimate,
   styles,
   onSelect,
   baseClassName,
@@ -76,17 +64,6 @@ const PickerOptionRow = memo(function PickerOptionRow({
   selectedLabelClassName,
 }: PickerOptionRowProps) {
   const disabled = Boolean(option.disabled)
-  const animatedStyle = useAnimatedStyle(() => {
-    const distance = shouldAnimate
-      ? Math.abs(index * itemHeight - scrollY.value) / itemHeight
-      : Math.abs(index - selectedIndex)
-    const opacity = interpolate(distance, [0, 1, 2, 3], [1, 0.72, 0.48, 0.24], Extrapolation.CLAMP)
-    const scale = interpolate(distance, [0, 1, 2], [1, 0.94, 0.88], Extrapolation.CLAMP)
-    return {
-      opacity: opacity * (disabled ? 0.4 : 1),
-      transform: [{ scale }],
-    }
-  }, [disabled, index, itemHeight, selectedIndex, shouldAnimate])
 
   return (
     <Pressable
@@ -97,15 +74,19 @@ const PickerOptionRow = memo(function PickerOptionRow({
       style={{ height: itemHeight }}
       testID={`picker-item-${columnIndex}-${index}`}
     >
-      <Animated.View
+      <View
         {...classNameProps(
           [baseClassName, selected ? selectedClassName : '', disabled ? disabledClassName : '']
             .filter(Boolean)
             .join(' '),
         )}
         style={[
-          { flex: 1, alignItems: 'center', justifyContent: 'center' },
-          animatedStyle,
+          {
+            flex: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: disabled ? 0.4 : selected ? 1 : 0.72,
+          },
           styles?.option,
           selected ? styles?.selectedOption : undefined,
           disabled ? styles?.disabledOption : undefined,
@@ -119,7 +100,7 @@ const PickerOptionRow = memo(function PickerOptionRow({
           style: [styles?.optionLabel, selected ? styles?.selectedOptionLabel : undefined],
           numberOfLines: 1,
         })}
-      </Animated.View>
+      </View>
     </Pressable>
   )
 })
@@ -150,7 +131,6 @@ export const PickerColumn = memo(function PickerColumn({
   const windowRef = useRef(window)
   windowRef.current = window
   const { shouldAnimate } = useMotionConfig()
-  const scrollY = useSharedValue(Platform.OS === 'ios' ? selectedIndex * itemHeight : 0)
   const lastWindowCenter = useSharedValue(selectedIndex)
   const isDraggingRef = useRef(false)
   const hasUserStartedDraggingRef = useRef(false)
@@ -214,7 +194,6 @@ export const PickerColumn = memo(function PickerColumn({
   const animatedScrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
       const nextY = event.contentOffset.y
-      scrollY.value = nextY
       const center = Math.round(nextY / itemHeight)
       scheduleOnRN(handleNativeScroll, nextY)
       if (windowed && Math.abs(center - lastWindowCenter.value) >= 4) {
@@ -256,9 +235,8 @@ export const PickerColumn = memo(function PickerColumn({
       pendingTargetRef.current = targetIndex
       isProgrammaticScrollRef.current = true
       scrollView.scrollTo({ y: targetY, animated })
-      if (!animated) scrollY.value = targetY
     },
-    [itemHeight, scrollY],
+    [itemHeight],
   )
 
   const commitScroll = useCallback(
@@ -268,7 +246,6 @@ export const PickerColumn = memo(function PickerColumn({
       isDraggingRef.current = false
       isMomentumRef.current = false
       nativeScrollYRef.current = offsetY
-      scrollY.value = offsetY
       const nextIndex = nearestEnabledIndex(Math.round(offsetY / itemHeight))
       if (nextIndex < 0) return
       const targetY = nextIndex * itemHeight
@@ -283,7 +260,6 @@ export const PickerColumn = memo(function PickerColumn({
       nearestEnabledIndex,
       onSelect,
       scrollToIndex,
-      scrollY,
       shouldAnimate,
     ],
   )
@@ -305,7 +281,6 @@ export const PickerColumn = memo(function PickerColumn({
     if (!scrollView) return
     isProgrammaticScrollRef.current = true
     scrollView.scrollTo({ y: targetY, animated: false })
-    scrollY.value = targetY
     didInitialLayoutScrollRef.current = true
     if (initialPositionFrameRef.current !== null) {
       cancelAnimationFrame(initialPositionFrameRef.current)
@@ -319,9 +294,8 @@ export const PickerColumn = memo(function PickerColumn({
       if (!currentScrollView) return
       isProgrammaticScrollRef.current = true
       currentScrollView.scrollTo({ y: targetY, animated: false })
-      scrollY.value = targetY
     })
-  }, [itemHeight, scrollY, selectedIndex])
+  }, [itemHeight, selectedIndex])
 
   useEffect(() => {
     const targetY = selectedIndex * itemHeight
@@ -335,7 +309,6 @@ export const PickerColumn = memo(function PickerColumn({
             scrollView.scrollTo({ y: targetY, animated: false })
           }
         }
-        scrollY.value = targetY
         didInitialLayoutScrollRef.current = true
       }
       return
@@ -350,7 +323,7 @@ export const PickerColumn = memo(function PickerColumn({
     if (pendingTargetRef.current === selectedIndex) return
     if (Math.abs(nativeScrollYRef.current - targetY) < 1) return
     scrollToIndex(selectedIndex, shouldAnimate)
-  }, [itemHeight, scrollToIndex, scrollY, selectedIndex, shouldAnimate])
+  }, [itemHeight, scrollToIndex, selectedIndex, shouldAnimate])
 
   useEffect(() => {
     lastWindowCenter.value = selectedIndex
@@ -482,7 +455,7 @@ export const PickerColumn = memo(function PickerColumn({
   return (
     <View
       {...classNameProps(semanticClassName(classNames, 'column', 'min-w-0 flex-1'))}
-      style={styles?.column}
+      style={[{ flex: 1, minWidth: 0, overflow: 'hidden' }, styles?.column]}
       testID={`picker-column-${index}`}
     >
       <AnimatedScrollView
@@ -528,12 +501,9 @@ export const PickerColumn = memo(function PickerColumn({
               labelClassName={rowClasses.label}
               onSelect={handleOptionPress}
               option={option}
-              scrollY={scrollY}
               selected={optionIndex === selectedIndex}
-              selectedIndex={selectedIndex}
               selectedClassName={rowClasses.selected}
               selectedLabelClassName={rowClasses.selectedLabel}
-              shouldAnimate={shouldAnimate}
               styles={styles}
             />
           )

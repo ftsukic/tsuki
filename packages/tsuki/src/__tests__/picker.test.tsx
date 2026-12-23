@@ -240,8 +240,23 @@ describe('Picker', () => {
     await render(<Picker columns={[[1, 2, 3, 4, 5]]} />)
 
     expect(StyleSheet.flatten(screen.getByTestId('picker-body').props.style)?.height).toBe(220)
+    expect(StyleSheet.flatten(screen.getByTestId('picker-body').props.style)).toMatchObject({
+      flexDirection: 'row',
+      overflow: 'hidden',
+      position: 'relative',
+    })
     expect(StyleSheet.flatten(screen.getByTestId('picker-toolbar').props.style)).toMatchObject({
+      height: 44,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 16,
       borderBottomWidth: StyleSheet.hairlineWidth,
+    })
+    expect(StyleSheet.flatten(screen.getByTestId('picker-column-0').props.style)).toMatchObject({
+      flex: 1,
+      minWidth: 0,
+      overflow: 'hidden',
     })
     expect(screen.getByTestId('picker-toolbar').props.className).toContain('h-11')
     expect(StyleSheet.flatten(screen.getByTestId('picker-indicator').props.style)).toMatchObject({
@@ -268,6 +283,23 @@ describe('Picker', () => {
     expect(
       StyleSheet.flatten(screen.getByTestId('picker-option-0-0').props.style),
     ).not.toHaveProperty('backgroundColor')
+  })
+
+  it('keeps the initially selected row fully visible on non-iOS platforms', async () => {
+    const platformOsSpy = jest.replaceProperty(Platform, 'OS', 'android')
+    await render(
+      <Picker columns={[[1, 2, { label: 3, value: 3, disabled: true }]]} defaultValue={[2]} />,
+    )
+
+    expect(StyleSheet.flatten(screen.getByTestId('picker-option-0-1').props.style)?.opacity).toBe(1)
+    expect(StyleSheet.flatten(screen.getByTestId('picker-option-0-0').props.style)?.opacity).toBe(
+      0.72,
+    )
+    expect(StyleSheet.flatten(screen.getByTestId('picker-option-0-2').props.style)?.opacity).toBe(
+      0.4,
+    )
+
+    platformOsSpy.restore()
   })
 
   it.each([44, 50])(
