@@ -1,5 +1,11 @@
 # @ftsukic/tsuki
 
+## 1.0.0-beta.21
+
+### Patch Changes
+
+- Add native ActionSheet confirmation and allow consumers to override typography in title, action, and cancel slots.
+
 ## 1.0.0-beta.20
 
 ### Patch Changes
