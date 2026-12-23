@@ -38,6 +38,7 @@ export function ActionSheet({
   const theme = useTsukiTheme()
   const safeAreaInsets = useContext(SafeAreaInsetsContext)
   const [uncontrolledVisible, setUncontrolledVisible] = useState(defaultVisible)
+  const [confirming, setConfirming] = useState(false)
   const controlled = visible !== undefined
   const isVisible = controlled ? visible : uncontrolledVisible
   const visibleRef = useRef(isVisible)
@@ -56,8 +57,8 @@ export function ActionSheet({
   )
   const handleClose = useCallback(() => requestVisible(false), [requestVisible])
   const handleOverlayPress = useCallback(() => {
-    if (closeOnPressOverlay) requestVisible(false)
-  }, [closeOnPressOverlay, requestVisible])
+    if (!confirming && closeOnPressOverlay) requestVisible(false)
+  }, [closeOnPressOverlay, confirming, requestVisible])
   const handleActionPress = useCallback(
     (action: ActionSheetAction, index: number) => {
       action.onPress?.(action, index)
@@ -82,7 +83,7 @@ export function ActionSheet({
   return (
     <OverlayPortal
       accessibility={accessibility}
-      backBehavior={closeOnBack ? 'dismiss' : 'consume'}
+      backBehavior={closeOnBack && !confirming ? 'dismiss' : 'consume'}
       mask={
         <PopupMask
           classNames={classNames}
@@ -91,7 +92,7 @@ export function ActionSheet({
           testID={testID ? `${testID}-mask` : 'action-sheet-mask'}
         />
       }
-      onBack={closeOnBack ? handleClose : undefined}
+      onBack={closeOnBack && !confirming ? handleClose : undefined}
       onEntered={afterOpen}
       onExited={afterClose}
       transition={transition}
@@ -126,6 +127,9 @@ export function ActionSheet({
           testID={testID}
           onActionPress={handleActionPress}
           onCancelPress={handleClose}
+          onConfirmationComplete={() => requestVisible(false)}
+          onConfirmingChange={setConfirming}
+          visible={isVisible}
           {...viewProps}
         >
           {children}

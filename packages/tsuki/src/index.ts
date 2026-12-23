@@ -13,6 +13,7 @@ export {
 } from './action-sheet'
 export type {
   ActionSheetAction,
+  ActionSheetConfirmation,
   ActionSheetClassNames,
   ActionSheetController,
   ActionSheetDismissReason,

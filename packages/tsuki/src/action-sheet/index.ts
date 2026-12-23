@@ -4,6 +4,7 @@ export { createActionSheetService } from './imperative'
 export { useActionSheet } from './useActionSheet'
 export type {
   ActionSheetAction,
+  ActionSheetConfirmation,
   ActionSheetClassNames,
   ActionSheetController,
   ActionSheetDismissReason,

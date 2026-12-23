@@ -2,6 +2,15 @@ import type { ReactNode, RefObject } from 'react'
 import type { ColorValue, StyleProp, TextStyle, View, ViewProps, ViewStyle } from 'react-native'
 import type { ClassNames } from '../types'
 
+export interface ActionSheetConfirmation {
+  title: ReactNode
+  description?: ReactNode
+  confirmText?: ReactNode
+  cancelText?: ReactNode
+  destructive?: boolean
+  onConfirm?: () => void | Promise<void>
+}
+
 export interface ActionSheetAction {
   name: ReactNode
   description?: ReactNode
@@ -10,6 +19,7 @@ export interface ActionSheetAction {
   loading?: boolean
   loadingSize?: number
   destructive?: boolean
+  confirm?: ActionSheetConfirmation
   onPress?: (action: ActionSheetAction, index: number) => void
 }
 

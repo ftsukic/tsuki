@@ -81,6 +81,71 @@ it('returns the selected action and index, supports update, and closes programma
   await expect(closeHandle.result).resolves.toEqual({ dismissed: true, reason: 'programmatic' })
 })
 
+it('supports confirmed actions through open, update, and show without resolving before confirmation', async () => {
+  const service = createActionSheetService()
+  const store: RegistryStore = {}
+  let resolveConfirmation!: () => void
+  const action = {
+    name: 'Delete',
+    confirm: {
+      title: 'Confirm delete',
+      onConfirm: () =>
+        new Promise<void>((resolve) => {
+          resolveConfirmation = resolve
+        }),
+    },
+  }
+  await render(
+    <TsukiProvider theme={{ motion: { enabled: false } }}>
+      <ActionSheetServiceBridge service={service} />
+      <RegistryCapture store={store} />
+    </TsukiProvider>,
+  )
+
+  let handle!: ActionSheetHandle
+  await act(async () => {
+    handle = service.open({ actions: [action], title: 'Options' })
+  })
+  await act(async () => handle.update({ title: 'Updated options' }))
+  expect(screen.getByText('Updated options')).toBeTruthy()
+  await fireEvent.press(screen.getByTestId('action-sheet-action-0'))
+  expect(screen.getByText('Confirm delete')).toBeTruthy()
+  await fireEvent.press(screen.getByTestId('action-sheet-confirm'))
+
+  let settled = false
+  void handle.result.then(() => {
+    settled = true
+  })
+  await Promise.resolve()
+  expect(settled).toBe(false)
+  await fireEvent.press(screen.getByTestId('action-sheet-mask', { includeHiddenElements: true }))
+  await act(async () => {
+    expect(requireRegistry(store).dispatchBack()).toBe(true)
+  })
+  expect(settled).toBe(false)
+
+  await act(async () => resolveConfirmation())
+  await expect(handle.result).resolves.toEqual({ action, index: 0 })
+  const exiting = requireRegistry(store).getSnapshot()[0]
+  expect(exiting).toMatchObject({ visible: false, phase: 'exiting' })
+  await act(async () => {
+    expect(requireRegistry(store).completeExit(exiting.id, exiting.generation)).toBe(true)
+  })
+
+  let showResult!: Promise<ActionSheetResult>
+  await act(async () => {
+    showResult = service.show({
+      actions: [{ name: 'Keep', confirm: { title: 'Confirm keep', onConfirm: () => undefined } }],
+    })
+  })
+  await fireEvent.press(screen.getByTestId('action-sheet-action-0'))
+  await fireEvent.press(screen.getByTestId('action-sheet-confirm'))
+  await expect(showResult).resolves.toEqual({
+    action: { name: 'Keep', confirm: { title: 'Confirm keep', onConfirm: expect.any(Function) } },
+    index: 0,
+  })
+})
+
 it('resolves Cancel, overlay, and Back dismissal reasons from show()', async () => {
   const service = createActionSheetService()
   const store: RegistryStore = {}

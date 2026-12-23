@@ -1,5 +1,6 @@
 /* RNTL v14 fireEvent returns a Promise; this lint rule still assumes synchronous events. */
 /* eslint-disable testing-library/no-await-sync-events */
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native'
 import { StyleSheet } from 'react-native'
@@ -65,6 +66,133 @@ it('renders titled actions with accessibility state and selects an enabled row',
     visible: false,
     phase: 'exiting',
   })
+})
+
+it('switches a confirmed action to its confirmation card and cancels without selecting it', async () => {
+  const onSelect = jest.fn()
+  const onConfirm = jest.fn()
+  const onVisibleChange = jest.fn()
+  await render(
+    <TsukiProvider theme={{ motion: { enabled: false } }}>
+      <ActionSheet
+        defaultVisible
+        title="Action list"
+        description="Choose one"
+        actions={[
+          {
+            name: 'Delete item',
+            onPress: onSelect,
+            confirm: {
+              title: 'Confirm deletion',
+              description: 'This cannot be undone',
+              onConfirm,
+            },
+          },
+        ]}
+        onVisibleChange={onVisibleChange}
+        testID="confirm-sheet"
+      />
+    </TsukiProvider>,
+  )
+
+  await fireEvent.press(screen.getByTestId('confirm-sheet-action-0'))
+  expect(screen.queryByText('Action list')).toBeNull()
+  expect(screen.getByText('Confirm deletion')).toBeTruthy()
+  expect(screen.getByText('This cannot be undone')).toBeTruthy()
+  expect(onSelect).not.toHaveBeenCalled()
+  expect(onConfirm).not.toHaveBeenCalled()
+  expect(onVisibleChange).not.toHaveBeenCalled()
+  await fireEvent.press(screen.getByTestId('confirm-sheet-cancel'))
+  expect(onConfirm).not.toHaveBeenCalled()
+  expect(onVisibleChange).toHaveBeenCalledWith(false)
+})
+
+it('closes a controlled ActionSheet after a successful confirmation', async () => {
+  const store: RegistryStore = {}
+  function ControlledSheet() {
+    const [visible, setVisible] = useState(true)
+    return (
+      <ActionSheet
+        visible={visible}
+        onVisibleChange={setVisible}
+        actions={[{ name: 'Proceed', confirm: { title: 'Confirm proceed' } }]}
+        testID="controlled-confirm-sheet"
+      />
+    )
+  }
+  await render(
+    <TsukiProvider theme={{ motion: { enabled: false } }}>
+      <RegistryCapture store={store} />
+      <ControlledSheet />
+    </TsukiProvider>,
+  )
+
+  await fireEvent.press(screen.getByTestId('controlled-confirm-sheet-action-0'))
+  await fireEvent.press(screen.getByTestId('controlled-confirm-sheet-confirm'))
+  expect(requireRegistry(store).getSnapshot()[0]).toMatchObject({ visible: false })
+})
+
+it('locks overlay and Back while confirming, keeps failures retryable, and closes after success', async () => {
+  const store: RegistryStore = {}
+  let rejectConfirmation!: (error: Error) => void
+  let resolveConfirmation!: () => void
+  const onConfirm = jest
+    .fn<Promise<void>, []>()
+    .mockImplementationOnce(
+      () =>
+        new Promise<void>((_resolve, reject) => {
+          rejectConfirmation = reject
+        }),
+    )
+    .mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveConfirmation = resolve
+        }),
+    )
+  const onVisibleChange = jest.fn()
+  await render(
+    <TsukiProvider theme={{ motion: { enabled: false } }}>
+      <RegistryCapture store={store} />
+      <ActionSheet
+        defaultVisible
+        actions={[{ name: 'Archive', confirm: { title: 'Confirm archive', onConfirm } }]}
+        onVisibleChange={onVisibleChange}
+        testID="async-confirm-sheet"
+      />
+    </TsukiProvider>,
+  )
+  await fireEvent.press(screen.getByTestId('async-confirm-sheet-action-0'))
+
+  await fireEvent.press(screen.getByTestId('async-confirm-sheet-confirm'))
+  expect(screen.getByTestId('async-confirm-sheet-confirm').props.accessibilityState).toMatchObject({
+    disabled: true,
+    busy: true,
+  })
+  expect(screen.getByTestId('async-confirm-sheet-cancel').props.accessibilityState.disabled).toBe(
+    true,
+  )
+  expect(
+    screen.getByTestId('async-confirm-sheet-confirm-loading', { includeHiddenElements: true }),
+  ).toBeTruthy()
+  await fireEvent.press(
+    screen.getByTestId('async-confirm-sheet-mask', { includeHiddenElements: true }),
+  )
+  await act(async () => {
+    expect(requireRegistry(store).dispatchBack()).toBe(true)
+  })
+  expect(onVisibleChange).not.toHaveBeenCalled()
+
+  await act(async () => rejectConfirmation(new Error('try again')))
+  expect(screen.getByText('Confirm archive')).toBeTruthy()
+  expect(screen.getByTestId('async-confirm-sheet-confirm').props.accessibilityState.disabled).toBe(
+    false,
+  )
+  await fireEvent.press(screen.getByTestId('async-confirm-sheet-confirm'))
+  expect(screen.getByTestId('async-confirm-sheet-confirm').props.accessibilityState.busy).toBe(true)
+  await act(async () => resolveConfirmation())
+  expect(onVisibleChange).toHaveBeenCalledWith(false)
+  expect(requireRegistry(store).getSnapshot()[0]).toMatchObject({ visible: false })
 })
 
 it.each([
@@ -346,6 +474,52 @@ it('separates cancel container and cancelText slots and avoids injecting a Confi
   expect(cancelLabel.props.className).toContain('text-rose-600')
   expect(cancelLabel.props.className).not.toContain('bg-rose-50')
   expect(StyleSheet.flatten(cancelLabel.props.style)).toMatchObject({ letterSpacing: 1 })
+})
+
+it('lets title, actionName, and cancelText slots override default typography', async () => {
+  await render(
+    <TsukiProvider scheme="light">
+      <ActionSheet
+        defaultVisible
+        title="Typography title"
+        cancelText="Typography cancel"
+        actions={[{ name: 'Typography action' }]}
+        classNames={{
+          title: 'text-[22px] font-normal text-rose-600',
+          actionName: 'text-[19px] font-light text-sky-600',
+          cancelText: 'text-[18px] font-medium text-violet-600',
+        }}
+        styles={{
+          title: { fontSize: 23, fontWeight: '400', lineHeight: 28, color: '#111111' },
+          actionName: { fontSize: 19, fontWeight: '300', lineHeight: 24, color: '#222222' },
+          cancelText: { fontSize: 18, fontWeight: '500', lineHeight: 22, color: '#333333' },
+        }}
+        testID="typography-sheet"
+      />
+    </TsukiProvider>,
+  )
+
+  expect(screen.getByText('Typography title').props.className).toContain('font-normal')
+  expect(StyleSheet.flatten(screen.getByText('Typography title').props.style)).toMatchObject({
+    fontSize: 23,
+    fontWeight: '400',
+    lineHeight: 28,
+    color: '#111111',
+  })
+  expect(screen.getByText('Typography action').props.className).toContain('font-light')
+  expect(StyleSheet.flatten(screen.getByText('Typography action').props.style)).toMatchObject({
+    fontSize: 19,
+    fontWeight: '300',
+    lineHeight: 24,
+    color: '#222222',
+  })
+  expect(screen.getByText('Typography cancel').props.className).toContain('font-medium')
+  expect(StyleSheet.flatten(screen.getByText('Typography cancel').props.style)).toMatchObject({
+    fontSize: 18,
+    fontWeight: '500',
+    lineHeight: 22,
+    color: '#333333',
+  })
 })
 
 it('continues to consume the legacy item, label, footer, and cancelLabel style slots', async () => {

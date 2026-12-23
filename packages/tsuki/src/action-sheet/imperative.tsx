@@ -26,6 +26,7 @@ interface ActionSheetRequest {
   overlayHandle?: OverlayHandle
   resolve: (result: ActionSheetResult) => void
   settled: boolean
+  confirming: boolean
   dismissFromOwner?: (reason: Exclude<ActionSheetDismissReason, 'programmatic'>) => void
 }
 
@@ -80,6 +81,7 @@ function settleRequest(request: ActionSheetRequest, result: ActionSheetResult) {
 }
 
 function dismissRequest(request: ActionSheetRequest, reason: ActionSheetDismissReason) {
+  if (request.confirming && (reason === 'overlay' || reason === 'back')) return
   settleRequest(request, { dismissed: true, reason })
   request.overlayHandle?.close()
 }
@@ -89,7 +91,9 @@ function createMask(request: ActionSheetRequest) {
     <PopupMask
       classNames={request.options.classNames}
       onPress={() => {
-        if (request.options.closeOnPressOverlay !== false) request.dismissFromOwner?.('overlay')
+        if (!request.confirming && request.options.closeOnPressOverlay !== false) {
+          request.dismissFromOwner?.('overlay')
+        }
       }}
       style={request.options.styles?.mask}
       testID={request.options.testID ? `${request.options.testID}-mask` : 'action-sheet-mask'}
@@ -128,6 +132,7 @@ export function openActionSheetWithController(
     listeners: new Set(),
     resolve: resolveResult,
     settled: false,
+    confirming: false,
   }
   requests.set(request.id, request)
 
@@ -390,6 +395,22 @@ function ImperativeActionSheetContent({ request }: { request: ActionSheetRequest
         testID={testID}
         onActionPress={(action, index) => selectAction(request, action, index)}
         onCancelPress={() => dismissRequest(request, 'cancel')}
+        onConfirmationComplete={(action, index) => {
+          if (request.settled) return
+          settleRequest(request, { action, index })
+          request.overlayHandle?.close()
+        }}
+        onConfirmingChange={(confirming) => {
+          request.confirming = confirming
+          request.overlayHandle?.update({
+            backBehavior:
+              confirming || request.options.closeOnBack === false ? 'consume' : 'dismiss',
+            onBack:
+              request.options.closeOnBack === false
+                ? undefined
+                : () => request.dismissFromOwner?.('back'),
+          })
+        }}
         {...viewProps}
       >
         {children}
