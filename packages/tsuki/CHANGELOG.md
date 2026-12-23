@@ -1,5 +1,11 @@
 # @ftsukic/tsuki
 
+## 1.0.0-beta.22
+
+### Patch Changes
+
+- Add Picker layout fallbacks and reduce work in option-row rendering.
+
 ## 1.0.0-beta.21
 
 ### Patch Changes
