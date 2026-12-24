@@ -48,6 +48,7 @@ export interface SearchBarProps extends Omit<
   onPress?: PressableProps['onPress']
   shape?: SearchBarShape
   clearable?: boolean
+  clearIcon?: ReactNode
   showCancel?: boolean
   cancelText?: string
   readOnly?: boolean

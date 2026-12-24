@@ -75,6 +75,7 @@ export interface TextThemeTokens {
 export interface SearchBarThemeTokens {
   fontSize: number
   cancelFontSize: number
+  clearIcon?: ReactNode
 }
 export interface SegmentedThemeTokens {
   indicatorBackgroundColor: string

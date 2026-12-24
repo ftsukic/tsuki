@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { createRef, useState } from 'react'
 import { StyleSheet, Text, TextInput } from 'react-native'
-import { ConfigProvider, SearchBar, TsukiProvider } from '..'
+import { ConfigProvider, SearchBar, serializeTheme, TsukiProvider, useTsukiTheme } from '..'
 import type { SearchBarRef } from '..'
 
 async function press(target: Parameters<typeof fireEvent.press>[0]) {
@@ -93,6 +93,56 @@ it('clears the value and calls onChange, onChangeText, and onClear', async () =>
   expect(onChangeText).toHaveBeenLastCalledWith('')
   expect(onClear).toHaveBeenCalledTimes(1)
   expect(screen.queryByTestId('search-clear')).toBeNull()
+})
+
+it('uses the provider clear icon unless an explicit clearIcon prop is provided', async () => {
+  await render(
+    <ConfigProvider
+      theme={{
+        components: {
+          SearchBar: { clearIcon: <Text testID="provider-clear-icon">Provider icon</Text> },
+        },
+      }}
+    >
+      <SearchBar testID="provider" defaultValue="Ada" />
+      <SearchBar
+        testID="explicit"
+        defaultValue="Ada"
+        clearIcon={<Text testID="explicit-clear-icon">Explicit icon</Text>}
+      />
+    </ConfigProvider>,
+  )
+
+  expect(screen.getAllByTestId('provider-clear-icon')).toHaveLength(1)
+  expect(screen.getByTestId('explicit-clear-icon')).toBeTruthy()
+  expect(screen.getByTestId('provider-clear').props).toMatchObject({
+    accessibilityRole: 'button',
+    accessibilityLabel: '清除输入',
+  })
+  await press(screen.getByTestId('explicit-clear'))
+  await waitFor(() => expect(screen.getByTestId('explicit').props.value).toBe(''))
+})
+
+it('does not serialize the SearchBar clear icon theme node as a CSS variable', async () => {
+  let variables: ReturnType<typeof serializeTheme> | undefined
+  function CaptureThemeVariables() {
+    variables = serializeTheme(useTsukiTheme())
+    return null
+  }
+
+  await render(
+    <ConfigProvider
+      theme={{
+        components: {
+          SearchBar: { clearIcon: <Text testID="provider-clear-icon">Provider icon</Text> },
+        },
+      }}
+    >
+      <CaptureThemeVariables />
+    </ConfigProvider>,
+  )
+
+  expect(variables).not.toHaveProperty('--tsuki-searchbar-clear-icon')
 })
 
 it('renders a cancel action and calls onCancel', async () => {

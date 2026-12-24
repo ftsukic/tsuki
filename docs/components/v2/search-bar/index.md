@@ -2,7 +2,7 @@
 
 ## 概述
 
-`SearchBar` 是基于原生输入框的搜索控件，支持搜索图标、清除与取消操作、只读入口模式、平方/圆角外形以及语义样式插槽。
+`SearchBar` 是基于原生输入框的搜索控件，支持搜索图标、自定义清除图标、取消操作、只读入口模式、平方/圆角外形以及语义样式插槽。
 
 - [查看预览：基础、受控、只读入口、外形与插槽示例](../../../../packages/tsuki/src/search-bar/__fixtures__/overview.tsx)
 
@@ -21,7 +21,7 @@ export function SearchField() {
 - [基础搜索：默认搜索图标、清除按钮与取消操作](../../../../packages/tsuki/src/search-bar/__fixtures__/examples/basic.tsx)
 - [受控搜索：由应用维护输入值与提交回调](../../../../packages/tsuki/src/search-bar/__fixtures__/examples/controlled.tsx)
 - [只读搜索入口：禁用键盘输入并响应点击，包含居中搜索入口胶囊](../../../../packages/tsuki/src/search-bar/__fixtures__/examples/read-only.tsx)
-- [外形与自定义插槽：square/round 外形与自定义前后缀](../../../../packages/tsuki/src/search-bar/__fixtures__/examples/shape-and-slots.tsx)
+- [外形与自定义插槽：square/round 外形与自定义前后缀、清除图标](../../../../packages/tsuki/src/search-bar/__fixtures__/examples/shape-and-slots.tsx)
 
 ## API
 
@@ -36,6 +36,7 @@ export function SearchField() {
 | `shape` | `'square' \| 'round'` | `'square'` | `square` 使用 Input 主题圆角，`round` 使用输入高度一半的胶囊圆角。 |
 | `align` | `'left' \| 'center'` | `'left'` | 居中模式：`readOnly` 时渲染轻量只读展示视图（图标 + 居中文案）并保持整条胶囊可点击；可编辑模式下透传 `textAlign` 为 `'center'`（可由 `textAlign` 覆盖）。 |
 | `clearable` | `boolean` | `true` | 有值时显示清除按钮；清除会依次触发 `onChange('')`、`onChangeText('')` 与 `onClear`。`readOnly` 时清除按钮禁用并阻断点击，居中只读胶囊不显示清除按钮。 |
+| `clearIcon` | `ReactNode` | 内置关闭图标 | 清除按钮图标；优先于 `SearchBar.clearIcon` 主题 Token。传 `null` 可隐藏图标但保留清除按钮。 |
 | `onClear` | `() => void` | 无 | 清除动作后触发。 |
 | `showCancel` | `boolean` | `false` | 显示取消操作。 |
 | `cancelText` | `string` | `'取消'` | 取消按钮文案。 |
@@ -59,17 +60,25 @@ SearchBar 继承 React Native `TextInput` 属性，如 `keyboardType`、`autoFoc
 
 `styles` 提供 `root`、`container`、`content`、`prefix`、`input`、`suffix`、`clear`、`cancel`、`cancelText` 语义插槽；`className` 作用于外层，`classNames` 接受同名插槽。
 
-SearchBar 复用 Input 主题的高度、方形圆角与禁用透明度，并拥有独立的 `fontSize` 与 `cancelFontSize` Token。背景、文本、弱化图标与取消颜色均使用主题语义色，自动适配 Light/Dark；同时支持 `theme.singleLineTextInput` 单行输入适配器。
+SearchBar 复用 Input 主题的高度、方形圆角与禁用透明度，并拥有独立的 `fontSize`、`cancelFontSize` 与 `clearIcon` Token。清除图标的优先级为 `clearIcon` 属性、`SearchBar.clearIcon` 主题 Token、内置关闭图标。背景、文本、弱化图标与取消颜色均使用主题语义色，自动适配 Light/Dark；同时支持 `theme.singleLineTextInput` 单行输入适配器。
 
-| Token                      | 默认值 | 说明             |
-| -------------------------- | ------ | ---------------- |
-| `SearchBar.fontSize`       | `16`   | 搜索输入文本字号 |
-| `SearchBar.cancelFontSize` | `14`   | 取消操作字号     |
+| Token                      | 默认值 | 说明                                   |
+| -------------------------- | ------ | -------------------------------------- |
+| `SearchBar.fontSize`       | `16`   | 搜索输入文本字号                       |
+| `SearchBar.cancelFontSize` | `14`   | 取消操作字号                           |
+| `SearchBar.clearIcon`      | 无     | 自定义清除按钮图标，类型为 `ReactNode` |
 
 ```tsx
-import { ConfigProvider, SearchBar } from '@ftsukic/tsuki'
+import { ConfigProvider, Icon, SearchBar } from '@ftsukic/tsuki'
 
-;<ConfigProvider theme={{ components: { Input: { height: 48, borderRadius: 6 } } }}>
+;<ConfigProvider
+  theme={{
+    components: {
+      Input: { height: 48, borderRadius: 6 },
+      SearchBar: { clearIcon: <Icon name="CloseOutlined" size={16} accessible={false} /> },
+    },
+  }}
+>
   <SearchBar shape="round" placeholder="Search" />
 </ConfigProvider>
 ```

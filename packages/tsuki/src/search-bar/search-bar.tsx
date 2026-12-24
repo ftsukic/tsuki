@@ -52,6 +52,7 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
     onPress,
     shape = 'square',
     clearable = true,
+    clearIcon,
     showCancel = false,
     cancelText = '取消',
     readOnly = false,
@@ -135,6 +136,17 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
           accessible: false,
         })
       : prefix
+  const renderedClearIcon =
+    clearIcon !== undefined
+      ? clearIcon
+      : theme.components.SearchBar.clearIcon !== undefined
+        ? theme.components.SearchBar.clearIcon
+        : createElement(Icon, {
+            name: 'CloseOutlined',
+            size: 16,
+            color: theme.semantic.colorMuted,
+            accessible: false,
+          })
   const rootClassName = semanticClassName(
     classNames,
     'root',
@@ -363,12 +375,7 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
               accessibilityLabel: '清除输入',
               accessibilityState: { disabled: isClearDisabled },
             } as PressableProps,
-            createElement(Icon, {
-              name: 'CloseOutlined',
-              size: 16,
-              color: theme.semantic.colorMuted,
-              accessible: false,
-            }),
+            renderTextContent(renderedClearIcon),
           )
         : null,
     ),
