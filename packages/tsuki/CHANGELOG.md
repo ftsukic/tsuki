@@ -1,5 +1,11 @@
 # @ftsukic/tsuki
 
+## 1.0.0-beta.23
+
+### Minor Changes
+
+- ded8128: Add a configurable clear icon prop and theme token to SearchBar.
+
 ## 1.0.0-beta.22
 
 ### Patch Changes
