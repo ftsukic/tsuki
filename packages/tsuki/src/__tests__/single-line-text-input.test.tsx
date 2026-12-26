@@ -178,22 +178,83 @@ describe('single-line TextInput alignment', () => {
     await render(
       <>
         <Input testID="harmony-input" underlineColorAndroid="transparent" />
+        <Input
+          testID="harmony-custom-input"
+          placeholderTextColor="#123456"
+          classNames={{ input: 'placeholder:text-rose-500' }}
+        />
+        <Input testID="harmony-inline-input" bordered={false} />
         <Input testID="harmony-multiline" multiline />
-        <SearchBar testID="harmony-search" />
+        <SearchBar testID="harmony-search" align="center" />
+        <SearchBar
+          testID="harmony-custom-search"
+          placeholderTextColor="#123456"
+          classNames={{ input: 'placeholder:text-rose-500' }}
+        />
+        <SearchBar testID="harmony-custom-height-search" styles={{ container: { height: 40 } }} />
       </>,
     )
 
-    for (const testID of ['harmony-input', 'harmony-multiline', 'harmony-search']) {
+    for (const testID of [
+      'harmony-input',
+      'harmony-multiline',
+      'harmony-search',
+      'harmony-custom-height-search',
+    ]) {
       expect(screen.getByTestId(testID).props.nativeID).toBeUndefined()
     }
     expect(screen.getByTestId('harmony-input').props.className).toContain('text-tsuki-foreground')
     expect(screen.getByTestId('harmony-search').props.className).toContain('text-tsuki-foreground')
+    for (const testID of ['harmony-input', 'harmony-search']) {
+      const field = screen.getByTestId(testID)
+      expect(field.props.placeholderTextColor).toBe('#4E5969')
+      expect(field.props.className).not.toContain('placeholder:text-tsuki-muted')
+    }
+    for (const testID of ['harmony-custom-input', 'harmony-custom-search']) {
+      const field = screen.getByTestId(testID)
+      expect(field.props.placeholderTextColor).toBe('#123456')
+      expect(field.props.className).toContain('placeholder:text-rose-500')
+      expect(field.props.className).not.toContain('placeholder:text-tsuki-muted')
+    }
+
+    const inputStyle = StyleSheet.flatten(screen.getByTestId('harmony-input').props.style)
+    expect(inputStyle).toMatchObject({
+      height: 44,
+      lineHeight: 20,
+      paddingTop: 12,
+      paddingBottom: 12,
+    })
+    const search = screen.getByTestId('harmony-search')
+    expect(search.props.textAlign).toBe('center')
+    expect(search.props.textAlignVertical).toBeUndefined()
+    expect(search.props.includeFontPadding).toBeUndefined()
+    expect(StyleSheet.flatten(search.props.style)).toMatchObject({
+      height: 36,
+      lineHeight: 20,
+      paddingTop: 8,
+      paddingBottom: 8,
+    })
     expect(
-      StyleSheet.flatten(screen.getByTestId('harmony-input').props.style).lineHeight,
-    ).toBeUndefined()
-    expect(
-      StyleSheet.flatten(screen.getByTestId('harmony-search').props.style).lineHeight,
-    ).toBeUndefined()
+      StyleSheet.flatten(screen.getByTestId('harmony-custom-height-search').props.style),
+    ).toMatchObject({
+      height: 40,
+      lineHeight: 20,
+      paddingTop: 10,
+      paddingBottom: 10,
+    })
+
+    const inlineStyle = StyleSheet.flatten(screen.getByTestId('harmony-inline-input').props.style)
+    expect(inlineStyle).toMatchObject({
+      minHeight: 24,
+      lineHeight: 20,
+      paddingTop: 2,
+      paddingBottom: 2,
+    })
+    expect(inlineStyle.height).toBeUndefined()
+    expect(screen.getByTestId('harmony-multiline').props.textAlignVertical).toBeUndefined()
+    expect(StyleSheet.flatten(screen.getByTestId('harmony-multiline').props.style).lineHeight).toBe(
+      undefined,
+    )
   })
 
   it('uses an injected native single-line adapter without RN font compensation', async () => {
@@ -269,6 +330,16 @@ describe('single-line TextInput alignment', () => {
       <>
         <Input testID="android-input" />
         <SearchBar testID="android-search" />
+        <Input
+          testID="android-custom-input"
+          placeholderTextColor="#123456"
+          classNames={{ input: 'placeholder:text-rose-500' }}
+        />
+        <SearchBar
+          testID="android-custom-search"
+          placeholderTextColor="#123456"
+          classNames={{ input: 'placeholder:text-rose-500' }}
+        />
       </>,
     )
     for (const testID of ['android-input', 'android-search']) {
@@ -281,6 +352,17 @@ describe('single-line TextInput alignment', () => {
       expect(style.paddingBottom).toBe(0)
       expect(style.paddingLeft).toBe(0)
       expect(style.paddingRight).toBe(0)
+    }
+    for (const testID of ['android-input', 'android-search']) {
+      const field = screen.getByTestId(testID)
+      expect(field.props.placeholderTextColor).toBe('#4E5969')
+      expect(field.props.className).not.toContain('placeholder:text-tsuki-muted')
+    }
+    for (const testID of ['android-custom-input', 'android-custom-search']) {
+      const field = screen.getByTestId(testID)
+      expect(field.props.placeholderTextColor).toBe('#123456')
+      expect(field.props.className).toContain('placeholder:text-rose-500')
+      expect(field.props.className).not.toContain('placeholder:text-tsuki-muted')
     }
   })
 
@@ -296,8 +378,17 @@ describe('single-line TextInput alignment', () => {
     setPlatform('web')
     await render(
       <>
-        <Input testID="web-input" styles={{ input: { fontSize: 16, lineHeight: 24 } }} />
-        <SearchBar testID="web-search" styles={{ input: { fontSize: 16, lineHeight: 24 } }} />
+        <Input
+          testID="web-input"
+          styles={{ input: { fontSize: 16, lineHeight: 24 } }}
+          classNames={{ input: 'placeholder:text-rose-500' }}
+        />
+        <SearchBar
+          testID="web-search"
+          styles={{ input: { fontSize: 16, lineHeight: 24 } }}
+          placeholderTextColor="#123456"
+          classNames={{ input: 'placeholder:text-rose-500' }}
+        />
       </>,
     )
 
@@ -311,6 +402,13 @@ describe('single-line TextInput alignment', () => {
     })
     expect(screen.getByTestId('web-input').props.includeFontPadding).toBeUndefined()
     expect(screen.getByTestId('web-search').props.includeFontPadding).toBeUndefined()
+    expect(screen.getByTestId('web-input').props.placeholderTextColor).toBe('#4E5969')
+    expect(screen.getByTestId('web-search').props.placeholderTextColor).toBe('#123456')
+    for (const testID of ['web-input', 'web-search']) {
+      const className = screen.getByTestId(testID).props.className
+      expect(className).toContain('placeholder:text-rose-500')
+      expect(className).not.toContain('placeholder:text-tsuki-muted')
+    }
   })
 
   it('respects explicit vertical alignment and centers only single-line showCount rows', async () => {

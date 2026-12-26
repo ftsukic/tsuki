@@ -92,7 +92,7 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
     className,
   )
   const inputClassName = semanticClassName(classNames, 'input', [
-    'min-w-0 flex-1 text-tsuki-input-font-size text-tsuki-foreground placeholder:text-tsuki-muted',
+    'min-w-0 flex-1 text-tsuki-input-font-size text-tsuki-foreground',
     isMultiline ? undefined : !bordered ? undefined : showCount ? 'h-tsuki-input' : 'h-full',
   ])
   const {

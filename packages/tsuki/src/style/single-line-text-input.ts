@@ -1,5 +1,6 @@
 import { Platform, StyleSheet } from 'react-native'
 import type { StyleProp, TextStyle } from 'react-native'
+import { isHarmony } from './harmony/is-harmony'
 
 /** Normalizes a single-line React Native TextInput for vertical alignment. */
 export function getSingleLineTextInputStyle(
@@ -49,6 +50,51 @@ export function getSingleLineTextInputStyle(
     }
   }
 
+  if (isHarmony()) {
+    const fontSize =
+      typeof flattenedStyle.fontSize === 'number' && flattenedStyle.fontSize > 0
+        ? flattenedStyle.fontSize
+        : typeof themeFontSize === 'number' && themeFontSize > 0
+          ? themeFontSize
+          : 16
+    const lineHeight =
+      typeof flattenedStyle.lineHeight === 'number' && flattenedStyle.lineHeight > 0
+        ? flattenedStyle.lineHeight
+        : Math.ceil(fontSize * 1.25)
+    const explicitHeight =
+      typeof flattenedStyle.height === 'number' && flattenedStyle.height > 0
+        ? flattenedStyle.height
+        : undefined
+    const designHeightValue =
+      typeof designHeight === 'number' && designHeight > 0 ? designHeight : undefined
+    const minHeight =
+      typeof flattenedStyle.minHeight === 'number' && flattenedStyle.minHeight > 0
+        ? flattenedStyle.minHeight
+        : undefined
+    const frameHeight = explicitHeight ?? designHeightValue ?? minHeight
+    const normalizedHeight =
+      explicitHeight ?? (flattenedStyle.height === '100%' ? designHeightValue : undefined)
+    const hasExplicitVerticalPadding =
+      padding !== undefined ||
+      paddingVertical !== undefined ||
+      paddingTop !== undefined ||
+      paddingBottom !== undefined
+    const centeredPadding =
+      frameHeight === undefined ? 0 : Math.max(0, (frameHeight - lineHeight) / 2)
+    const defaultVerticalPadding = hasExplicitVerticalPadding ? 0 : centeredPadding
+
+    return {
+      ...safeStyle,
+      ...(normalizedHeight === undefined ? {} : { height: normalizedHeight }),
+      lineHeight,
+      paddingTop: paddingTop ?? paddingVertical ?? padding ?? defaultVerticalPadding,
+      paddingBottom: paddingBottom ?? paddingVertical ?? padding ?? defaultVerticalPadding,
+      paddingHorizontal: paddingHorizontal ?? padding,
+      paddingLeft: paddingLeft ?? paddingHorizontal ?? padding ?? 0,
+      paddingRight: paddingRight ?? paddingHorizontal ?? padding ?? 0,
+    }
+  }
+
   return {
     ...safeStyle,
     // Android keeps the existing normalization; native props center the line.
@@ -61,11 +107,7 @@ export function getSingleLineTextInputStyle(
   }
 }
 
-/**
- * Normalizes an iOS single-line input backed by a native UITextField.
- * UIKit centers the line in its frame, so RN lineHeight and vertical padding
- * compensation must be removed. Other platforms fall back to the RN path.
- */
+/** Normalizes an iOS single-line input backed by a native UITextField. */
 export function getNativeSingleLineTextInputStyle(
   style: StyleProp<TextStyle>,
   themeFontSize = 16,

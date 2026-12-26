@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { createRef, useState } from 'react'
 import { StyleSheet, Text, TextInput } from 'react-native'
-import { ConfigProvider, SearchBar, serializeTheme, TsukiProvider, useTsukiTheme } from '..'
+import { ConfigProvider, Input, SearchBar, serializeTheme, TsukiProvider, useTsukiTheme } from '..'
 import type { SearchBarRef } from '..'
 
 async function press(target: Parameters<typeof fireEvent.press>[0]) {
@@ -21,6 +21,12 @@ it('renders the native search field and default search prefix', async () => {
 it('uses dark semantic colors and lets input styles and placeholderTextColor override them', async () => {
   await render(
     <TsukiProvider scheme="dark">
+      <Input testID="dark-input" placeholder="Search" />
+      <Input
+        testID="custom-dark-input"
+        placeholder="Custom search"
+        placeholderTextColor="#345678"
+      />
       <SearchBar testID="dark-search" placeholder="Search" />
       <SearchBar
         testID="custom-dark-search"
@@ -33,6 +39,8 @@ it('uses dark semantic colors and lets input styles and placeholderTextColor ove
 
   const input = screen.getByTestId('dark-search')
   const customInput = screen.getByTestId('custom-dark-search')
+  expect(screen.getByTestId('dark-input').props.placeholderTextColor).toBe('#A9AEB8')
+  expect(screen.getByTestId('custom-dark-input').props.placeholderTextColor).toBe('#345678')
   expect(StyleSheet.flatten(input.props.style)).toMatchObject({ color: '#F2F3F5' })
   expect(input.props.placeholderTextColor).toBe('#A9AEB8')
   expect(StyleSheet.flatten(customInput.props.style)).toMatchObject({ color: '#456789' })
@@ -170,23 +178,43 @@ it('submits the latest text and preserves onSubmitEditing', async () => {
   expect(onSubmitEditing).toHaveBeenCalledTimes(1)
 })
 
-it('keeps readOnly fields non-editable and sends presses to onPress', async () => {
+it('renders left-aligned readOnly text and sends presses to onPress', async () => {
   const onPress = jest.fn()
   await render(
-    <SearchBar
-      testID="search"
-      value="Saved query"
-      readOnly
-      onPress={onPress}
-      accessibilityLabel="Open search"
-    />,
+    <>
+      <SearchBar
+        testID="search"
+        value="Saved query"
+        readOnly
+        onPress={onPress}
+        accessibilityLabel="Open search"
+        styles={{ input: { color: '#456789' } }}
+      />
+      <SearchBar
+        testID="readonly-placeholder"
+        readOnly
+        placeholder="Find a contact"
+        placeholderTextColor="#123456"
+        styles={{ input: { color: '#456789' } }}
+      />
+    </>,
   )
-  const input = screen.getByTestId('search')
+  const text = screen.getByTestId('search')
   const content = screen.getByTestId('search-content')
 
-  expect(input.props.editable).toBe(false)
-  expect(input.props.pointerEvents).toBe('none')
-  expect(input.props.accessible).toBe(false)
+  expect(text.props.numberOfLines).toBe(1)
+  expect(text.props.ellipsizeMode).toBe('tail')
+  expect(StyleSheet.flatten(text.props.style)).toMatchObject({
+    color: '#456789',
+    textAlign: 'left',
+  })
+  const placeholderText = screen.getByTestId('readonly-placeholder')
+  expect(placeholderText.props.numberOfLines).toBe(1)
+  expect(placeholderText.props.ellipsizeMode).toBe('tail')
+  expect(StyleSheet.flatten(placeholderText.props.style)).toMatchObject({
+    color: '#123456',
+    textAlign: 'left',
+  })
   expect(content.props.accessibilityRole).toBe('button')
   expect(content.props.accessibilityLabel).toBe('Open search')
   await press(content)
@@ -194,7 +222,7 @@ it('keeps readOnly fields non-editable and sends presses to onPress', async () =
   expect(onPress).toHaveBeenCalledTimes(1)
 })
 
-it('marks disabled fields and actions as disabled', async () => {
+it('marks readOnly text, content, and actions as disabled', async () => {
   const onPress = jest.fn()
   const onCancel = jest.fn()
   await render(
@@ -209,8 +237,7 @@ it('marks disabled fields and actions as disabled', async () => {
     />,
   )
 
-  expect(screen.getByTestId('search').props.editable).toBe(false)
-  expect(screen.getByTestId('search').props.accessibilityState.disabled).toBe(true)
+  expect(screen.getByTestId('search').props.numberOfLines).toBe(1)
   expect(screen.getByTestId('search-content').props.accessibilityState.disabled).toBe(true)
   expect(screen.getByTestId('search-clear').props.accessibilityState.disabled).toBe(true)
   expect(screen.getByTestId('search-cancel').props.accessibilityState.disabled).toBe(true)
@@ -332,6 +359,7 @@ it('renders a lightweight centered read-only capsule without a text input or cle
       readOnly
       align="center"
       placeholder="搜索联系人、群聊或消息"
+      placeholderTextColor="#345678"
       onPress={onPress}
     />,
   )
@@ -356,7 +384,7 @@ it('renders a lightweight centered read-only capsule without a text input or cle
   expect(StyleSheet.flatten(text.props.style)).toMatchObject({
     flexShrink: 1,
     textAlign: 'center',
-    color: '#4E5969',
+    color: '#345678',
   })
   expect(screen.getByTestId('pill-prefix')).toBeTruthy()
 

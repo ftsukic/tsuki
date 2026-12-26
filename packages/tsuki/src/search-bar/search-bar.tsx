@@ -7,7 +7,7 @@ import {
   useState,
 } from 'react'
 import type { ComponentRef, RefAttributes } from 'react'
-import { Platform, Pressable, TextInput, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native'
 import type {
   PressableProps,
   StyleProp,
@@ -165,12 +165,14 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
   const inputClassName = semanticClassName(
     classNames,
     'input',
-    'min-w-0 flex-1 h-full text-tsuki-foreground placeholder:text-tsuki-muted',
+    'min-w-0 flex-1 h-full text-tsuki-foreground',
   )
-  const centeredReadOnlyInputClassName = semanticClassName(
+  const readOnlyTextClassName = semanticClassName(
     classNames,
     'input',
-    'min-w-0 shrink text-tsuki-foreground',
+    isCenteredReadOnly
+      ? 'min-w-0 shrink text-tsuki-foreground'
+      : 'min-w-0 flex-1 text-tsuki-foreground',
   )
   const prefixClassName = semanticClassName(classNames, 'prefix', 'flex-row items-center')
   const suffixClassName = semanticClassName(classNames, 'suffix', 'flex-row items-center')
@@ -202,62 +204,77 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
     resolvedStyles.input,
     styles?.input,
   ]
+  const containerHeight = StyleSheet.flatten([resolvedStyles.container, styles?.container])?.height
+  const inputDesignHeight =
+    typeof containerHeight === 'number' && containerHeight > 0 ? containerHeight : 36
   const inputStyle = usesNativeSingleLineAdapter
-    ? getNativeSingleLineTextInputStyle(inputBaseStyle, theme.components.SearchBar.fontSize, 36)
-    : getSingleLineTextInputStyle(inputBaseStyle, theme.components.SearchBar.fontSize, 36)
+    ? getNativeSingleLineTextInputStyle(
+        inputBaseStyle,
+        theme.components.SearchBar.fontSize,
+        inputDesignHeight,
+      )
+    : getSingleLineTextInputStyle(
+        inputBaseStyle,
+        theme.components.SearchBar.fontSize,
+        inputDesignHeight,
+      )
   const NativeTextInput = (customAdapter?.Component ?? TextInput) as typeof TextInput
   const resolvedTextInputProps = usesNativeSingleLineAdapter
     ? omitUnsupportedImeTextInputProps(safeTextInputProps)
     : safeTextInputProps
-  const input = createElement(NativeTextInput, {
-    ...resolvedTextInputProps,
-    allowFontScaling: textInputProps.allowFontScaling ?? theme.typography.allowFontScaling,
-    ref: inputRef,
-    testID,
-    value: currentValue,
-    editable: isEditable,
-    returnKeyType: textInputProps.returnKeyType ?? 'search',
-    onChangeText: handleChangeText,
-    onSubmitEditing: handleSubmitEditing,
-    accessibilityRole: readOnly ? undefined : (textInputProps.accessibilityRole ?? 'search'),
-    ...(usesReactNativeTextInput && Platform.OS === 'android'
-      ? {
-          cursorColor: cursorColor ?? theme.semantic.colorPrimary,
-          selectionColor:
-            textInputProps.selectionColor ??
-            getTextSelectionColor(theme.semantic.colorPrimary, 0.25),
-          selectionHandleColor: selectionHandleColor ?? theme.semantic.colorPrimary,
-        }
-      : usesReactNativeTextInput && isHarmony()
-        ? {
-            cursorColor: cursorColor ?? theme.semantic.colorPrimary,
-            selectionColor:
-              textInputProps.selectionColor ??
-              getTextSelectionColor(theme.semantic.colorPrimary, 0.25),
-            ...(selectionHandleColor === undefined ? {} : { selectionHandleColor }),
-          }
-        : {
-            selectionColor: textInputProps.selectionColor ?? theme.semantic.colorPrimary,
-          }),
-    accessibilityState: {
-      ...textInputProps.accessibilityState,
-      disabled: disabled || textInputProps.accessibilityState?.disabled || false,
-    },
-    pointerEvents: readOnly ? 'none' : undefined,
-    accessible: readOnly ? false : textInputProps.accessible,
-    ...(usesReactNativeTextInput && Platform.OS === 'android'
-      ? { textAlignVertical: textAlignVertical ?? 'center' }
-      : {}),
-    // AndroidTextInputNativeComponent supports this prop although RN's public
-    // TextInputProps type does not declare it.
-    ...(usesReactNativeTextInput && Platform.OS === 'android'
-      ? { includeFontPadding: includeFontPadding ?? false }
-      : {}),
-    placeholderTextColor: textInputProps.placeholderTextColor ?? theme.semantic.colorMuted,
-    ...(resolvedTextAlign ? { textAlign: resolvedTextAlign } : undefined),
-    className: usesNativeSingleLineAdapter ? undefined : inputClassName,
-    style: inputStyle,
-  } as TextInputProps & RefAttributes<ComponentRef<typeof TextInput>> & { className?: string })
+  const input = readOnly
+    ? null
+    : createElement(NativeTextInput, {
+        ...resolvedTextInputProps,
+        allowFontScaling: textInputProps.allowFontScaling ?? theme.typography.allowFontScaling,
+        ref: inputRef,
+        testID,
+        value: currentValue,
+        editable: isEditable,
+        returnKeyType: textInputProps.returnKeyType ?? 'search',
+        onChangeText: handleChangeText,
+        onSubmitEditing: handleSubmitEditing,
+        accessibilityRole: textInputProps.accessibilityRole ?? 'search',
+        ...(usesReactNativeTextInput && Platform.OS === 'android'
+          ? {
+              cursorColor: cursorColor ?? theme.semantic.colorPrimary,
+              selectionColor:
+                textInputProps.selectionColor ??
+                getTextSelectionColor(theme.semantic.colorPrimary, 0.25),
+              selectionHandleColor: selectionHandleColor ?? theme.semantic.colorPrimary,
+            }
+          : usesReactNativeTextInput && isHarmony()
+            ? {
+                cursorColor: cursorColor ?? theme.semantic.colorPrimary,
+                selectionColor:
+                  textInputProps.selectionColor ??
+                  getTextSelectionColor(theme.semantic.colorPrimary, 0.25),
+                ...(selectionHandleColor === undefined ? {} : { selectionHandleColor }),
+              }
+            : {
+                selectionColor: textInputProps.selectionColor ?? theme.semantic.colorPrimary,
+              }),
+        accessibilityState: {
+          ...textInputProps.accessibilityState,
+          disabled: disabled || textInputProps.accessibilityState?.disabled || false,
+        },
+        accessible: textInputProps.accessible,
+        ...(usesReactNativeTextInput && Platform.OS === 'android'
+          ? { textAlignVertical: textAlignVertical ?? 'center' }
+          : {}),
+        // AndroidTextInputNativeComponent supports this prop although RN's public
+        // TextInputProps type does not declare it.
+        ...(usesReactNativeTextInput && Platform.OS === 'android'
+          ? { includeFontPadding: includeFontPadding ?? false }
+          : {}),
+        placeholderTextColor: textInputProps.placeholderTextColor ?? theme.semantic.colorMuted,
+        ...(resolvedTextAlign ? { textAlign: resolvedTextAlign } : undefined),
+        className: usesNativeSingleLineAdapter ? undefined : inputClassName,
+        style: inputStyle,
+      } as TextInputProps &
+        RefAttributes<ComponentRef<typeof TextInput>> & {
+          className?: string
+        })
   const prefixNode =
     renderedPrefix != null && renderedPrefix !== false
       ? createElement(
@@ -281,26 +298,31 @@ export const SearchBar = forwardRef<SearchBarRef, SearchBarProps>(function Searc
         )
       : null
   const hasValue = currentValue.length > 0
-  const centeredReadOnlyDisplay = hasValue ? currentValue : (textInputProps.placeholder ?? '')
-  const centeredReadOnlyText = renderTextContent(centeredReadOnlyDisplay, {
+  const readOnlyDisplay = hasValue ? currentValue : (textInputProps.placeholder ?? '')
+  const readOnlyText = renderTextContent(readOnlyDisplay, {
     allowFontScaling: textInputProps.allowFontScaling ?? theme.typography.allowFontScaling,
-    testID: testID === undefined ? undefined : testID + '-text',
+    testID: testID === undefined ? undefined : isCenteredReadOnly ? testID + '-text' : testID,
     numberOfLines: 1,
     ellipsizeMode: 'tail',
-    ...textClassProps(centeredReadOnlyInputClassName, [
+    ...textClassProps(readOnlyTextClassName, [
       resolvedStyles.input,
       {
-        color: hasValue ? theme.semantic.colorForeground : theme.semantic.colorMuted,
+        color: hasValue
+          ? theme.semantic.colorForeground
+          : (textInputProps.placeholderTextColor ?? theme.semantic.colorMuted),
         flexShrink: 1,
-        textAlign: 'center',
+        textAlign: resolvedTextAlign ?? (isCenteredReadOnly ? 'center' : 'left'),
       },
       styles?.input,
+      hasValue
+        ? undefined
+        : { color: textInputProps.placeholderTextColor ?? theme.semantic.colorMuted },
     ]),
   })
-  const contentChildren = isCenteredReadOnly ? (
+  const contentChildren = readOnly ? (
     <>
       {prefixNode}
-      {centeredReadOnlyText}
+      {readOnlyText}
       {suffixNode}
     </>
   ) : (

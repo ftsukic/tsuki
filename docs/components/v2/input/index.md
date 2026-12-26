@@ -55,7 +55,7 @@ export function EmailField() {
 | `visibilityToggle` | `boolean \| { visible?: boolean; onVisibleChange?: (visible: boolean) => void; iconRender?: (visible: boolean) => ReactNode }` | `false` | 显示密码显隐按钮。启用后默认密文；可用 `visible` 和 `onVisibleChange` 受控，也可由组件维护状态。 |
 | `multiline` | `TextInputProps['multiline']` | `false` | 继承的多行模式。启用后有边框容器使用 `min-h-tsuki-input py-2`，不再强制固定高度；多行 TextInput 默认 `scrollEnabled`（Android 同时默认 `nestedScrollEnabled`）、去掉原生上下内边距并顶部对齐，超长内容可在输入框内滚动。 |
 | `showCount` | `boolean \| ((info: { count: number; maxLength?: number }) => ReactNode)` | `false` | 在输入框下方右侧显示当前 UTF-16 字符数；存在 `maxLength` 时默认格式为 `count/maxLength`，函数可自定义内容。 |
-| `placeholder` | `string` | — | 继承的占位文字。 |
+| `placeholder` | `string` | — | 继承的占位文字；占位色默认使用 `semantic.colorMuted`，可通过继承的 `placeholderTextColor` 覆盖。 |
 | `className` | `string` | — | 根容器的 NativeWind 类名。 |
 | `classNames` | `InputClassNames` | — | `root`、`input`、`prefix`、`clear`、`visibilityToggle`、`suffix` 和 `count` 插槽类名。 |
 | `style` | `StyleProp<ViewStyle>` | — | 根容器原生样式。 |
@@ -73,17 +73,17 @@ export function EmailField() {
 
 通过 `TsukiProvider` 或嵌套 `ConfigProvider` 覆盖 `theme.components.Input`。`InputThemeTokens` 包括以下值：
 
-| Token             | 默认值 | 说明                                                   |
-| ----------------- | ------ | ------------------------------------------------------ |
-| `borderRadius`    | `8`    | `--tsuki-input-border-radius`，输入框圆角。            |
-| `height`          | `44`   | `--tsuki-input-height`，单行输入框高度。               |
-| `disabledOpacity` | `0.4`  | `--tsuki-input-disabled-opacity`，禁用状态的不透明度。 |
-| `fontSize`        | `16`   | 单行输入的字号，并用于 iOS 垂直居中补偿。              |
-| `countFontSize`   | `12`   | 字数计数器字号。                                       |
+| Token             | 默认值 | 说明                                                     |
+| ----------------- | ------ | -------------------------------------------------------- |
+| `borderRadius`    | `8`    | `--tsuki-input-border-radius`，输入框圆角。              |
+| `height`          | `44`   | `--tsuki-input-height`，单行输入框高度。                 |
+| `disabledOpacity` | `0.4`  | `--tsuki-input-disabled-opacity`，禁用状态的不透明度。   |
+| `fontSize`        | `16`   | 单行输入的字号，并用于 iOS 与 HarmonyOS 的垂直布局计算。 |
+| `countFontSize`   | `12`   | 字数计数器字号。                                         |
 
 背景、边框和文字颜色使用 `semantic.colorSurface`、`semantic.colorBorder`、`semantic.colorForeground` 与 `semantic.colorMuted`。多行模式仍使用 `height` token 作为最小高度类的基础值。
 
-单行 iOS 输入会根据字号与设计高度设置上下内边距并移除标准 RN `lineHeight` 补偿；Android 继续使用 `textAlignVertical="center"` 和 `includeFontPadding={false}`。可通过 `TsukiProvider` 或 `ConfigProvider` 的 `theme.singleLineTextInput` 注入自定义输入组件：
+单行 iOS 输入会根据字号与设计高度移除上下内边距并设置标准 RN `lineHeight`；HarmonyOS 单行输入会设置明确高度、行高与相等的上下内边距，使文本行框位于输入区域中间，不依赖 RNOH 未支持的 `textAlignVertical` / `includeFontPadding`；Android 继续使用 `textAlignVertical="center"` 和 `includeFontPadding={false}`。可通过 `TsukiProvider` 或 `ConfigProvider` 的 `theme.singleLineTextInput` 注入自定义输入组件：
 
 ```tsx
 <ConfigProvider
